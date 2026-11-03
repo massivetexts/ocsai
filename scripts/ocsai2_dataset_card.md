@@ -45,6 +45,8 @@ Scores are on a 1 to 5 scale.
 experimental conditions (`cluster_split`, `cluster_notrans_split`, `cluster_lang_fullmask_split`,
 `cluster_lang_maskorig_split`) in small (`_sm`) and full (`_lg`) sizes. The assistant turn is the
 score times 10 as a single integer token (e.g., `32` = 3.2).
+**`cluster_split_all_lg.jsonl` includes the validation and test rows** (it trained the production
+`ocsai2` model); don't evaluate a model fine-tuned on it against `test`.
 
 ## Columns
 

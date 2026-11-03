@@ -94,10 +94,10 @@ def push_osf(node):
             if r.status_code == 409:  # exists: look up its upload link
                 listing = requests.get(base, headers=auth).json()["data"]
                 match = next(d for d in listing if d["attributes"]["name"] == name)
-                folders[name] = match["links"]["upload"]
+                folders[name] = match["links"]["upload"].split("?")[0]
             else:
                 r.raise_for_status()
-                folders[name] = r.json()["data"]["links"]["upload"]
+                folders[name] = r.json()["data"]["links"]["upload"].split("?")[0]  # drop its ?kind=file
         return folders[name]
 
     for path in sorted(OUT.rglob("*")):
@@ -107,7 +107,7 @@ def push_osf(node):
         target = base if len(rel.parts) == 1 else folder_link(rel.parts[0])
         with open(path, "rb") as fh:
             r = requests.put(target, params={"kind": "file", "name": path.name}, data=fh, headers=auth)
-        if r.status_code == 409:
+        if r.status_code == 409:  # re-runs don't overwrite; delete on OSF first to replace a file
             print(f"skip (exists): {rel}")
             continue
         r.raise_for_status()
