@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pandas", "pyarrow", "huggingface_hub>=0.25", "requests"]
+# dependencies = ["pandas", "pyarrow", "huggingface_hub>=0.25", "requests", "python-dotenv"]
 # ///
 """Package the Ocsai 2 cross-lingual dataset and publish it to Hugging Face and/or OSF.
 
@@ -8,7 +8,7 @@
     uv run scripts/publish_ocsai2_data.py hf  [--repo massivetexts/ocsai2-crosslingual]  # private
     uv run scripts/publish_ocsai2_data.py osf [--node <id>]                               # private
 
-Auth: `hf auth login` (or HF_TOKEN) for Hugging Face; OSF_TOKEN (osf.io/settings/tokens,
+Auth: `hf auth login` (or HF_TOKEN) for Hugging Face; OSF_TOKEN in ocsai-py/.env (osf.io/settings/tokens,
 scope osf.full_write) for OSF. Both destinations are created private.
 """
 import argparse
@@ -18,8 +18,10 @@ import shutil
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")  # OSF_TOKEN
 SRC = ROOT / "data" / "training" / "ocsai2"
 OUT = ROOT / "data" / "release" / "ocsai2-crosslingual"
 CARD = Path(__file__).with_name("ocsai2_dataset_card.md")
