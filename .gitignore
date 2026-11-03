@@ -19,4 +19,4 @@ data/training/ocsai2/
 data/codebook/
 data/results/ocsai-1.5/
 data/training/gpt/
-reviews/
+reviews/data/release/
