@@ -138,7 +138,7 @@ def main():
     prompter = Ocsai2_Prompter()
     for split in SPLITS:
         order = fs[fs.cluster_split == split].sample(frac=1, random_state=42)  # the notebook's export order
-        lines = (V1 / f"cluster_split_{split}_lg.jsonl").read_text(encoding="utf-8").splitlines()
+        lines = (V1 / f"cluster_split_v2_{split}_lg.jsonl").read_text(encoding="utf-8").splitlines()
         assert len(lines) == len(order), split
         for row, line in zip(order.head(500).itertuples(), lines):  # alignment check
             assert f"RESPONSE: `{row.response}`" in json.loads(line)["messages"][1]["content"], (split, row)
@@ -148,7 +148,7 @@ def main():
                      for _, r in new.iterrows()]
         out = kept + new_lines
         out = [out[i] for i in np.random.RandomState(42).permutation(len(out))]
-        (V2 / f"cluster_split_{split}_lg.jsonl").write_text("\n".join(out) + "\n", encoding="utf-8")
+        (V2 / f"cluster_split_v2_{split}_lg.jsonl").write_text("\n".join(out) + "\n", encoding="utf-8")
         print(f"{split}: v1 {len(lines):,} lines, kept {len(kept):,}, new {len(new_lines):,}, v2 {len(out):,}")
 
 
