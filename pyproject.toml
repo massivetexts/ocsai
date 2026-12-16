@@ -46,6 +46,16 @@ Website = "https://openscoring.du.edu"
 Repository = "https://www.github.com/massivetexts/ocsai"
 
 [project.optional-dependencies]
+# The open-weight trainer, ocsai.train.open_sft. Tested on transformers 4.57.6 and 5.27.1
+# (Gemma 4 and Qwen 3.5 need 5.x); peft is needed for LoRA only.
+train = [
+    "torch>=2.4",
+    "transformers>=4.57,<6",
+    "peft>=0.17",
+    "accelerate>=1.5",
+    "sentencepiece>=0.2",
+    "jinja2>=3.1",
+]
 dev = [
     "pytest",
     "pytest-docker-tools",

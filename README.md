@@ -44,3 +44,10 @@ uv sync
 ```
 
 This will make a virtual environment available in `./.venv`
+
+### Training open-weight models
+
+`ocsai.train.open_sft` fine-tunes open-weight models (Gemma, Qwen and others) on Ocsai 2's data,
+with restart-safe checkpoints and the 41-candidate x.y readout. Install it with the `train` extra
+(`pip install "ocsai[train] @ git+https://www.github.com/massivetexts/ocsai.git"`, or
+`uv sync --extra train`). See [docs/open-weight-training.md](docs/open-weight-training.md).
