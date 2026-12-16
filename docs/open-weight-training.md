@@ -88,3 +88,46 @@ Last run, 2026-12-15, torch 2.15.0:
 | venv, Python 3.12 | 4.57.6 | 0.17.1 | 12 | 1 (the v5-only module) |
 | venv, Python 3.12 | 5.27.1 | 0.22.0 | 20 | 0 |
 | `uv run --extra train`, Python 3.13 (uv.lock) | 5.27.1 | 0.22.0 | 20 | 0 |
+| same, `--with transformers==4.57.6 --with peft==0.17.1` | 4.57.6 | 0.17.1 | 12 | 1 |
+| `uv run` without the extra (no torch) | none | none | 5 | 3 (the torch modules) |
+
+The paper launcher has its own offline tests: `reviews/ocsai2/scripts/tests`, on branch
+`open-ladder`. They passed 5 of 5 on both transformers lines.
+
+## Switching Ocsai Prime over (not done yet)
+
+Prime (`creativity-companion`, `ocsai-prime/`) still runs its own copy. Switch it only once
+its current Modal runs have finished. A relaunch-to-resume after the switch would continue a
+checkpoint on different code.
+
+1. **Merge this branch into ocsai-py's main first.** Prime's `prep/pyproject.toml` already
+   has `ocsai = { path = "../../../ocs/ocsai-py", editable = true }`, and that path resolves
+   to the main checkout `~/workprojects/ocs/ocsai-py`.
+2. **Dependencies:** in Prime's `train` extra, replace the torch, transformers and accelerate
+   pins with `"ocsai[train]"`. Prime pins `transformers<5` and lists no peft, while
+   `ocsai[train]` allows `<6` and brings peft. Then run `uv sync --extra train` in
+   `ocsai-prime/prep`.
+3. **`ocsai_prime_prep/train.py`** becomes a re-export shim. Use explicit names, because
+   `import *` skips the private ones Prime's tests use (`_best_tracker`, `_digit_ids`):
+   `from ocsai.train.open_sft import (train, encode, target_loss, target_text, load_model,
+   pick_device, last_complete_checkpoint, read_jsonl, TARGET_TOKENS, CHECKPOINT_FILES,
+   WEIGHT_FILES, DEFAULT_MODEL, FALLBACK_MODEL, DEFAULT_LORA_EXCLUDE, LOSSES, _best_tracker,
+   _digit_ids, _softcap, _weights_complete)`.
+   Before deleting the old code, diff Prime's `train.py` against the ported commit
+   (`6a508d3`) and port any later change here.
+4. **`ocsai_prime_prep/evaluate.py`:** `CANDIDATES` and `score_examples` become imports from
+   `ocsai.train.open_sft`. `metrics_table`, `calibration` and `write_report` stay in Prime.
+   `score_examples` now adds a `top5_mass` column, so `predictions.csv` gains a column.
+5. **`ocsai_prime_prep/ladder.py`:** `pending`, `job_mismatch`, `IDENTITY_KEYS` and
+   `HEARTBEAT_STALE_S` become imports, with the same signatures (`job_mismatch` takes an
+   optional `keys`). The rungs, `parse_method`, `make_jobs`, the memory check and the cost
+   estimate stay in Prime.
+6. **`launch/ladder_modal.py`:**
+   - Both images mount only `ocsai_prime_prep`. Add the four trainer files, `ocsai/__init__.py`,
+     `ocsai/train/{__init__,splits,open_sft}.py`, as the paper launcher does.
+   - The two `CommitVolume` classes become `open_sft.commit_callback(runs.commit, beat)` (ladder)
+     and `open_sft.commit_callback(runs.commit)` (`fulldata`).
+   - The `fulldata` image pins transformers 4.57.6, which `ocsai[train]` allows.
+7. **Tests:** Prime's `test_train_loss.py`, `test_train_resume.py` and `test_train_v5.py`
+   are now in `tests/train/` here. Delete them in Prime, or keep them running against the
+   shim. `test_ladder_plan.py` and `test_prep.py` stay.
