@@ -677,6 +677,40 @@ def _per_candidate_logps(model, tok, device: str, prompt: str, batch_size: int) 
     return logps
 
 
+def _factored_batch(decoder, head, cap, chunk, p_ids, digits, dot, pad, device) -> dict:
+    """One right-padded batch of (prompt, I) sequences -> {(row, I): (log P(I), log P(. | I),
+    [log P(T | I .) for T = 0-9])}."""
+    import torch
+
+    L = max(len(p_ids[i]) for i, _ in chunk) + 2
+    inp = torch.full((len(chunk), L), pad, dtype=torch.long)
+    att = torch.zeros((len(chunk), L), dtype=torch.long)
+    pos = []
+    for j, (i, I) in enumerate(chunk):
+        ids = p_ids[i] + [digits[I], dot]
+        inp[j, :len(ids)] = torch.tensor(ids)
+        att[j, :len(ids)] = 1
+        n = len(p_ids[i])
+        pos.append([n - 1, n, n + 1])  # these predict I, ".", T
+    with torch.no_grad():
+        hidden = decoder(input_ids=inp.to(device), attention_mask=att.to(device)).last_hidden_state
+        rows = torch.arange(len(chunk), device=device)[:, None]
+        h = hidden[rows, torch.tensor(pos, device=device)]          # [B, 3, H]
+        del hidden
+        logits = head(h).float()
+        if cap:
+            logits = torch.tanh(logits / cap) * cap
+        lp = torch.log_softmax(logits, -1)
+        del logits
+        dig = torch.tensor(digits, device=device)
+        p_int = lp[:, 0, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
+        p_dot = lp[:, 1, dot].cpu()
+        p_dec = lp[:, 2, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
+        del lp
+    return {(i, I): (float(p_int[j, I]), float(p_dot[j]), p_dec[j].tolist())
+            for j, (i, I) in enumerate(chunk)}
+
+
 def _factored_logps(model, tok, device: str, prompts: list[str], batch_rows: int) -> list:
     """The 41 candidates' log-probabilities from five sequences per prompt (see
     `score_examples`), or None for a prompt that needs the per-candidate path."""
@@ -701,33 +735,21 @@ def _factored_logps(model, tok, device: str, prompts: list[str], batch_rows: int
     decoder, head, cap = model.get_decoder(), model.get_output_embeddings(), _softcap(model)
     terms: dict = {}  # (row, I) -> (log P(I), log P("." | I), log P(T | I ".") for T = 0-9)
     per_batch = 5 * max(1, batch_rows)
-    for b in range(0, len(seqs), per_batch):
+    b = 0
+    while b < len(seqs):
         chunk = seqs[b:b + per_batch]
-        L = max(len(p_ids[i]) for i, _ in chunk) + 2
-        inp = torch.full((len(chunk), L), pad, dtype=torch.long)
-        att = torch.zeros((len(chunk), L), dtype=torch.long)
-        pos = []
-        for j, (i, I) in enumerate(chunk):
-            ids = p_ids[i] + [digits[I], dot]
-            inp[j, :len(ids)] = torch.tensor(ids)
-            att[j, :len(ids)] = 1
-            n = len(p_ids[i])
-            pos.append([n - 1, n, n + 1])  # these predict I, ".", T
-        with torch.no_grad():
-            hidden = decoder(input_ids=inp.to(device), attention_mask=att.to(device)).last_hidden_state
-            rows = torch.arange(len(chunk), device=device)[:, None]
-            h = hidden[rows, torch.tensor(pos, device=device)]          # [B, 3, H]
-            logits = head(h).float()
-            if cap:
-                logits = torch.tanh(logits / cap) * cap
-            lp = torch.log_softmax(logits, -1)
-            dig = torch.tensor(digits, device=device)
-            p_int = lp[:, 0, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
-            p_dot = lp[:, 1, dot].cpu()
-            p_dec = lp[:, 2, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
-        for j, (i, I) in enumerate(chunk):
-            terms[(i, I)] = (float(p_int[j, I]), float(p_dot[j]), p_dec[j].tolist())
-        del hidden, logits, lp
+        try:
+            got = _factored_batch(decoder, head, cap, chunk, p_ids, digits, dot, pad, device)
+        except torch.OutOfMemoryError:
+            if per_batch <= 5:
+                raise
+            per_batch = max(5, per_batch // 2)  # a big model next to its optimizer state
+            if device == "cuda":
+                torch.cuda.empty_cache()
+            print(f"  [score] out of memory; {per_batch // 5} prompts per batch from here", flush=True)
+            continue
+        terms.update(got)
+        b += len(chunk)
     out = []
     for i in range(len(prompts)):
         if not ok[i]:

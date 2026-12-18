@@ -171,3 +171,20 @@ def test_job_identity_treats_a_missing_speed_key_as_its_default():
     old_job = {"model": "m", "lr": 1e-4}  # job.json written before the key existed
     assert job_mismatch(old_job, {"model": "m", "lr": 1e-4, "group_by_length": False}) == []
     assert job_mismatch(old_job, {"model": "m", "lr": 1e-4, "group_by_length": True}) == ["group_by_length"]
+
+
+def test_factored_readout_halves_its_batch_when_out_of_memory(tok, tiny, monkeypatch):
+    real, sizes = open_sft._factored_batch, []
+
+    def tight(decoder, head, cap, chunk, *a, **k):
+        sizes.append(len(chunk))
+        if len(chunk) > 10:  # "memory" for two prompts (10 sequences) at a time
+            raise torch.OutOfMemoryError("test")
+        return real(decoder, head, cap, chunk, *a, **k)
+
+    monkeypatch.setattr(open_sft, "_factored_batch", tight)
+    msgs = _messages()
+    fast = score_examples(tiny, tok, "cpu", msgs, readout="factored", batch_rows=8)
+    slow = score_examples(tiny, tok, "cpu", msgs)
+    assert sizes[:2] == [35, 20] and max(sizes[2:]) <= 10  # 40 -> 20 -> 10 sequences per batch
+    assert (fast["weighted"] - slow["weighted"]).abs().max() < 1e-4
