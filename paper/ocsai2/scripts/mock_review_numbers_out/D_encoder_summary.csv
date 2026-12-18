@@ -1,0 +1,7 @@
+model,spread_mean,spread_lo,spread_hi,spread_median,spread_gt_0_5,n_clusters,pair_cross,pair_same,pair_diff,pair_diff_lo,pair_diff_hi,pair_clusters,all_r_pooled,all_r_original,all_diff,all_lo,all_hi,changed_r_pooled,changed_r_original,changed_diff,changed_lo,changed_hi,sd_of_language_mse_pooled,sd_of_language_mse_original
+GPT-4.1-mini w@5,0.2304,0.2038,0.2592,0.1489,0.1081,296,0.224,0.1415,0.0825,0.0524,0.1142,182.0,0.8245,0.8168,0.0077,0.0058,0.0098,0.8516,0.7844,0.0672,0.0508,0.0837,0.0691,0.0866
+"encoder, pooled targets",0.3805,0.346,0.4129,0.3024,0.2872,296,0.3636,0.1996,0.164,0.1273,0.201,182.0,0.721,0.7144,0.0065,0.0043,0.0087,0.7497,0.6902,0.0595,0.0435,0.078,0.0617,0.073
+"encoder, original targets",0.4755,0.4375,0.5168,0.4176,0.3986,296,0.4466,0.209,0.2376,0.1925,0.2856,182.0,0.721,0.717,0.0039,0.0016,0.0063,0.7387,0.6987,0.04,0.0226,0.0583,0.0617,0.0691
+human original targets,0.7075,0.6494,0.765,0.6129,0.5676,296,0.6689,0.3264,0.3426,0.2663,0.415,182.0,,,,,,,,,,,,
+paired diff (cross-language spread): original minus pooled encoder,0.095,0.0805,0.1092,,,296,,,,,,,,,,,,,,,,,,
+paired diff (cross minus same pair gap): original minus pooled encoder,0.0735,0.0557,0.0912,,,182,,,,,,,,,,,,,,,,,,

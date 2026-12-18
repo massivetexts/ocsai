@@ -1,0 +1,98 @@
+
+=== B. Dual-target test ===
+Rows whose pooled target differs from original (>0.001): 2211 of 14486 (15.3%), in 700 clusters; r(pooled, original) all rows 0.976, changed rows 0.806; mean |change| on changed rows 0.35
+      subset language     n  n_clusters  share_of_language  w@5_r_pooled  w@5_r_original  w@5_diff  w@5_lo  w@5_hi  top1_r_pooled  top1_r_original  top1_diff  top1_lo  top1_hi
+    all rows      ALL 14486       12299              1.000         0.824           0.817     0.007   0.005   0.009          0.791            0.784      0.007    0.005    0.009
+    all rows      eng  5701        5124              1.000         0.851           0.842     0.009   0.006   0.012          0.826            0.817      0.009    0.006    0.013
+    all rows      chi  2433        2150              1.000         0.747           0.728     0.019   0.009   0.032          0.695            0.678      0.018    0.007    0.031
+    all rows      ger  1885        1650              1.000         0.850           0.846     0.004  -0.001   0.009          0.827            0.822      0.005    0.000    0.011
+    all rows      ita  1229        1065              1.000         0.709           0.706     0.003  -0.010   0.017          0.646            0.646     -0.001   -0.015    0.014
+    all rows      dut  1089         784              1.000         0.825           0.825     0.001  -0.010   0.010          0.793            0.795     -0.002   -0.011    0.007
+    all rows      pol  1081         927              1.000         0.749           0.738     0.011   0.003   0.019          0.717            0.706      0.011    0.002    0.021
+    all rows      fre   496         415              1.000         0.806           0.796     0.010  -0.001   0.022          0.773            0.759      0.015    0.002    0.027
+    all rows      rus   245         233              1.000         0.744           0.756    -0.012  -0.044   0.004          0.676            0.687     -0.012   -0.040    0.004
+    all rows      heb   123         122              1.000         0.698           0.659     0.040   0.005   0.087          0.658            0.614      0.044    0.011    0.085
+    all rows      ara   113         102              1.000         0.359           0.347     0.012  -0.002   0.034          0.285            0.288     -0.003   -0.022    0.012
+    all rows      spa    91          82              1.000         0.636           0.591     0.044   0.004   0.098          0.517            0.473      0.043   -0.002    0.099
+changed rows      ALL  2211         700              0.153         0.849           0.785     0.064   0.049   0.080          0.806            0.746      0.060    0.043    0.077
+changed rows      eng   726         307              0.127         0.866           0.758     0.107   0.078   0.135          0.823            0.716      0.106    0.077    0.141
+changed rows      chi   321         158              0.132         0.864           0.744     0.120   0.066   0.188          0.803            0.691      0.112    0.049    0.189
+changed rows      ger   309         166              0.164         0.841           0.807     0.034  -0.016   0.085          0.821            0.776      0.045   -0.003    0.099
+changed rows      ita   218         120              0.177         0.644           0.600     0.044  -0.062   0.157          0.509            0.500      0.009   -0.106    0.133
+changed rows      dut   287          97              0.264         0.838           0.834     0.004  -0.053   0.053          0.843            0.841      0.002   -0.058    0.045
+changed rows      pol   179          78              0.166         0.799           0.657     0.142   0.059   0.236          0.730            0.588      0.142    0.035    0.256
+changed rows      fre    91          32              0.183         0.699           0.716    -0.018  -0.159   0.091          0.671            0.653      0.018   -0.106    0.138
+changed rows      rus    15           7              0.061           NaN             NaN       NaN     NaN     NaN            NaN              NaN        NaN      NaN      NaN
+changed rows      heb    25          24              0.203         0.707           0.515     0.192   0.042   0.381          0.619            0.431      0.188    0.052    0.350
+changed rows      ara     9           3              0.080           NaN             NaN       NaN     NaN     NaN            NaN              NaN        NaN      NaN      NaN
+changed rows      spa    31          22              0.341         0.761           0.458     0.303   0.080   0.699          0.776            0.442      0.334    0.082    0.758
+  top-1 source prediction: r pooled 0.791, r original 0.784
+  top-1 source top1_run1: r pooled 0.790, r original 0.784
+Paired, per-language minus pooled encoder, cross-language spread: +0.095 [+0.081, +0.110], n clusters 296, pooled smaller in 79% (ties 0%)
+Paired, per-language minus pooled encoder, cross minus same pair gap: +0.074 [+0.055, +0.093], n clusters 182, pooled smaller in 75% (ties 0%)
+                                            0                        1                          2                       3                                                                   4                                                                       5
+model                        GPT-4.1-mini w@5  encoder, pooled targets  encoder, original targets  human original targets  paired diff (cross-language spread): original minus pooled encoder  paired diff (cross minus same pair gap): original minus pooled encoder
+spread_mean                              0.23                    0.381                      0.476                   0.707                                                               0.095                                                                   0.074
+spread_lo                               0.203                    0.347                      0.436                    0.65                                                               0.081                                                                   0.055
+spread_hi                                0.26                    0.415                      0.515                   0.765                                                                0.11                                                                   0.093
+spread_median                           0.149                    0.302                      0.414                     0.6                                                                 NaN                                                                     NaN
+spread_gt_0_5                           0.108                    0.287                      0.399                   0.561                                                                 NaN                                                                     NaN
+n_clusters                                296                      296                        296                     296                                                                 296                                                                     182
+pair_cross                              0.224                    0.364                      0.447                    0.67                                                                 NaN                                                                     NaN
+pair_same                               0.142                      0.2                      0.209                   0.328                                                                 NaN                                                                     NaN
+pair_diff                               0.082                    0.164                      0.238                   0.342                                                                 NaN                                                                     NaN
+pair_diff_lo                            0.051                    0.127                      0.191                    0.27                                                                 NaN                                                                     NaN
+pair_diff_hi                            0.113                    0.203                      0.284                   0.422                                                                 NaN                                                                     NaN
+pair_clusters                           182.0                    182.0                      182.0                   182.0                                                                 NaN                                                                     NaN
+all_r_pooled                            0.824                     0.72                       0.72                     NaN                                                                 NaN                                                                     NaN
+all_r_original                          0.817                    0.714                      0.717                     NaN                                                                 NaN                                                                     NaN
+all_diff                                0.007                    0.006                      0.003                     NaN                                                                 NaN                                                                     NaN
+all_lo                                  0.005                    0.004                      0.001                     NaN                                                                 NaN                                                                     NaN
+all_hi                                  0.009                    0.008                      0.006                     NaN                                                                 NaN                                                                     NaN
+changed_r_pooled                        0.849                    0.745                      0.735                     NaN                                                                 NaN                                                                     NaN
+changed_r_original                      0.785                     0.69                      0.699                     NaN                                                                 NaN                                                                     NaN
+changed_diff                            0.064                    0.055                      0.036                     NaN                                                                 NaN                                                                     NaN
+changed_lo                              0.048                    0.038                      0.018                     NaN                                                                 NaN                                                                     NaN
+changed_hi                              0.079                    0.073                      0.054                     NaN                                                                 NaN                                                                     NaN
+sd_of_language_mse_pooled               0.071                    0.063                      0.063                     NaN                                                                 NaN                                                                     NaN
+sd_of_language_mse_original             0.087                    0.073                      0.069                     NaN                                                                 NaN                                                                     NaN
+model    GPT-4.1-mini w@5        encoder, original targets        encoder, pooled targets       
+target           original pooled                  original pooled                original pooled
+language                                                                                        
+ara                 0.092  0.084                     0.119  0.111                   0.082  0.074
+chi                -0.012 -0.005                     0.035  0.043                   0.021  0.029
+dut                -0.080 -0.043                     0.103  0.140                   0.043  0.079
+eng                -0.019 -0.023                     0.003 -0.001                  -0.003 -0.008
+fre                -0.034 -0.027                     0.017  0.024                  -0.042 -0.035
+ger                -0.060 -0.056                    -0.020 -0.016                  -0.047 -0.042
+heb                -0.249 -0.199                    -0.115 -0.066                  -0.145 -0.096
+ita                -0.017 -0.035                    -0.004 -0.023                  -0.004 -0.022
+pol                -0.054 -0.056                    -0.001 -0.002                  -0.031 -0.032
+rus                 0.052  0.040                     0.074  0.062                   0.083  0.071
+spa                -0.137 -0.114                    -0.091 -0.068                  -0.141 -0.118
+model     GPT-4.1-mini w@5  encoder, original targets  encoder, pooled targets  human original targets
+language                                                                                              
+chi                  0.098                      0.319                    0.207                   0.358
+dut                  0.160                      0.374                    0.199                   0.497
+fre                 -0.117                      0.305                    0.149                   0.281
+ger                  0.049                      0.148                    0.094                   0.127
+heb                  0.177                      0.226                    0.144                   0.605
+ita                 -0.037                     -0.023                   -0.019                  -0.113
+pol                  0.049                      0.103                    0.065                   0.099
+rus                  0.150                      0.037                   -0.004                   0.009
+spa                  0.063                      0.045                    0.001                   0.149
+mean |within-idea offset| by model: {'GPT-4.1-mini w@5': 0.1, 'encoder, original targets': 0.176, 'encoder, pooled targets': 0.098, 'human original targets': 0.249}
+GPT-4.1-mini           r 0.8245->0.8240  rmse 0.4605->0.4609  mae 0.3297->0.3302  r_orig 0.8168->0.8167
+    per-language changes: eng 0.852->0.851; ita 0.710->0.709; pol 0.750->0.749; heb 0.701->0.698; spa 0.640->0.636
+GPT-4.1-nano           r 0.7579->0.7571  rmse 0.5388->0.5395  mae 0.3997->0.4006  r_orig 0.7496->0.7495
+    per-language changes: ger 0.781->0.780; ita 0.604->0.603; pol 0.652->0.650; heb 0.581->0.578; spa 0.591->0.587
+Gemma 3 270M           r 0.7327->0.7320  rmse 0.5646->0.5651  mae 0.4076->0.4083  r_orig 0.7264->0.7263
+    per-language changes: eng 0.807->0.806; chi 0.685->0.684; ita 0.554->0.553; pol 0.576->0.575; heb 0.218->0.211; spa 0.696->0.698
+e5-small               r 0.7210->0.7202  rmse 0.5669->0.5673  mae 0.4254->0.4257  r_orig 0.7144->0.7143
+    per-language changes: eng 0.788->0.787; pol 0.542->0.541; heb 0.422->0.416; spa 0.599->0.594
+MiniLM                 r 0.7151->0.7143  rmse 0.5695->0.5699  mae 0.4260->0.4265  r_orig 0.7072->0.7071
+    per-language changes: eng 0.790->0.789; ita 0.499->0.498; pol 0.538->0.535; heb 0.417->0.413; spa 0.583->0.579
+mT5                    r 0.6633->0.6625  rmse 0.6201->0.6204  mae 0.4750->0.4752  r_orig 0.6574->0.6573
+    per-language changes: eng 0.743->0.742; ger 0.645->0.644; pol 0.425->0.420; heb 0.300->0.293
+e5-small orig-trained  r 0.7210->0.7202  rmse 0.5690->0.5693  mae 0.4283->0.4285  r_orig 0.7170->0.7169
+    per-language changes: eng 0.788->0.787; ita 0.503->0.502; pol 0.541->0.540; heb 0.421->0.416; spa 0.604->0.600

@@ -1,0 +1,67 @@
+model,target,language,n,mse,lo,hi
+GPT-4.1-mini w@5,pooled,ara,113,0.0844,-0.1103,0.2878
+GPT-4.1-mini w@5,pooled,chi,2433,-0.0045,-0.0199,0.011
+GPT-4.1-mini w@5,pooled,dut,1089,-0.0429,-0.0778,-0.0097
+GPT-4.1-mini w@5,pooled,eng,5701,-0.0214,-0.0348,-0.0085
+GPT-4.1-mini w@5,pooled,fre,496,-0.0272,-0.0795,0.0233
+GPT-4.1-mini w@5,pooled,ger,1885,-0.0543,-0.0732,-0.0347
+GPT-4.1-mini w@5,pooled,heb,123,-0.1952,-0.3209,-0.0711
+GPT-4.1-mini w@5,pooled,ita,1229,-0.0345,-0.0677,-0.0024
+GPT-4.1-mini w@5,pooled,pol,1081,-0.0512,-0.0805,-0.0244
+GPT-4.1-mini w@5,pooled,rus,245,0.0396,-0.0305,0.107
+GPT-4.1-mini w@5,pooled,spa,91,-0.1076,-0.1991,-0.0136
+GPT-4.1-mini w@5,original,ara,113,0.0924,-0.1073,0.296
+GPT-4.1-mini w@5,original,chi,2433,-0.0121,-0.0289,0.0047
+GPT-4.1-mini w@5,original,dut,1089,-0.0795,-0.1149,-0.0457
+GPT-4.1-mini w@5,original,eng,5701,-0.0185,-0.0315,-0.0054
+GPT-4.1-mini w@5,original,fre,496,-0.0341,-0.0856,0.0158
+GPT-4.1-mini w@5,original,ger,1885,-0.0604,-0.0806,-0.0398
+GPT-4.1-mini w@5,original,heb,123,-0.2488,-0.3807,-0.1136
+GPT-4.1-mini w@5,original,ita,1229,-0.0168,-0.0499,0.0149
+GPT-4.1-mini w@5,original,pol,1081,-0.0543,-0.0835,-0.0273
+GPT-4.1-mini w@5,original,rus,245,0.0519,-0.0134,0.116
+GPT-4.1-mini w@5,original,spa,91,-0.1373,-0.2424,-0.0354
+"encoder, pooled targets",pooled,ara,113,0.0735,-0.1144,0.2753
+"encoder, pooled targets",pooled,chi,2433,0.0291,0.0117,0.0473
+"encoder, pooled targets",pooled,dut,1089,0.0793,0.0266,0.1278
+"encoder, pooled targets",pooled,eng,5701,-0.0062,-0.0209,0.0087
+"encoder, pooled targets",pooled,fre,496,-0.0354,-0.1078,0.0371
+"encoder, pooled targets",pooled,ger,1885,-0.0408,-0.0691,-0.0122
+"encoder, pooled targets",pooled,heb,123,-0.0915,-0.2407,0.0595
+"encoder, pooled targets",pooled,ita,1229,-0.0214,-0.0616,0.0194
+"encoder, pooled targets",pooled,pol,1081,-0.0275,-0.067,0.0081
+"encoder, pooled targets",pooled,rus,245,0.0711,-0.0143,0.1558
+"encoder, pooled targets",pooled,spa,91,-0.1111,-0.202,-0.0148
+"encoder, pooled targets",original,ara,113,0.0815,-0.1064,0.2785
+"encoder, pooled targets",original,chi,2433,0.0214,0.0037,0.0408
+"encoder, pooled targets",original,dut,1089,0.0427,-0.0097,0.0926
+"encoder, pooled targets",original,eng,5701,-0.0033,-0.0181,0.0116
+"encoder, pooled targets",original,fre,496,-0.0423,-0.1144,0.0285
+"encoder, pooled targets",original,ger,1885,-0.047,-0.0766,-0.0176
+"encoder, pooled targets",original,heb,123,-0.1452,-0.3004,0.0131
+"encoder, pooled targets",original,ita,1229,-0.0038,-0.0423,0.0366
+"encoder, pooled targets",original,pol,1081,-0.0307,-0.0706,0.006
+"encoder, pooled targets",original,rus,245,0.0834,-0.0023,0.1682
+"encoder, pooled targets",original,spa,91,-0.1407,-0.2479,-0.0347
+"encoder, original targets",pooled,ara,113,0.111,-0.0769,0.3121
+"encoder, original targets",pooled,chi,2433,0.0426,0.025,0.0614
+"encoder, original targets",pooled,dut,1089,0.14,0.0884,0.1884
+"encoder, original targets",pooled,eng,5701,0.0007,-0.0141,0.0157
+"encoder, original targets",pooled,fre,496,0.024,-0.0483,0.099
+"encoder, original targets",pooled,ger,1885,-0.0139,-0.042,0.0151
+"encoder, original targets",pooled,heb,123,-0.0618,-0.2127,0.0915
+"encoder, original targets",pooled,ita,1229,-0.0221,-0.0619,0.0181
+"encoder, original targets",pooled,pol,1081,0.0022,-0.0374,0.0384
+"encoder, original targets",pooled,rus,245,0.062,-0.022,0.1472
+"encoder, original targets",pooled,spa,91,-0.0611,-0.1527,0.0353
+"encoder, original targets",original,ara,113,0.1189,-0.0726,0.3211
+"encoder, original targets",original,chi,2433,0.035,0.0175,0.0541
+"encoder, original targets",original,dut,1089,0.1034,0.0523,0.1524
+"encoder, original targets",original,eng,5701,0.0036,-0.0112,0.0185
+"encoder, original targets",original,fre,496,0.0171,-0.0547,0.0902
+"encoder, original targets",original,ger,1885,-0.02,-0.0496,0.0092
+"encoder, original targets",original,heb,123,-0.1155,-0.27,0.0436
+"encoder, original targets",original,ita,1229,-0.0044,-0.043,0.0347
+"encoder, original targets",original,pol,1081,-0.001,-0.041,0.0354
+"encoder, original targets",original,rus,245,0.0742,-0.0109,0.1599
+"encoder, original targets",original,spa,91,-0.0908,-0.1972,0.0146

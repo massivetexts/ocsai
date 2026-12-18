@@ -1,0 +1,35 @@
+analysis,stat,value,lo,hi,p,test,n
+language gap,cross-language minus same-language pair gap (same ideas),0.12681,0.07576,0.1799,0.0001,cluster bootstrap,394
+language gap,cross-language minus same-language pair gap (same ideas),0.12681,,,0.0001,sign-flip permutation over ideas,394
+language gap,language share of within-idea variance (null mean in lo/hi = 2.5/97.5%),0.17658,0.09404,0.10827,0.001,"permutation, language shuffled within idea (1,000)",9403
+language gap,shuffled-label null mean,0.10095,,,,,1000
+leakage,"seen minus unseen r, AUT, s15",0.06976,0.04382,0.09435,0.0001,cluster bootstrap,3209/9534
+leakage,"seen minus unseen RMSE, AUT, s15",-0.11808,-0.14103,-0.09544,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, AUT, s16",0.06259,0.04149,0.08296,0.0001,cluster bootstrap,3209/9534
+leakage,"seen minus unseen RMSE, AUT, s16",-0.11409,-0.13617,-0.09206,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, AUT non-English, s15",0.10615,0.07522,0.13515,0.0001,cluster bootstrap,2381/6765
+leakage,"seen minus unseen RMSE, AUT non-English, s15",-0.13696,-0.16366,-0.11061,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, AUT non-English, s16",0.08914,0.06503,0.11308,0.0001,cluster bootstrap,2381/6765
+leakage,"seen minus unseen RMSE, AUT non-English, s16",-0.12524,-0.15121,-0.10014,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, all tasks, s15",0.03247,0.0094,0.05475,0.0072,cluster bootstrap,3352/11516
+leakage,"seen minus unseen RMSE, all tasks, s15",-0.09921,-0.12095,-0.07788,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, all tasks, s16",0.03359,0.01476,0.05193,0.0008,cluster bootstrap,3352/11516
+leakage,"seen minus unseen RMSE, all tasks, s16",-0.09979,-0.12047,-0.07885,0.0001,cluster bootstrap,
+leakage,"seen minus unseen r, AUT, s15",0.06976,,,0.0001,"cluster permutation (10,000, 11,735 clusters)",
+leakage,"seen minus unseen r, AUT, s15",0.06976,,,0.0,"Fisher z, rows independent (overstates)",
+leakage,"seen minus unseen r, AUT, s16",0.06259,,,0.0001,"cluster permutation (10,000, 11,735 clusters)",
+leakage,"seen minus unseen r, AUT, s16",0.06259,,,0.0,"Fisher z, rows independent (overstates)",
+leakage,"headline inflation r, AUT, s15",0.02508,0.01827,0.03221,0.0001,cluster bootstrap,
+leakage,"headline inflation r, AUT, s16",0.02121,0.01567,0.02698,0.0001,cluster bootstrap,
+leakage,"headline inflation r, all tasks, s15",0.01345,0.00848,0.01855,0.0001,cluster bootstrap,
+leakage,"headline inflation r, all tasks, s16",0.01175,0.00773,0.01595,0.0001,cluster bootstrap,
+leakage,"headline inflation r, AUT non-English, s15",0.03563,0.02681,0.04465,0.0001,cluster bootstrap,
+leakage,"headline inflation r, AUT non-English, s16",0.02927,0.02241,0.03617,0.0001,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT, s15",0.03247,-0.01049,0.07709,0.135,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT, s16",0.02434,-0.01505,0.06673,0.2274,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT non-English, s15",0.06207,0.01227,0.11492,0.015,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT non-English, s16",0.04383,-0.0034,0.0953,0.068,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT English, s15",-0.02059,-0.08827,0.05153,0.5598,cluster bootstrap,
+leakage,"popularity-controlled leakage r, AUT English, s16",-0.00585,-0.07106,0.06336,0.8732,cluster bootstrap,
+leakage,"popularity-controlled leakage r, all tasks, s15",0.01747,-0.02053,0.05817,0.3538,cluster bootstrap,
+leakage,"popularity-controlled leakage r, all tasks, s16",0.01742,-0.01847,0.05537,0.335,cluster bootstrap,

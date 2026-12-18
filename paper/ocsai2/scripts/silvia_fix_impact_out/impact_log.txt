@@ -1,0 +1,338 @@
+test rows: pooled target moves 229 (mean |change| 0.130, max 0.50); original target moves 27; pooled differs from original (>0.001): old 2203, new 2211
+                                               file                pred   target     n   r_old   r_new  rmse_old  rmse_new  mae_old  mae_new  r_changes_at_3dp  rmse_changes_at_3dp  mae_changes_at_3dp
+                     ocsai2_lg_41mini_dual_eval.csv          prediction  cluster 14486  0.7907  0.7903    0.5139    0.5143   0.3466   0.3471              True                False               False
+                     ocsai2_lg_41mini_dual_eval.csv          prediction original 14486  0.7838  0.7837    0.5290    0.5291   0.3562   0.3564             False                False               False
+           ocsai2_lg_41mini_dual_eval_weighted5.csv          prediction  cluster 14486  0.7912  0.7908    0.5134    0.5138   0.3469   0.3474             False                 True               False
+           ocsai2_lg_41mini_dual_eval_weighted5.csv          prediction original 14486  0.7839  0.7839    0.5289    0.5290   0.3564   0.3566             False                False                True
+           ocsai2_lg_41mini_dual_eval_weighted5.csv weighted_prediction  cluster 14486  0.8245  0.8240    0.4605    0.4609   0.3297   0.3302              True                 True               False
+           ocsai2_lg_41mini_dual_eval_weighted5.csv weighted_prediction original 14486  0.8168  0.8167    0.4778    0.4779   0.3457   0.3459             False                False               False
+                          ocsai2_lg_41mini_eval.csv          prediction  cluster 14486  0.7907  0.7903    0.5139    0.5143   0.3466   0.3471              True                False               False
+      ocsai2_lg_41mini_eval_fullnames_weighted5.csv          prediction  cluster 14486  0.7929  0.7924    0.5109    0.5113   0.3455   0.3460              True                False                True
+      ocsai2_lg_41mini_eval_fullnames_weighted5.csv weighted_prediction  cluster 14486  0.8251  0.8246    0.4597    0.4601   0.3299   0.3303             False                False               False
+         ocsai2_lg_41mini_eval_nolang_weighted5.csv          prediction  cluster 14486  0.7913  0.7909    0.5127    0.5131   0.3459   0.3465             False                False               False
+         ocsai2_lg_41mini_eval_nolang_weighted5.csv weighted_prediction  cluster 14486  0.8239  0.8234    0.4612    0.4616   0.3309   0.3313              True                 True               False
+                ocsai2_lg_41mini_eval_weighted5.csv          prediction  cluster 14486  0.7912  0.7908    0.5134    0.5138   0.3469   0.3474             False                 True               False
+                ocsai2_lg_41mini_eval_weighted5.csv weighted_prediction  cluster 14486  0.8245  0.8240    0.4605    0.4609   0.3297   0.3302              True                 True               False
+                     ocsai2_lg_41nano_dual_eval.csv          prediction  cluster 14486  0.7222  0.7216    0.5964    0.5970   0.4297   0.4306             False                 True                True
+                     ocsai2_lg_41nano_dual_eval.csv          prediction original 14486  0.7151  0.7151    0.6112    0.6113   0.4387   0.4389             False                False               False
+           ocsai2_lg_41nano_dual_eval_weighted5.csv          prediction  cluster 14486  0.7221  0.7215    0.5970    0.5976   0.4303   0.4313             False                 True                True
+           ocsai2_lg_41nano_dual_eval_weighted5.csv          prediction original 14486  0.7155  0.7154    0.6114    0.6115   0.4387   0.4388             False                False               False
+           ocsai2_lg_41nano_dual_eval_weighted5.csv weighted_prediction  cluster 14486  0.7579  0.7571    0.5388    0.5395   0.3997   0.4006              True                False                True
+           ocsai2_lg_41nano_dual_eval_weighted5.csv weighted_prediction original 14486  0.7496  0.7495    0.5560    0.5562   0.4149   0.4151              True                False               False
+                          ocsai2_lg_41nano_eval.csv          prediction  cluster 14486  0.7222  0.7216    0.5964    0.5970   0.4297   0.4306             False                 True                True
+      ocsai2_lg_41nano_eval_fullnames_weighted5.csv          prediction  cluster 14486  0.7225  0.7218    0.5960    0.5967   0.4291   0.4301             False                 True                True
+      ocsai2_lg_41nano_eval_fullnames_weighted5.csv weighted_prediction  cluster 14486  0.7577  0.7569    0.5391    0.5397   0.3994   0.4004              True                 True                True
+         ocsai2_lg_41nano_eval_nolang_weighted5.csv          prediction  cluster 14486  0.7193  0.7187    0.5985    0.5991   0.4318   0.4327             False                False                True
+         ocsai2_lg_41nano_eval_nolang_weighted5.csv weighted_prediction  cluster 14486  0.7582  0.7575    0.5381    0.5387   0.3987   0.3997              True                 True                True
+                ocsai2_lg_41nano_eval_weighted5.csv          prediction  cluster 14486  0.7221  0.7215    0.5970    0.5976   0.4303   0.4313             False                 True                True
+                ocsai2_lg_41nano_eval_weighted5.csv weighted_prediction  cluster 14486  0.7579  0.7571    0.5388    0.5395   0.3997   0.4006              True                False                True
+  ocsai2_lg_gemma270m_xdoty_dual_eval_weighted5.csv          prediction  cluster 14486  0.6861  0.6857    0.6260    0.6264   0.4293   0.4301             False                False                True
+  ocsai2_lg_gemma270m_xdoty_dual_eval_weighted5.csv          prediction original 14486  0.6833  0.6832    0.6377    0.6378   0.4364   0.4366             False                False                True
+  ocsai2_lg_gemma270m_xdoty_dual_eval_weighted5.csv weighted_prediction  cluster 14486  0.7327  0.7320    0.5646    0.5651   0.4076   0.4083              True                False               False
+  ocsai2_lg_gemma270m_xdoty_dual_eval_weighted5.csv weighted_prediction original 14486  0.7264  0.7263    0.5804    0.5805   0.4217   0.4219             False                False               False
+       ocsai2_lg_gemma270m_xdoty_eval_weighted5.csv          prediction  cluster 14486  0.6861  0.6857    0.6260    0.6264   0.4293   0.4301             False                False                True
+       ocsai2_lg_gemma270m_xdoty_eval_weighted5.csv weighted_prediction  cluster 14486  0.7327  0.7320    0.5646    0.5651   0.4076   0.4083              True                False               False
+ocsai2_lg_gemma4_12b_lora64_dual_eval_weighted5.csv          prediction  cluster 14486  0.7877  0.7871    0.5203    0.5210   0.3515   0.3525              True                 True                True
+ocsai2_lg_gemma4_12b_lora64_dual_eval_weighted5.csv          prediction original 14486  0.7811  0.7810    0.5352    0.5353   0.3609   0.3611             False                False               False
+ocsai2_lg_gemma4_12b_lora64_dual_eval_weighted5.csv weighted_prediction  cluster 14486  0.8156  0.8149    0.4733    0.4739   0.3366   0.3375              True                 True                True
+ocsai2_lg_gemma4_12b_lora64_dual_eval_weighted5.csv weighted_prediction original 14486  0.8082  0.8081    0.4902    0.4903   0.3520   0.3522             False                False               False
+     ocsai2_lg_gemma4_12b_lora64_eval_weighted5.csv          prediction  cluster 14486  0.7877  0.7871    0.5203    0.5210   0.3515   0.3525              True                 True                True
+     ocsai2_lg_gemma4_12b_lora64_eval_weighted5.csv weighted_prediction  cluster 14486  0.8156  0.8149    0.4733    0.4739   0.3366   0.3375              True                 True                True
+ ocsai2_lg_qwen35_9b_lora64_dual_eval_weighted5.csv          prediction  cluster 14486  0.7661  0.7656    0.5381    0.5385   0.3632   0.3634             False                 True               False
+ ocsai2_lg_qwen35_9b_lora64_dual_eval_weighted5.csv          prediction original 14486  0.7602  0.7601    0.5523    0.5524   0.3726   0.3728             False                False               False
+ ocsai2_lg_qwen35_9b_lora64_dual_eval_weighted5.csv weighted_prediction  cluster 14486  0.8016  0.8010    0.4854    0.4857   0.3477   0.3481              True                 True               False
+ ocsai2_lg_qwen35_9b_lora64_dual_eval_weighted5.csv weighted_prediction original 14486  0.7941  0.7940    0.5024    0.5026   0.3626   0.3628             False                 True               False
+      ocsai2_lg_qwen35_9b_lora64_eval_weighted5.csv          prediction  cluster 14486  0.7661  0.7656    0.5381    0.5385   0.3632   0.3634             False                 True               False
+      ocsai2_lg_qwen35_9b_lora64_eval_weighted5.csv weighted_prediction  cluster 14486  0.8016  0.8010    0.4854    0.4857   0.3477   0.3481              True                 True               False
+                          ocsai2_sm_41mini_eval.csv          prediction  cluster   174  0.7044  0.7043    0.5942    0.5944   0.4178   0.4195             False                False                True
+                ocsai2_sm_41mini_eval_weighted5.csv          prediction  cluster   174  0.6906  0.6905    0.6077    0.6079   0.4270   0.4287              True                False                True
+                ocsai2_sm_41mini_eval_weighted5.csv weighted_prediction  cluster   174  0.6939  0.6936    0.5926    0.5930   0.4220   0.4236             False                False                True
+                          ocsai2_sm_4omini_eval.csv          prediction  cluster   174  0.6740  0.6746    0.6149    0.6145   0.4477   0.4471              True                 True                True
+                ocsai2_sm_4omini_eval_weighted5.csv          prediction  cluster   174  0.6839  0.6845    0.6047    0.6042   0.4425   0.4420             False                 True                True
+                ocsai2_sm_4omini_eval_weighted5.csv weighted_prediction  cluster   174  0.6865  0.6864    0.5920    0.5922   0.4451   0.4464              True                False                True
+  ocsai2_sm_gemma270m_xdoty_dual_eval_weighted5.csv          prediction  cluster   174  0.3480  0.3455    0.8567    0.8588   0.6402   0.6408              True                 True                True
+  ocsai2_sm_gemma270m_xdoty_dual_eval_weighted5.csv          prediction original   174  0.3341  0.3341    0.8858    0.8858   0.6580   0.6580             False                False               False
+  ocsai2_sm_gemma270m_xdoty_dual_eval_weighted5.csv weighted_prediction  cluster   174  0.4166  0.4141    0.7686    0.7706   0.5890   0.5896              True                 True                True
+  ocsai2_sm_gemma270m_xdoty_dual_eval_weighted5.csv weighted_prediction original   174  0.4024  0.4024    0.7991    0.7991   0.6119   0.6119             False                False               False
+       ocsai2_sm_gemma270m_xdoty_eval_weighted5.csv          prediction  cluster   174  0.3480  0.3455    0.8567    0.8588   0.6402   0.6408              True                 True                True
+       ocsai2_sm_gemma270m_xdoty_eval_weighted5.csv weighted_prediction  cluster   174  0.4166  0.4141    0.7686    0.7706   0.5890   0.5896              True                 True                True
+           ocsai2_sm_olmo1b_dual_eval_weighted5.csv          prediction  cluster   174  0.0037  0.0033    0.8606    0.8616   0.6546   0.6563              True                 True                True
+           ocsai2_sm_olmo1b_dual_eval_weighted5.csv          prediction original   174 -0.0017 -0.0017    0.8901    0.8901   0.6701   0.6701             False                False               False
+           ocsai2_sm_olmo1b_dual_eval_weighted5.csv weighted_prediction  cluster   174  0.2374  0.2350    0.7878    0.7890   0.6191   0.6197              True                 True                True
+           ocsai2_sm_olmo1b_dual_eval_weighted5.csv weighted_prediction original   174  0.2165  0.2165    0.8207    0.8207   0.6388   0.6388             False                False               False
+                ocsai2_sm_olmo1b_eval_weighted5.csv          prediction  cluster   174  0.0037  0.0033    0.8606    0.8616   0.6546   0.6563              True                 True                True
+                ocsai2_sm_olmo1b_eval_weighted5.csv weighted_prediction  cluster   174  0.2374  0.2350    0.7878    0.7890   0.6191   0.6197              True                 True                True
+       ocsai2_sm_olmo1b_r64_dual_eval_weighted5.csv          prediction  cluster   174  0.2191  0.2179    0.8418    0.8431   0.6448   0.6454              True                 True               False
+       ocsai2_sm_olmo1b_r64_dual_eval_weighted5.csv          prediction original   174  0.2213  0.2213    0.8668    0.8668   0.6592   0.6592             False                False               False
+       ocsai2_sm_olmo1b_r64_dual_eval_weighted5.csv weighted_prediction  cluster   174  0.3352  0.3335    0.7702    0.7714   0.6050   0.6056              True                 True                True
+       ocsai2_sm_olmo1b_r64_dual_eval_weighted5.csv weighted_prediction original   174  0.3295  0.3295    0.7998    0.7998   0.6220   0.6220             False                False               False
+            ocsai2_sm_olmo1b_r64_eval_weighted5.csv          prediction  cluster   174  0.2191  0.2179    0.8418    0.8431   0.6448   0.6454              True                 True               False
+            ocsai2_sm_olmo1b_r64_eval_weighted5.csv weighted_prediction  cluster   174  0.3352  0.3335    0.7702    0.7714   0.6050   0.6056              True                 True                True/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:69: RuntimeWarning: divide by zero encountered in matmul
+  n, sx, sy, sxx, syy, sxy = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:69: RuntimeWarning: overflow encountered in matmul
+  n, sx, sy, sxx, syy, sxy = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:69: RuntimeWarning: invalid value encountered in matmul
+  n, sx, sy, sxx, syy, sxy = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:82: RuntimeWarning: divide by zero encountered in matmul
+  n, sx, sa, sb, sxx, saa, sbb, sxa, sxb = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:82: RuntimeWarning: overflow encountered in matmul
+  n, sx, sa, sb, sxx, saa, sbb, sxa, sxb = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_perlang_training_data.py:82: RuntimeWarning: invalid value encountered in matmul
+  n, sx, sa, sb, sxx, saa, sbb, sxa, sxb = S @ M
+/Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/figures/make_leakage_seen_unseen.py:128: RuntimeWarning: invalid value encountered in divide
+  r = (n * sts - st * ss) / np.sqrt((n * stt - st ** 2) * (n * sss - ss ** 2))
+
+
+Per-language r, w@5 (printed Tables 9/11 -> corrected):
+  ara: n 113; pooled 0.359 -> 0.359; original 0.347 -> 0.347
+  chi: n 2433; pooled 0.747 -> 0.747; original 0.728 -> 0.728
+  dut: n 1089; pooled 0.825 -> 0.825; original 0.825 -> 0.825
+  eng: n 5701; pooled 0.852 -> 0.851 *; original 0.842 -> 0.842
+  fre: n 496; pooled 0.806 -> 0.806; original 0.796 -> 0.796
+  ger: n 1885; pooled 0.85 -> 0.85; original 0.846 -> 0.846
+  heb: n 123; pooled 0.701 -> 0.698 *; original 0.659 -> 0.659
+  ita: n 1229; pooled 0.71 -> 0.709 *; original 0.706 -> 0.706
+  pol: n 1081; pooled 0.75 -> 0.749 *; original 0.738 -> 0.738
+  rus: n 245; pooled 0.744 -> 0.744; original 0.756 -> 0.756
+  spa: n 91; pooled 0.64 -> 0.636 *; original 0.591 -> 0.591
+
+######## make_language_gap
+  gaps exactly 0.5: 88, exactly 1.0: 86
+Multilingual clusters: 1,841 (9,403 original-language responses, all AUT: True); languages per cluster: {2: 1510, 3: 231, 4: 77, 5: 23}
+Toothpick cluster language means:
+language  mean  w  nresp
+     dut   3.4 46      2
+     eng   2.1 52      1
+     ger   2.6 36      1
+     ita   2.5  8      2
+  min judgments per language >=  1: n= 1841  gap>.5 58.2% [56.0%, 60.5%]  gap>1.0 22.6% [20.7%, 24.6%]  median gap 0.65
+  min judgments per language >=  5: n=  581  gap>.5 57.1% [53.0%, 61.1%]  gap>1.0 20.3% [17.2%, 23.8%]  median gap 0.61
+  min judgments per language >= 20: n=  104  gap>.5 50.0% [40.4%, 59.6%]  gap>1.0 20.2% [12.5%, 27.9%]  median gap 0.50
+  two-language clusters only: n=1510, gap>.5 53.3%, gap>1.0 18.7%
+  toothpick gap 1.30: larger than 86% of multilingual ideas
+Variance shares (judgment-weighted): final_cluster: 76.0%, language: 17.7%, residual: 6.4%
+Variance shares (response-weighted): final_cluster: 65.3%, language: 22.2%, residual: 12.5%
+Language-within-idea share 17.7% vs. shuffled-label null mean 10.2% (95% 9.5%-10.9%); excess 7.5%
+Single-study rows, idea > language > study: final_cluster: 76.0%, language: 17.4%, src: 2.8%, residual: 3.8%
+Per-language offsets: Russian -0.30, Italian -0.21, English -0.09, French -0.02, Polish -0.02, German +0.05, Chinese +0.11, Spanish +0.14, Hebrew +0.18, Dutch +0.24
+  constant offsets explain 14.1% of language-within-idea variation
+  same language, different study   pairs=  830 clusters= 400 mean |gap|=0.592 [0.540, 0.643] >0.5: 43.5%
+  different languages              pairs= 3645 clusters=1719 mean |gap|=0.650 [0.627, 0.671] >0.5: 52.6%
+  same-language pairs by language: {'eng/eng': 639, 'pol/pol': 71, 'dut/dut': 65, 'ita/ita': 41, 'fre/fre': 9, 'chi/chi': 5}
+  within the 394 clusters with both kinds of pair: cross-language 0.662, same-language 0.535, difference +0.127 [+0.075, +0.181]
+  cross by min judgments: 1–2: 0.71 (n=709), 3–4: 0.64 (n=1825), 5–8: 0.65 (n=545), 9+: 0.60 (n=566)
+  same by min judgments: 1–2: 0.56 (n=69), 3–4: 0.64 (n=515), 5–8: 0.60 (n=139), 9+: 0.38 (n=107)
+wrote /Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/scripts/silvia_fix_impact_out/language_gap_results.csv
+wrote /tmp/silvia_make_language_gap.png
+
+######## make_perlang_training_data
+language  n_test  n_train_original  r_cluster  r_cluster_lo  r_cluster_hi  r_original  r_diff  r_diff_lo  r_diff_hi  n_target_changed  clusters_target_changed
+     spa      91               489      0.636         0.470         0.768       0.591   0.044      0.004      0.100                31                       22
+     heb     123               650      0.698         0.607         0.770       0.659   0.040      0.006      0.087                25                       24
+     ara     113               744      0.359         0.211         0.500       0.347   0.012     -0.002      0.034                 9                        3
+     rus     245              1485      0.744         0.671         0.803       0.756  -0.012     -0.043      0.004                15                        7
+     fre     496              2624      0.806         0.763         0.840       0.796   0.010     -0.002      0.022                91                       32
+     dut    1089              5386      0.825         0.791         0.854       0.825   0.001     -0.009      0.011               287                       97
+     pol    1081              5632      0.749         0.717         0.781       0.738   0.011      0.003      0.019               179                       78
+     ita    1229              6690      0.709         0.674         0.742       0.706   0.003     -0.010      0.018               218                      120
+     ger    1885             10622      0.850         0.835         0.865       0.846   0.004     -0.001      0.009               309                      166
+     chi    2433             12982      0.747         0.721         0.772       0.728   0.019      0.010      0.031               321                      158
+     eng    5701             30502      0.851         0.842         0.859       0.842   0.009      0.006      0.012               726                      307
+Spearman rho (training n vs. r, pooled targets), all 11: 0.74, p = 0.010
+Spearman rho (training n vs. r, pooled targets), without Arabic: 0.68, p = 0.029
+wrote /tmp/silvia_make_perlang_training_data.png
+
+######## make_leakage_seen_unseen
+Ocsai 1.5 test rows: 15,281; unclustered (excluded): 413; analysed: 14,868
+  seen: 3,352 (22.5%); seen via same-language paraphrase: 2,988; via other languages only: 364
+  size 2: P(seen) = 0.790, expected if random 0.799
+  size 3: P(seen) = 0.977, expected if random 0.960
+wrote /Users/organisciak/workprojects/ocs/ocsai-py/reviews/ocsai2/_worktrees/ocsai2/selkie/scripts/silvia_fix_impact_out/leakage_seen_unseen_results.csv
+ language model  n_seen  n_unseen  r_seen  r_unseen  r_diff  r_diff_lo  r_diff_hi  rmse_seen  rmse_unseen  rmse_diff  rmse_diff_lo  rmse_diff_hi tasks
+      all   s15    3209      9534   0.747     0.677   0.070      0.044      0.095      0.510        0.628     -0.118        -0.142        -0.096  uses
+      all   s16    3209      9534   0.807     0.744   0.063      0.042      0.082      0.449        0.563     -0.114        -0.136        -0.092  uses
+      eng   s15     828      2769   0.707     0.728  -0.021     -0.072      0.026      0.545        0.613     -0.068        -0.111        -0.025  uses
+      eng   s16     828      2769   0.749     0.755  -0.006     -0.054      0.035      0.515        0.596     -0.081        -0.123        -0.035  uses
+      ger   s15     587      1464   0.744     0.737   0.007     -0.043      0.056      0.449        0.550     -0.101        -0.141        -0.061  uses
+      ger   s16     587      1464   0.820     0.798   0.021     -0.017      0.057      0.387        0.486     -0.099        -0.134        -0.064  uses
+      dut   s15     371       680   0.810     0.680   0.130      0.052      0.201      0.514        0.719     -0.206        -0.289        -0.125  uses
+      dut   s16     371       680   0.866     0.765   0.100      0.042      0.160      0.432        0.657     -0.224        -0.305        -0.140  uses
+      fre   s15     133       373   0.735     0.710   0.025     -0.082      0.123      0.604        0.770     -0.166        -0.278        -0.047  uses
+      fre   s16     133       373   0.771     0.764   0.006     -0.084      0.092      0.576        0.668     -0.092        -0.209         0.026  uses
+      pol   s15     317       821   0.688     0.641   0.046     -0.040      0.126      0.404        0.600     -0.196        -0.258        -0.136  uses
+      pol   s16     317       821   0.787     0.699   0.088      0.020      0.157      0.340        0.522     -0.182        -0.244        -0.122  uses
+      chi   s15     489      1970   0.518     0.539  -0.021     -0.117      0.068      0.508        0.523     -0.015        -0.069         0.037  uses
+      chi   s16     489      1970   0.676     0.646   0.030     -0.047      0.100      0.397        0.431     -0.033        -0.083         0.015  uses
+      rus   s15      31       250   0.661     0.590   0.071     -0.189      0.272      0.469        0.634     -0.165        -0.329        -0.020  uses
+      rus   s16      31       250   0.910     0.692   0.218     -0.012      0.310      0.225        0.579     -0.354        -0.438        -0.270  uses
+      ita   s15     351       956   0.657     0.571   0.086     -0.008      0.179      0.469        0.726     -0.258        -0.329        -0.188  uses
+      ita   s16     351       956   0.699     0.657   0.041     -0.046      0.122      0.441        0.635     -0.194        -0.260        -0.128  uses
+      heb   s15      18        93   0.731     0.395   0.336      0.017      0.628      0.830        0.968     -0.138        -0.469         0.211  uses
+      heb   s16      18        93   0.892     0.734   0.158      0.019      0.318      0.493        0.628     -0.136        -0.292         0.008  uses
+      spa   s15      51        45   0.673     0.376   0.297     -0.069      0.602      0.532        0.594     -0.063        -0.228         0.088  uses
+      spa   s16      51        45   0.835     0.568   0.267     -0.047      0.498      0.333        0.462     -0.130        -0.263         0.014  uses
+      ara   s15      33       113   0.321     0.260   0.061     -0.298      0.351      1.045        1.205     -0.160        -0.426         0.093  uses
+      ara   s16      33       113   0.431     0.450  -0.019     -0.345      0.249      0.998        1.077     -0.079        -0.314         0.156  uses
+all tasks   s15    3352     11516   0.755     0.722   0.032      0.009      0.055      0.503        0.602     -0.099        -0.121        -0.077   all
+all tasks   s16    3352     11516   0.814     0.780   0.034      0.015      0.052      0.443        0.543     -0.100        -0.121        -0.078   all
+
+Seen through same-language vs. other-language paraphrases only (AUT, Ocsai 1.5 / 1.6):
+  same-language        n= 2845  1.5 r=0.752 rmse=0.496  1.6 r=0.811 rmse=0.438
+  other-language only  n=  364  1.5 r=0.682 rmse=0.608  1.6 r=0.748 rmse=0.532
+  unseen               n= 9534  1.5 r=0.677 rmse=0.628  1.6 r=0.744 rmse=0.563
+  s15 other-language-only minus unseen: dr=+0.005 [-0.073  0.073], drmse=-0.020 [-0.079  0.037]
+  s16 other-language-only minus unseen: dr=+0.004 [-0.06   0.053], drmse=-0.031 [-0.085  0.024]
+
+Size-2 clusters only (one other response; seen if it is in training):
+  s15: seen n=785 r=0.696 rmse=0.583; unseen n=208 r=0.715 rmse=0.523; dr=-0.019 [-0.108  0.089], drmse=+0.061 [-0.02   0.137]
+  s16: seen n=785 r=0.769 rmse=0.510; unseen n=208 r=0.754 rmse=0.488; dr=+0.015 [-0.062  0.103], drmse=+0.022 [-0.055  0.096]
+
+Placebo, Ocsai 1 (never trained on non-English), non-English AUT:
+  seen r=0.456, unseen r=0.452, dr=+0.003 [-0.04   0.045]; drmse=-0.019
+
+Difference in differences vs. Ocsai 2 ([common - one-off] for leaked model minus Ocsai 2):
+  AUT all languages  s15: leaked gap r=+0.069 rmse=-0.118; Ocsai 2 gap r=+0.036 rmse=-0.070; DiD r=+0.032 [-0.009, +0.077], rmse=-0.048 [-0.086, -0.011]
+  AUT all languages  s16: leaked gap r=+0.060 rmse=-0.113; Ocsai 2 gap r=+0.036 rmse=-0.070; DiD r=+0.024 [-0.015, +0.066], rmse=-0.042 [-0.077, -0.007]
+  AUT non-English    s15: leaked gap r=+0.106 rmse=-0.139; Ocsai 2 gap r=+0.043 rmse=-0.074; DiD r=+0.062 [+0.012, +0.116], rmse=-0.065 [-0.107, -0.024]
+  AUT non-English    s16: leaked gap r=+0.087 rmse=-0.125; Ocsai 2 gap r=+0.043 rmse=-0.074; DiD r=+0.044 [-0.003, +0.095], rmse=-0.052 [-0.095, -0.009]
+  AUT English        s15: leaked gap r=-0.023 rmse=-0.063; Ocsai 2 gap r=-0.003 rmse=-0.060; DiD r=-0.021 [-0.089, +0.043], rmse=-0.003 [-0.071, +0.063]
+  AUT English        s16: leaked gap r=-0.009 rmse=-0.076; Ocsai 2 gap r=-0.003 rmse=-0.060; DiD r=-0.006 [-0.071, +0.063], rmse=-0.017 [-0.086, +0.052]
+  all tasks          s15: leaked gap r=+0.030 rmse=-0.099; Ocsai 2 gap r=+0.013 rmse=-0.055; DiD r=+0.017 [-0.022, +0.058], rmse=-0.044 [-0.079, -0.009]
+  all tasks          s16: leaked gap r=+0.030 rmse=-0.098; Ocsai 2 gap r=+0.013 rmse=-0.055; DiD r=+0.017 [-0.019, +0.055], rmse=-0.043 [-0.076, -0.008]
+  s15: full AUT test r=0.702, RMSE=0.601; RMSE without leakage advantage ~0.611
+  s16: full AUT test r=0.765, RMSE=0.537; RMSE without leakage advantage ~0.546
+
+Headline inflation (full test set r minus unseen-only r):
+  AUT              s15: full r=0.702 RMSE=0.601; unseen r=0.677 RMSE=0.628; inflation r=+0.025 [0.018 0.032], RMSE=-0.028 [-0.033 -0.022]
+  AUT              s16: full r=0.765 RMSE=0.537; unseen r=0.744 RMSE=0.563; inflation r=+0.021 [0.015 0.027], RMSE=-0.026 [-0.031 -0.021]
+  all tasks        s15: full r=0.736 RMSE=0.581; unseen r=0.722 RMSE=0.602; inflation r=+0.013 [0.008 0.019], RMSE=-0.021 [-0.025 -0.016]
+  all tasks        s16: full r=0.792 RMSE=0.522; unseen r=0.780 RMSE=0.543; inflation r=+0.012 [0.008 0.016], RMSE=-0.021 [-0.025 -0.017]
+  AUT non-English  s15: full r=0.681 RMSE=0.602; unseen r=0.645 RMSE=0.634; inflation r=+0.036 [0.027 0.045], RMSE=-0.033 [-0.039 -0.027]
+  AUT non-English  s16: full r=0.761 RMSE=0.520; unseen r=0.732 RMSE=0.549; inflation r=+0.029 [0.022 0.036], RMSE=-0.030 [-0.035 -0.024]
+
+DiD with Ocsai 2 top-1 instead of weighted@5 (Ocsai 1.5 is top-1):
+  AUT all languages: Ocsai 2 gap r=+0.040; DiD r=+0.029 [-0.022, +0.081]
+  AUT non-English: Ocsai 2 gap r=+0.051; DiD r=+0.055 [-0.005, +0.116]
+
+Popularity curves, non-English AUT (r by cluster-size bin):
+  Ocsai 1.5: 1: 0.644 (n=6598), 2: 0.688 (n=770), 3–4: 0.743 (n=722), 5–9: 0.746 (n=500), 10+: 0.798 (n=556)
+  Ocsai 1.6: 1: 0.730 (n=6598), 2: 0.769 (n=770), 3–4: 0.813 (n=722), 5–9: 0.825 (n=500), 10+: 0.853 (n=556)
+  Ocsai 2: 1: 0.775 (n=4628), 2: 0.799 (n=504), 3–4: 0.843 (n=548), 5–9: 0.711 (n=334), 10+: 0.902 (n=174)
+wrote /tmp/silvia_make_leakage_seen_unseen.png
+
+######## make_confidence_triage
+large errors (>= 1.0): 663 of 14486 (4.6%)
+check 5%: catch 11.3% [8.7%, 13.8%] (2.3x random); original targets 12.0%
+check 10%: catch 22.9% [19.7%, 26.2%] (2.3x random); original targets 24.2%
+check 20%: catch 35.4% [31.7%, 39.2%] (1.8x random); original targets 37.7%
+check 30%: catch 47.4% [43.5%, 51.3%] (1.6x random); original targets 51.0%
+check 50%: catch 68.0% [64.4%, 71.7%] (1.4x random); original targets 71.3%
+error rate in least confident 10%: 10.5% vs 4.6% overall
+  threshold 0.5: 10% checked catches 17.5%
+  threshold 0.75: 10% checked catches 18.9%
+  threshold 1.5: 10% checked catches 18.5%
+wrote /tmp/silvia_make_confidence_triage.png
+
+######## significance_tests
+Same-language studies vs. different languages (cluster bootstrap):
+  cross-language minus same-language pair gap (same ideas)     +0.1268 [+0.0758, +0.1799]  p = 0.0001  (cluster bootstrap)
+  cross-language minus same-language pair gap (same ideas)     +0.1268 [+nan, +nan]  p = 9.999e-05  (sign-flip permutation over ideas)
+Language share of within-idea variance vs. shuffled labels (permutation):
+  language share of within-idea variance (null mean in lo/hi = 2.5/97.5%) +0.1766 [+0.0940, +0.1083]  p = 0.000999  (permutation, language shuffled within idea (1,000))
+Seen vs. unseen r (cluster bootstrap):
+  seen minus unseen r, AUT, s15                                +0.0698 [+0.0438, +0.0943]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen RMSE, AUT, s15                             -0.1181 [-0.1410, -0.0954]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen r, AUT, s16                                +0.0626 [+0.0415, +0.0830]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen RMSE, AUT, s16                             -0.1141 [-0.1362, -0.0921]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen r, AUT non-English, s15                    +0.1062 [+0.0752, +0.1351]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen RMSE, AUT non-English, s15                 -0.1370 [-0.1637, -0.1106]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen r, AUT non-English, s16                    +0.0891 [+0.0650, +0.1131]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen RMSE, AUT non-English, s16                 -0.1252 [-0.1512, -0.1001]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen r, all tasks, s15                          +0.0325 [+0.0094, +0.0547]  p = 0.0072  (cluster bootstrap)
+  seen minus unseen RMSE, all tasks, s15                       -0.0992 [-0.1209, -0.0779]  p = 0.0001  (cluster bootstrap)
+  seen minus unseen r, all tasks, s16                          +0.0336 [+0.0148, +0.0519]  p = 0.0008  (cluster bootstrap)
+  seen minus unseen RMSE, all tasks, s16                       -0.0998 [-0.1205, -0.0789]  p = 0.0001  (cluster bootstrap)
+Seen vs. unseen r (cluster permutation; Fisher z for reference):
+  seen minus unseen r, AUT, s15                                +0.0698 [+nan, +nan]  p = 9.999e-05  (cluster permutation (10,000, 11,735 clusters))
+  seen minus unseen r, AUT, s15                                +0.0698 [+nan, +nan]  p = 3.32e-12  (Fisher z, rows independent (overstates))
+  seen minus unseen r, AUT, s16                                +0.0626 [+nan, +nan]  p = 9.999e-05  (cluster permutation (10,000, 11,735 clusters))
+  seen minus unseen r, AUT, s16                                +0.0626 [+nan, +nan]  p = 1.065e-14  (Fisher z, rows independent (overstates))
+Headline inflation, full r minus unseen-only r (cluster bootstrap):
+  headline inflation r, AUT, s15                               +0.0251 [+0.0183, +0.0322]  p = 0.0001  (cluster bootstrap)
+  headline inflation r, AUT, s16                               +0.0212 [+0.0157, +0.0270]  p = 0.0001  (cluster bootstrap)
+  headline inflation r, all tasks, s15                         +0.0135 [+0.0085, +0.0186]  p = 0.0001  (cluster bootstrap)
+  headline inflation r, all tasks, s16                         +0.0117 [+0.0077, +0.0159]  p = 0.0001  (cluster bootstrap)
+  headline inflation r, AUT non-English, s15                   +0.0356 [+0.0268, +0.0447]  p = 0.0001  (cluster bootstrap)
+  headline inflation r, AUT non-English, s16                   +0.0293 [+0.0224, +0.0362]  p = 0.0001  (cluster bootstrap)
+Popularity-controlled leakage (difference in differences vs. Ocsai 2):
+  popularity-controlled leakage r, AUT, s15                    +0.0325 [-0.0105, +0.0771]  p = 0.135  (cluster bootstrap)
+  popularity-controlled leakage r, AUT, s16                    +0.0243 [-0.0151, +0.0667]  p = 0.2274  (cluster bootstrap)
+  popularity-controlled leakage r, AUT non-English, s15        +0.0621 [+0.0123, +0.1149]  p = 0.015  (cluster bootstrap)
+  popularity-controlled leakage r, AUT non-English, s16        +0.0438 [-0.0034, +0.0953]  p = 0.068  (cluster bootstrap)
+  popularity-controlled leakage r, AUT English, s15            -0.0206 [-0.0883, +0.0515]  p = 0.5598  (cluster bootstrap)
+  popularity-controlled leakage r, AUT English, s16            -0.0058 [-0.0711, +0.0634]  p = 0.8732  (cluster bootstrap)
+  popularity-controlled leakage r, all tasks, s15              +0.0175 [-0.0205, +0.0582]  p = 0.3538  (cluster bootstrap)
+  popularity-controlled leakage r, all tasks, s16              +0.0174 [-0.0185, +0.0554]  p = 0.335  (cluster bootstrap)
+
+######## old vs corrected figure CSVs (numeric cells that change at 3 decimals)
+
+confidence_triage_results.csv: 0 of 5 rows change
+
+language_gap_results.csv: 23 of 25 rows change
+                                                               stat  n_old  value_old  lo_old  hi_old  n_new  value_new  lo_new  hi_new
+                                          gap>0.5, min judgments>=1   1841      0.579   0.555   0.601   1841      0.582   0.560   0.605
+                                          gap>1.0, min judgments>=1   1841      0.226   0.208   0.245   1841      0.226   0.207   0.246
+                                          gap>0.5, min judgments>=5    616      0.578   0.537   0.615    581      0.571   0.530   0.611
+                                          gap>1.0, min judgments>=5    616      0.200   0.167   0.232    581      0.203   0.172   0.238
+                                         gap>0.5, min judgments>=20    114      0.500   0.412   0.596    104      0.500   0.404   0.596
+                                         gap>1.0, min judgments>=20    114      0.202   0.132   0.281    104      0.202   0.125   0.279
+                                            variance share idea (w)   9403      0.759     NaN     NaN   9403      0.760     NaN     NaN
+                            variance share language within idea (w)   9403      0.179     NaN     NaN   9403      0.177     NaN     NaN
+                                        variance share residual (w)   9403      0.062     NaN     NaN   9403      0.064     NaN     NaN
+                                          variance share idea (one)   9403      0.654     NaN     NaN   9403      0.653     NaN     NaN
+language-within-idea share, shuffled-label null (judgment-weighted)    200      0.101   0.093   0.108    200      0.102   0.095   0.109
+    share of language-within-idea SS from constant language offsets   4136      0.151     NaN     NaN   4136      0.141     NaN     NaN
+                               mean pair gap, same-language studies    617      0.643   0.587   0.699    830      0.592   0.540   0.643
+                                      mean pair gap, cross-language   3233      0.658   0.635   0.680   3645      0.650   0.627   0.671
+                  within-cluster cross minus same-language pair gap    321      0.084   0.022   0.147    394      0.127   0.075   0.181
+                          mean pair gap by min judgments 1–2, cross    670      0.711   0.664   0.760    709      0.706   0.660   0.754
+                          mean pair gap by min judgments 3–4, cross   1574      0.653   0.625   0.685   1825      0.643   0.615   0.673
+                          mean pair gap by min judgments 5–8, cross    491      0.651   0.608   0.695    545      0.649   0.607   0.692
+                           mean pair gap by min judgments 9+, cross    498      0.607   0.548   0.665    566      0.601   0.541   0.660
+                           mean pair gap by min judgments 1–2, same     69      0.560   0.438   0.680     69      0.560   0.444   0.683
+                           mean pair gap by min judgments 3–4, same    374      0.704   0.630   0.777    515      0.638   0.570   0.702
+                           mean pair gap by min judgments 5–8, same     95      0.655   0.555   0.752    139      0.596   0.509   0.670
+                            mean pair gap by min judgments 9+, same     79      0.411   0.292   0.540    107      0.382   0.266   0.501
+
+leakage_did_results.csv: 6 of 8 rows change
+           subset model  n_oneoff_old  n_common_old  ocsai2_n_oneoff_old  ocsai2_n_common_old  gap_r_old  gap_r_lo_old  gap_r_hi_old  ocsai2_gap_r_old  ocsai2_gap_r_lo_old  ocsai2_gap_r_hi_old  did_r_old  did_r_lo_old  did_r_hi_old  gap_rmse_old  ocsai2_gap_rmse_old  did_rmse_old  did_rmse_lo_old  did_rmse_hi_old  n_oneoff_new  n_common_new  ocsai2_n_oneoff_new  ocsai2_n_common_new  gap_r_new  gap_r_lo_new  gap_r_hi_new  ocsai2_gap_r_new  ocsai2_gap_r_lo_new  ocsai2_gap_r_hi_new  did_r_new  did_r_lo_new  did_r_hi_new  gap_rmse_new  ocsai2_gap_rmse_new  did_rmse_new  did_rmse_lo_new  did_rmse_hi_new
+AUT all languages   s15          9314          3429                 6540                 2128      0.069         0.044         0.094             0.036               -0.000                0.072      0.032        -0.009         0.076        -0.118               -0.071        -0.047           -0.085           -0.011          9314          3429                 6540                 2128      0.069         0.044         0.094             0.036               -0.001                0.072      0.032        -0.009         0.077        -0.118               -0.070        -0.048           -0.086           -0.012
+AUT all languages   s16          9314          3429                 6540                 2128      0.060         0.040         0.080             0.036               -0.001                0.071      0.024        -0.016         0.066        -0.113               -0.071        -0.042           -0.076           -0.006          9314          3429                 6540                 2128      0.060         0.040         0.080             0.036               -0.001                0.071      0.024        -0.015         0.066        -0.113               -0.070        -0.042           -0.077           -0.007
+      AUT English   s15          2716           881                 1912                  568     -0.023        -0.073         0.020            -0.002               -0.057                0.049     -0.022        -0.090         0.042        -0.063               -0.061        -0.002           -0.070            0.065          2716           881                 1912                  568     -0.023        -0.073         0.020            -0.003               -0.058                0.048     -0.021        -0.089         0.043        -0.063               -0.060        -0.003           -0.071            0.063
+      AUT English   s16          2716           881                 1912                  568     -0.009        -0.050         0.030            -0.002               -0.058                0.047     -0.007        -0.072         0.062        -0.076               -0.061        -0.015           -0.084            0.054          2716           881                 1912                  568     -0.009        -0.050         0.030            -0.003               -0.058                0.046     -0.006        -0.071         0.064        -0.076               -0.060        -0.017           -0.086            0.052
+        all tasks   s15         11281          3587                 7948                 2247      0.030         0.007         0.051             0.013               -0.019                0.045      0.017        -0.022         0.058        -0.099               -0.056        -0.043           -0.078           -0.008         11281          3587                 7948                 2247      0.030         0.007         0.051             0.013               -0.020                0.045      0.018        -0.022         0.058        -0.099               -0.055        -0.044           -0.079           -0.009
+        all tasks   s16         11281          3587                 7948                 2247      0.030         0.011         0.048             0.013               -0.019                0.045      0.017        -0.019         0.054        -0.098               -0.056        -0.042           -0.076           -0.008         11281          3587                 7948                 2247      0.030         0.011         0.048             0.013               -0.019                0.045      0.017        -0.019         0.055        -0.098               -0.055        -0.043           -0.076           -0.008
+
+leakage_seen_unseen_results.csv: 0 of 26 rows change
+
+significance_results.csv: 10 of 34 rows change
+    analysis                                                                    stat                                               test    n  value_old  lo_old  hi_old  p_old  value_new  lo_new  hi_new  p_new
+language gap                cross-language minus same-language pair gap (same ideas)                                  cluster bootstrap  321      0.084   0.024   0.145  0.006      0.127   0.076   0.180  0.000
+language gap                cross-language minus same-language pair gap (same ideas)                   sign-flip permutation over ideas  321      0.084     NaN     NaN  0.005      0.127     NaN     NaN  0.000
+language gap language share of within-idea variance (null mean in lo/hi = 2.5/97.5%) permutation, language shuffled within idea (1,000) 9403      0.179   0.094   0.109  0.001      0.177   0.094   0.108  0.001
+language gap                                                shuffled-label null mean                                                NaN 1000      0.102     NaN     NaN    NaN      0.101     NaN     NaN    NaN
+     leakage                               popularity-controlled leakage r, AUT, s15                                  cluster bootstrap  NaN      0.032  -0.011   0.077  0.137      0.032  -0.010   0.077  0.135
+     leakage                               popularity-controlled leakage r, AUT, s16                                  cluster bootstrap  NaN      0.024  -0.015   0.066  0.235      0.024  -0.015   0.067  0.227
+     leakage                       popularity-controlled leakage r, AUT English, s15                                  cluster bootstrap  NaN     -0.021  -0.089   0.051  0.544     -0.021  -0.088   0.052  0.560
+     leakage                       popularity-controlled leakage r, AUT English, s16                                  cluster bootstrap  NaN     -0.007  -0.072   0.063  0.851     -0.006  -0.071   0.063  0.873
+     leakage                         popularity-controlled leakage r, all tasks, s15                                  cluster bootstrap  NaN      0.017  -0.021   0.058  0.361      0.017  -0.021   0.058  0.354
+     leakage                         popularity-controlled leakage r, all tasks, s16                                  cluster bootstrap  NaN      0.017  -0.019   0.055  0.342      0.017  -0.018   0.055  0.335
+
+perlang_vs_training_data.csv: 6 of 11 rows change
+language  n_test_old  n_train_original_old  r_cluster_old  r_cluster_lo_old  r_cluster_hi_old  r_original_old  r_diff_old  r_diff_lo_old  r_diff_hi_old  n_target_changed_old  clusters_target_changed_old  n_test_new  n_train_original_new  r_cluster_new  r_cluster_lo_new  r_cluster_hi_new  r_original_new  r_diff_new  r_diff_lo_new  r_diff_hi_new  n_target_changed_new  clusters_target_changed_new
+     spa          91                   489          0.640             0.477             0.771           0.591       0.049          0.006          0.105                    30                           21          91                   489          0.636             0.470             0.768           0.591       0.044          0.004          0.100                    31                           22
+     heb         123                   650          0.701             0.609             0.772           0.659       0.042          0.007          0.094                    25                           24         123                   650          0.698             0.608             0.770           0.659       0.040          0.006          0.087                    25                           24
+     pol        1081                  5632          0.750             0.717             0.781           0.738       0.011          0.004          0.020                   182                           78        1081                  5632          0.749             0.717             0.781           0.738       0.011          0.003          0.019                   179                           78
+     ita        1229                  6690          0.710             0.674             0.743           0.706       0.004         -0.010          0.019                   220                          121        1229                  6690          0.709             0.674             0.742           0.706       0.003         -0.010          0.018                   218                          120
+     ger        1885                 10622          0.850             0.835             0.866           0.846       0.004         -0.001          0.010                   309                          166        1885                 10622          0.850             0.835             0.865           0.846       0.004         -0.001          0.009                   309                          166
+     eng        5701                 30502          0.852             0.842             0.860           0.842       0.010          0.007          0.012                   714                          306        5701                 30502          0.851             0.842             0.859           0.842       0.009          0.006          0.012                   726                          307

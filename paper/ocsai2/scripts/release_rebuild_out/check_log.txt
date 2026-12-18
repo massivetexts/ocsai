@@ -1,0 +1,32 @@
+{'replaced': 33, 'added': 1}
+total bytes old 304,940,848  new 305,194,919
+train: 155,612 rows, non-target columns identical=True, targets changed 2,428 (mean |d| 0.140, max 0.60)
+validation: 4,744 rows, non-target columns identical=True, targets changed 87 (mean |d| 0.138, max 0.50)
+test: 14,486 rows, non-target columns identical=True, targets changed 229 (mean |d| 0.130, max 0.50)
+test_dual_targets.cluster_target: 229 rows change
+test_dual_targets.original_target: 27 rows change
+test_dual_targets.cluster_rater_count: 1,589 rows change
+test_dual_targets.original_rater_count: 1,359 rows change
+test_dual_targets.cluster_rating_std: 392 rows change
+test_dual_targets.original_rating_std: 46 rows change
+test_dual_targets rows where cluster != original target: old 2,203, new 2,211
+all_responses: 101,082 rows, unclustered 2,615
+all_responses.src: 8,876 rows change
+all_responses.old_target: 261 rows change
+all_responses.participant: 7,708 rows change
+all_responses.response_num: 7,708 rows change
+all_responses.old_rater_count: 8,876 rows change
+all_responses.old_rating_std: 409 rows change
+all_responses.participant_list: 8,876 rows change
+all_responses.rater_count: 10,815 rows change
+all_responses.target: 4,889 rows change
+all_responses.rating_std: 6,265 rows change
+judgments (sum old_rater_count over unique responses): old 514,155 new 469,329 removed 44,826
+  'src' mentions old {'h18': 8876, 'english6': 2711} new {'h18': 0, 'english6': 0}
+  'participant' mentions old {'h18': 137, 'english6': 0} new {'h18': 137, 'english6': 0}
+  'participant_list' mentions old {'h18': 9106, 'english6': 2711} new {'h18': 230, 'english6': 0}
+  'id' mentions old {'h18': 0, 'english6': 0} new {'h18': 0, 'english6': 0}
+cluster 27783 (stool): target 1.95, judgments 106 (cluster rater_count 106); old target 1.90
+cluster 56794 (toothpick): target 2.67, rater_count 142
+finetune: 12,318 lines differ, all in the assistant label only; silvia_label_changes.csv has 12,318
+label shift: {'count': 12318.0, 'mean': 0.98, 'std': 1.21, 'min': -5.0, '25%': 1.0, '50%': 1.0, '75%': 2.0, 'max': 6.0}

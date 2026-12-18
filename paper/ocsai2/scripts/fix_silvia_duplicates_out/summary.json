@@ -1,0 +1,15 @@
+{
+  "all_data_rows_dropped": 14915,
+  "cluster_file_rows_patched": 8876,
+  "cluster_file_rows_dropped": 0,
+  "judgments_removed": 44826,
+  "judgments_before": 514155,
+  "response_targets_changed": 261,
+  "clusters_affected": 7791,
+  "cluster_targets_changed": 487,
+  "final_sample_rounded_targets_changed": {
+    "test": 229,
+    "train": 2428,
+    "val": 87
+  }
+}
