@@ -10,8 +10,10 @@ Run end to end on 2026-12-18 (results: reports/2026-12-18-ocsai2-open-serving.md
     # 2. 8-bit and 4-bit copies (llm-compressor; fp8 is data-free, w4a16 is GPTQ on Ocsai prompts)
     modal run $S::quantize --model gemma4_12b --scheme fp8
     modal run $S::quantize --model gemma4_12b --scheme w4a16
-    # 3. a reference score with transformers on the merged bf16 weights (the eval's own code)
+    # 3. a reference score with transformers on the merged bf16 weights (the eval's own code),
+    #    then the quantized variant on vLLM against it, on the same rows
     modal run $S::reference --model gemma4_12b --n 500
+    modal run $S::parity --model gemma4_12b --scheme fp8 --n 500
     # 4. deploy the server (env vars pick the GPU, variant, snapshot and idle window; see below)
     OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 modal deploy $S
     # 5. measure (scripts/serving/bench_serving.py), then stop:  modal app stop ocsai2-serve
@@ -19,7 +21,10 @@ Run end to end on 2026-12-18 (results: reports/2026-12-18-ocsai2-open-serving.md
 Serving OCS (recommended on 2026-12-18; see the report, section 7). Two apps, one per model,
 each scaling to zero on its own (separate state Dict and reconcile cron, shared volumes):
 
-    # `ocsai2`: the all-data fine-tune, once trained, merged and quantized (folder name assumed)
+    # `ocsai2`: the all-data fine-tune, run all-g12b-lr3e5-20261218 (10,674 steps, lr 3e-5, all
+    # 174,842 rows), merged and fp8 on 2026-12-18 at /store/gemma4_12b_all/fp8 (parity with its
+    # bf16 transformers reference on 500 in-sample rows: r .998, RMSE .043, top-1 93.8%;
+    # reports/serving/parity_gemma4_12b_all_fp8_n500_seed0.json)
     OCSAI_APP=ocsai2-serve OCSAI_VARIANT=gemma4_12b_all/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 \
       OCSAI_SCALEDOWN_S=300 modal deploy $S
     # `ocsai2-paper` and `ocsai2-paper-xs`: the split-only run appb-20261217 (train split, best
@@ -224,7 +229,9 @@ def merge(model: str = "gemma4_12b", adapter: str = "", train_info: str = "", ba
     serving = {"model": model, "base": spec["base"], "adapter": spec["adapter"], "scheme": "bf16",
                "chat_template_kwargs": info.get("chat_template_kwargs") or {}, "prompt_tail": info.get("prompt_tail"),
                "architectures": _read_json(out / "config.json").get("architectures"),
-               "best_step": info.get("best_step"), "merge_seconds": round(time.time() - t0, 1)}
+               "best_step": info.get("best_step"), "global_steps": info.get("global_steps"),
+               "train_file": info.get("train_file"), "n_train": info.get("n_train"),
+               "merge_seconds": round(time.time() - t0, 1)}
     (out / "serving_info.json").write_text(json.dumps(serving, indent=1))
     store.commit()
     return serving
@@ -304,6 +311,58 @@ def reference(model: str = "gemma4_12b", n: int = 500, seed: int = 0) -> list[di
     (src.parent / f"reference_n{n}_seed{seed}.json").write_text(json.dumps(recs))
     store.commit()
     return recs
+
+
+# ------------------------------------------------------------------ 3b. served-variant parity
+@_tool(image=vllm_image, gpu="L4", cpu=4, memory=32768, timeout=1800,
+       volumes={"/ladder": ladder, "/store": store, "/cache": cache})
+def parity(model: str = "gemma4_12b_all", scheme: str = "fp8", n: int = 500, seed: int = 0) -> dict:
+    """weighted@5 of a quantized variant run as the Scorer runs it (vLLM, `Readout`) against the
+    bf16 transformers reference (`::reference`, same model, same `n` rows and `seed`). A runtime
+    and quantization parity check: for a model trained on all rows, these rows are in-sample,
+    so the r against human targets is NOT an accuracy result. Writes
+    /store/<model>/parity_<scheme>_n<n>_seed<seed>.json."""
+    import random
+
+    import numpy as np
+    from transformers import AutoTokenizer
+    from vllm import LLM, SamplingParams
+
+    from ocsai.serving.readout import Readout, render_prompts, vllm_engine
+
+    path = Path(f"/store/{model}/{scheme}")
+    serving = _read_json(path / "serving_info.json")
+    ref = json.loads(Path(f"/store/{model}/reference_n{n}_seed{seed}.json").read_text())
+    rows = [json.loads(x) for x in open("/ladder/data/cluster_split_test_lg.jsonl")]
+    idx = sorted(random.Random(seed).sample(range(len(rows)), n))
+    if idx != [int(r["row"]) for r in ref]:
+        raise ValueError("the reference was made on different rows")
+    tok = AutoTokenizer.from_pretrained(path)
+    llm = LLM(**_engine_kwargs(path, False))
+    prompts = render_prompts(tok, [rows[i]["messages"] for i in idx], serving["chat_template_kwargs"])
+    got = Readout(tok).score(vllm_engine(llm, SamplingParams), prompts)
+
+    def target(i):
+        v = float(rows[i]["messages"][-1]["content"].strip())
+        return v / 10 if v > 5 else v
+
+    a = np.array([g["weighted5"] for g in got])
+    b = np.array([float(r["weighted5"]) for r in ref])
+    t = np.array([target(i) for i in idx])
+    out = {
+        "model": model, "scheme": scheme, "n": n, "seed": seed, "variant": f"{model}/{scheme}",
+        "vs_bf16_reference": {"r": float(np.corrcoef(a, b)[0, 1]), "rmse": float(np.sqrt(((a - b) ** 2).mean())),
+                              "max_abs": float(np.abs(a - b).max()),
+                              "top1_agree": float(np.mean([g["top"] == float(r["top"]) for g, r in zip(got, ref)]))},
+        "vs_targets_in_sample": {"served_r": float(np.corrcoef(a, t)[0, 1]),
+                                 "reference_r": float(np.corrcoef(b, t)[0, 1])},
+        "readouts": sorted({g["readout"] for g in got}),
+    }
+    (path.parent / f"parity_{scheme}_n{n}_seed{seed}.json").write_text(
+        json.dumps({**out, "rows": [{"row": i, "served": float(x), "reference": float(y)} for i, x, y in zip(idx, a, b)]}))
+    store.commit()
+    print("PARITY " + json.dumps(out), flush=True)
+    return out
 
 
 # ------------------------------------------------------------------ 4. the server (vLLM)
