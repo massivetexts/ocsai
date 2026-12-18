@@ -84,10 +84,12 @@ Measured on Modal, H100, LoRA r64, stand-in rows (`creativity-companion` branch
 | readout, s per row (per-candidate -> factored) | 0.38-0.40 -> 0.052-0.056 | 0.52 (round 2) -> see the paper run |
 
 flash-linear-attention 0.6.1 (Qwen 3.5's gated-delta-rule kernels) made no measurable
-difference to the training step here (0.42 vs 0.41 s); it is in the paper image anyway.
+difference to the training step here (0.42 vs 0.41 s, identical losses); it is in the paper
+image anyway. In the paper smokes, val loss on the lg val set ran at 5.2 (Qwen 9B) and 8.8
+(Gemma 4 12B) s per 1,000 rows.
 
 Readout parity on a real model: Qwen 3.5 9B round 2 adapter, 849 stand-in rows, factored
-readout against the saved per-candidate predictions: mean within-task r .7006 vs .7028,
+readout against the saved per-candidate predictions: mean within-task r .6982 (sdpa) / .7006 (eager) vs .7028,
 41-candidate weighted mean r .9999 (max |diff| .054); weighted@5 max |diff| .35 where bf16
 noise swaps a candidate in or out of the top five.
 
