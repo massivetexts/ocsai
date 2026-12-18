@@ -1,5 +1,8 @@
 # Ocsai-Py
 
+> **Self-host the open Ocsai 2 model:** see [docs/self-hosting-ocsai2.md](docs/self-hosting-ocsai2.md).
+> Using a coding agent? Give it [SELF_HOST_AGENT.md](SELF_HOST_AGENT.md) and it will talk you through setup.
+
 These are the materials for training and analyzing Ocsai - a model for evaluating various Originality Scoring tasks with Large Language models.
 
 This includes:
