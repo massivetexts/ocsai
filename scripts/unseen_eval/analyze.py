@@ -93,20 +93,23 @@ if __name__ == "__main__":
     main()
 
 
-def paired_differences():
-    """Ocsai 2 (weighted@5) minus Ocsai 1.6 (top-1) in r, same rows, participant bootstrap."""
+def paired_differences(a_col="ocsai2_weighted5", b_col="ocsai1.6_top1", tag="ocsai2_vs_16"):
+    """Ocsai 2 minus Ocsai 1.6 in r on the same rows, participant bootstrap.
+
+    Default compares each model's paper scoring (Ocsai 2 W@5, Ocsai 1.6 top-1); the matched
+    comparisons (W@5 vs W@5, top-1 vs top-1) separate model from scoring method."""
     items = pd.read_csv(PREP / "unseen_items.csv")
     o = pd.read_csv(RESULTS / "openai_predictions.csv")
     w = o.pivot_table(index="row_id", columns="model", values=["top1", "weighted5"])
     w.columns = [f"{m}_{c}" for c, m in w.columns]
-    d = w.reset_index().merge(items, on="row_id").dropna(subset=["ocsai2_weighted5", "ocsai1.6_top1"])
+    d = w.reset_index().merge(items, on="row_id").dropna(subset=[a_col, b_col])
     rng = np.random.default_rng(52)
     rows = []
     for ds, g in d.groupby("dataset"):
         g = g.reset_index(drop=True)
         if len(g) < MIN_N:
             continue
-        a, b, y = (g[c].to_numpy(float) for c in ["ocsai2_weighted5", "ocsai1.6_top1", "target"])
+        a, b, y = (g[c].to_numpy(float) for c in [a_col, b_col, "target"])
         use_p = g.participant.notna().all() and g.participant.nunique() < len(g)
         by = list(g.groupby("participant").indices.values()) if use_p else None
         diffs = []
@@ -119,9 +122,13 @@ def paired_differences():
         p = 2 * min(np.mean(np.array(diffs) <= 0), np.mean(np.array(diffs) >= 0))
         rows.append(dict(dataset=ds, n=len(g), diff=diff, lo=lo, hi=hi, p_boot=max(p, 1 / DRAWS)))
     out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "unseen_paired_ocsai2_vs_16.csv", index=False)
-    print(out.round(3).to_string(index=False))
+    out.to_csv(RESULTS / f"unseen_paired_{tag}.csv", index=False)
+    print(tag, "median diff", round(out["diff"].median(), 3), "| 2 ahead:", int((out["diff"] > 0).sum()), "of", len(out),
+          "| CI excludes 0 in favour of 2:", int((out.lo > 0).sum()), "| of 1.6:", int((out.hi < 0).sum()))
+    return out
 
 
 if __name__ == "__main__" and "--paired" in __import__("sys").argv:
     paired_differences()
+    paired_differences("ocsai2_weighted5", "ocsai1.6_weighted5", "ocsai2_vs_16_w5")
+    paired_differences("ocsai2_top1", "ocsai1.6_top1", "ocsai2_vs_16_top1")

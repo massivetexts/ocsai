@@ -70,8 +70,10 @@ def cps(m):
     # fill unmatched rows with the majority problem text of their RLPS sub-dataset
     maj = x.dropna(subset=["Prompt"]).groupby("Dataset").Prompt.agg(lambda s: s.value_counts().index[0])
     fmaj = x.dropna(subset=["FullPrompt"]).groupby("Dataset").FullPrompt.agg(lambda s: s.value_counts().index[0])
-    x["Prompt"] = x.Prompt.fillna(x.Dataset.map(maj))
-    x["FullPrompt"] = x.FullPrompt.fillna(x.Dataset.map(fmaj))
+    # Each RLPS sub-dataset has one problem, so use its majority text for every row; a response
+    # can match a different problem by chance (one Acme row matched Joan's text).
+    x["Prompt"] = x.Dataset.map(maj)
+    x["FullPrompt"] = x.Dataset.map(fmaj)
     return pd.DataFrame({
         "dataset": "cps_luchini", "source": "Luchini et al. (2025) creative problem solving",
         "task": "problem solving", "item": x["ProblemID"].str.lower(),
@@ -169,7 +171,7 @@ def main():
     d = pd.concat(parts, ignore_index=True)
     d["construct"] = d["construct"].fillna("originality")
     d.loc[d.dataset.str.startswith("sctt") | d.dataset.str.startswith("stories"), "construct"] = "creativity"
-    d.loc[d.dataset.eq("cps_luchini"), "construct"] = "originality"
+    d.loc[d.dataset.isin(["cps_luchini", "sctt_german"]), "construct"] = "originality"  # per the papers
     d["include"] = d["include"].fillna(True).astype(bool)
     d["response"] = d["response"].astype(str).str.strip()
     bad = d.response.isin(["", "nan"]) | d.target.isna()
