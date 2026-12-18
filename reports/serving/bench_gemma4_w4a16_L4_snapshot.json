@@ -1,0 +1,5103 @@
+{
+ "app": "ocsai2-serve",
+ "model": "gemma4_12b",
+ "when": "2026-12-18 08:28:01",
+ "variants": {
+  "gemma4_12b/w4a16": {
+   "cold_start": [
+    {
+     "wall_s": 220.05592918395996,
+     "start_seconds": 0.8581264019012451,
+     "from_snapshot": true,
+     "warm_for_s": 0.09689450263977051
+    },
+    {
+     "wall_s": 15.100924968719482,
+     "start_seconds": 1.0198237895965576,
+     "from_snapshot": true,
+     "warm_for_s": 0.15563321113586426
+    },
+    {
+     "wall_s": 155.51925110816956,
+     "start_seconds": 0.8837289810180664,
+     "from_snapshot": true,
+     "warm_for_s": 0.0901646614074707
+    },
+    {
+     "wall_s": 104.4429919719696,
+     "start_seconds": 0.8832159042358398,
+     "from_snapshot": true,
+     "warm_for_s": 0.1364750862121582
+    },
+    {
+     "wall_s": 103.40573501586914,
+     "start_seconds": 0.9053025245666504,
+     "from_snapshot": true,
+     "warm_for_s": 0.08357381820678711
+    }
+   ],
+   "warm_one_response_s": {
+    "median": 0.3768879175186157,
+    "max": 0.4780418872833252,
+    "all": [
+     0.305682897567749,
+     0.43674588203430176,
+     0.32477784156799316,
+     0.438507080078125,
+     0.3278200626373291,
+     0.2875840663909912,
+     0.40959715843200684,
+     0.4780418872833252,
+     0.4081127643585205,
+     0.34566307067871094
+    ]
+   },
+   "throughput_one_call": {
+    "rows": 1000,
+    "wall_s": 213.11390089988708,
+    "server_s": 212.6425015926361,
+    "rows_per_s_server": 4.7027287231398445
+   },
+   "throughput_ocs_chunks_of_20": {
+    "rows": 1000,
+    "wall_s": 222.74809408187866
+   },
+   "readout_paths": {
+    "factored": 500
+   },
+   "vs_saved_eval": {
+    "r": 0.9963299127723745,
+    "rmse": 0.060800779240819273,
+    "max_abs": 0.33449537274600827,
+    "n": 500
+   },
+   "top1_agreement_saved": 0.864,
+   "vs_human_target": {
+    "r": 0.8424067371300996,
+    "rmse": 0.45367968617683807,
+    "max_abs": 2.2077575767310367,
+    "n": 500
+   },
+   "saved_vs_human_target_same_rows": {
+    "r": 0.8415166398962132,
+    "rmse": 0.45531181998713804,
+    "max_abs": 2.2348,
+    "n": 500
+   },
+   "vs_reference_bf16_transformers": {
+    "r": 0.9962639630850318,
+    "rmse": 0.061356387185500086,
+    "max_abs": 0.32593484011366347,
+    "n": 500
+   },
+   "weighted41_vs_reference": {
+    "r": 0.9980442059607201,
+    "rmse": 0.042806453083719526,
+    "max_abs": 0.26457863468241394,
+    "n": 500
+   },
+   "scores": [
+    {
+     "row": 1,
+     "weighted": 1.151222005949132,
+     "weighted5": 1.1464422389067468,
+     "top": 1.0,
+     "confidence": 0.5844656060766013,
+     "top5_mass": 0.9907936688466411,
+     "candidate_mass": 0.9999605687720144,
+     "readout": "factored"
+    },
+    {
+     "row": 18,
+     "weighted": 4.230201720666043,
+     "weighted5": 4.435009149081285,
+     "top": 4.2,
+     "confidence": 0.19844124158369164,
+     "top5_mass": 0.600590325259306,
+     "candidate_mass": 0.9751910513930687,
+     "readout": "factored"
+    },
+    {
+     "row": 24,
+     "weighted": 1.955448607051432,
+     "weighted5": 1.8914664894559832,
+     "top": 1.7,
+     "confidence": 0.1828573248642551,
+     "top5_mass": 0.682051864107842,
+     "candidate_mass": 0.9999218815587239,
+     "readout": "factored"
+    },
+    {
+     "row": 38,
+     "weighted": 2.5174615688841824,
+     "weighted5": 2.495829569140821,
+     "top": 2.3,
+     "confidence": 0.2983643262952001,
+     "top5_mass": 0.9203923313500184,
+     "candidate_mass": 0.9776604690029459,
+     "readout": "factored"
+    },
+    {
+     "row": 55,
+     "weighted": 3.0837400982569996,
+     "weighted5": 3.059035561398114,
+     "top": 3.0,
+     "confidence": 0.25448164626106057,
+     "top5_mass": 0.7790731080701458,
+     "candidate_mass": 0.9999185678660368,
+     "readout": "factored"
+    },
+    {
+     "row": 145,
+     "weighted": 2.1295231887451433,
+     "weighted5": 2.0054331527222797,
+     "top": 2.0,
+     "confidence": 0.1803318145610649,
+     "top5_mass": 0.6431960633643989,
+     "candidate_mass": 0.999865525279805,
+     "readout": "factored"
+    },
+    {
+     "row": 203,
+     "weighted": 1.8696702770610791,
+     "weighted5": 1.7726761161729268,
+     "top": 2.0,
+     "confidence": 0.40396264727914527,
+     "top5_mass": 0.7506278559935861,
+     "candidate_mass": 0.9999206648401489,
+     "readout": "factored"
+    },
+    {
+     "row": 216,
+     "weighted": 3.6758478648779693,
+     "weighted5": 3.5714269146143103,
+     "top": 3.4,
+     "confidence": 0.17664592437149765,
+     "top5_mass": 0.7029094124521992,
+     "candidate_mass": 0.9998747184714077,
+     "readout": "factored"
+    },
+    {
+     "row": 230,
+     "weighted": 2.548077728400818,
+     "weighted5": 2.546151670485304,
+     "top": 2.7,
+     "confidence": 0.27555194869001676,
+     "top5_mass": 0.8863767315707113,
+     "candidate_mass": 0.9999199179409396,
+     "readout": "factored"
+    },
+    {
+     "row": 234,
+     "weighted": 2.4757546963179946,
+     "weighted5": 2.4870290568117603,
+     "top": 2.7,
+     "confidence": 0.3722359570417427,
+     "top5_mass": 0.8464994103705338,
+     "candidate_mass": 0.9998263520120961,
+     "readout": "factored"
+    },
+    {
+     "row": 241,
+     "weighted": 2.7331408624123372,
+     "weighted5": 2.742095807662492,
+     "top": 2.8,
+     "confidence": 0.2630888841742583,
+     "top5_mass": 0.8328642632633145,
+     "candidate_mass": 0.9999408437357095,
+     "readout": "factored"
+    },
+    {
+     "row": 265,
+     "weighted": 1.1495955727283729,
+     "weighted5": 1.1420292941484613,
+     "top": 1.2,
+     "confidence": 0.5394562564668717,
+     "top5_mass": 0.9901508494477523,
+     "candidate_mass": 0.9998933175493177,
+     "readout": "factored"
+    },
+    {
+     "row": 304,
+     "weighted": 2.577444825490157,
+     "weighted5": 2.4159758128812583,
+     "top": 2.7,
+     "confidence": 0.23267369574252877,
+     "top5_mass": 0.6253590122939595,
+     "candidate_mass": 0.9999352361603986,
+     "readout": "factored"
+    },
+    {
+     "row": 354,
+     "weighted": 2.805023835281708,
+     "weighted5": 2.809801255922544,
+     "top": 2.8,
+     "confidence": 0.5128132253292499,
+     "top5_mass": 0.982699405816707,
+     "candidate_mass": 0.9999697541388097,
+     "readout": "factored"
+    },
+    {
+     "row": 357,
+     "weighted": 1.7537896224994607,
+     "weighted5": 1.750711188856637,
+     "top": 1.7,
+     "confidence": 0.5576850094822329,
+     "top5_mass": 0.918736112870878,
+     "candidate_mass": 0.9998928315409578,
+     "readout": "factored"
+    },
+    {
+     "row": 373,
+     "weighted": 1.8829045405212477,
+     "weighted5": 1.883816490998203,
+     "top": 1.7,
+     "confidence": 0.4701186379580621,
+     "top5_mass": 0.8858181135993317,
+     "candidate_mass": 0.999950341082623,
+     "readout": "factored"
+    },
+    {
+     "row": 437,
+     "weighted": 2.1510390607588477,
+     "weighted5": 2.133316601104501,
+     "top": 2.2,
+     "confidence": 0.43252461347298427,
+     "top5_mass": 0.9698468526358763,
+     "candidate_mass": 0.9999625040802905,
+     "readout": "factored"
+    },
+    {
+     "row": 516,
+     "weighted": 3.4365136792894537,
+     "weighted5": 3.4416482829787274,
+     "top": 3.8,
+     "confidence": 0.32193648662859925,
+     "top5_mass": 0.9167709670672759,
+     "candidate_mass": 0.9999789527101407,
+     "readout": "factored"
+    },
+    {
+     "row": 540,
+     "weighted": 3.2715092986231493,
+     "weighted5": 3.148447035757722,
+     "top": 3.0,
+     "confidence": 0.3224217659076479,
+     "top5_mass": 0.8683954331212077,
+     "candidate_mass": 0.9997659512973075,
+     "readout": "factored"
+    },
+    {
+     "row": 584,
+     "weighted": 2.8120402800772117,
+     "weighted5": 2.825830357237418,
+     "top": 2.8,
+     "confidence": 0.8163798889582156,
+     "top5_mass": 0.9597845226750055,
+     "candidate_mass": 0.9996068228725248,
+     "readout": "factored"
+    },
+    {
+     "row": 596,
+     "weighted": 2.4787232370233325,
+     "weighted5": 2.4726901796185494,
+     "top": 2.3,
+     "confidence": 0.40745848188516515,
+     "top5_mass": 0.7782589726495135,
+     "candidate_mass": 0.9999411973955873,
+     "readout": "factored"
+    },
+    {
+     "row": 633,
+     "weighted": 2.0580589799480697,
+     "weighted5": 2.0511382575797485,
+     "top": 2.0,
+     "confidence": 0.8888060298212108,
+     "top5_mass": 0.9828650028788601,
+     "candidate_mass": 0.999943241792861,
+     "readout": "factored"
+    },
+    {
+     "row": 637,
+     "weighted": 1.2706573526019875,
+     "weighted5": 1.2561162541603992,
+     "top": 1.3,
+     "confidence": 0.7862344978640701,
+     "top5_mass": 0.9784645759294789,
+     "candidate_mass": 0.9996866639211659,
+     "readout": "factored"
+    },
+    {
+     "row": 645,
+     "weighted": 2.7852299993928824,
+     "weighted5": 2.721568837854023,
+     "top": 2.9,
+     "confidence": 0.1581863923857822,
+     "top5_mass": 0.5447256512947712,
+     "candidate_mass": 0.9996208437348005,
+     "readout": "factored"
+    },
+    {
+     "row": 663,
+     "weighted": 3.393219522545304,
+     "weighted5": 3.3848880963741,
+     "top": 3.0,
+     "confidence": 0.22445077834090083,
+     "top5_mass": 0.8497697183999942,
+     "candidate_mass": 1.000139786507869,
+     "readout": "factored"
+    },
+    {
+     "row": 666,
+     "weighted": 1.1821808906694846,
+     "weighted5": 1.118244115862598,
+     "top": 1.0,
+     "confidence": 0.7751395496796732,
+     "top5_mass": 0.9287957574982474,
+     "candidate_mass": 0.999858598116427,
+     "readout": "factored"
+    },
+    {
+     "row": 675,
+     "weighted": 1.188749497046525,
+     "weighted5": 1.1567987423621127,
+     "top": 1.2,
+     "confidence": 0.6327716510696918,
+     "top5_mass": 0.9488942060149408,
+     "candidate_mass": 0.9999291182862547,
+     "readout": "factored"
+    },
+    {
+     "row": 688,
+     "weighted": 3.3389900731186284,
+     "weighted5": 3.3366719802419196,
+     "top": 3.2,
+     "confidence": 0.362001403819987,
+     "top5_mass": 0.9352524041978876,
+     "candidate_mass": 0.9998925746566465,
+     "readout": "factored"
+    },
+    {
+     "row": 693,
+     "weighted": 2.874290482823704,
+     "weighted5": 2.872514561290712,
+     "top": 2.7,
+     "confidence": 0.2867625352323793,
+     "top5_mass": 0.9128351064777018,
+     "candidate_mass": 0.9998487992004522,
+     "readout": "factored"
+    },
+    {
+     "row": 741,
+     "weighted": 2.31574042970178,
+     "weighted5": 2.306720205915638,
+     "top": 2.3,
+     "confidence": 0.7181665145883639,
+     "top5_mass": 0.9625364468308631,
+     "candidate_mass": 0.9993541753624339,
+     "readout": "factored"
+    },
+    {
+     "row": 748,
+     "weighted": 2.227910827781482,
+     "weighted5": 2.1918143037026243,
+     "top": 2.0,
+     "confidence": 0.6131874900117881,
+     "top5_mass": 0.9022796355599667,
+     "candidate_mass": 0.999774621987121,
+     "readout": "factored"
+    },
+    {
+     "row": 766,
+     "weighted": 3.2113146826416052,
+     "weighted5": 3.32231916293591,
+     "top": 3.4,
+     "confidence": 0.22662712826182282,
+     "top5_mass": 0.7034350888805093,
+     "candidate_mass": 0.9996585347683786,
+     "readout": "factored"
+    },
+    {
+     "row": 790,
+     "weighted": 1.312269061685911,
+     "weighted5": 1.3011477053884666,
+     "top": 1.3,
+     "confidence": 0.4647549549070424,
+     "top5_mass": 0.9913608159272328,
+     "candidate_mass": 0.9999605557834491,
+     "readout": "factored"
+    },
+    {
+     "row": 816,
+     "weighted": 2.7908627565127953,
+     "weighted5": 2.8071142408470346,
+     "top": 2.8,
+     "confidence": 0.5259159666485231,
+     "top5_mass": 0.9594354716018895,
+     "candidate_mass": 0.9999553671655557,
+     "readout": "factored"
+    },
+    {
+     "row": 951,
+     "weighted": 1.3949532033299883,
+     "weighted5": 1.3672337707399245,
+     "top": 1.0,
+     "confidence": 0.28931625531821464,
+     "top5_mass": 0.9328024219323741,
+     "candidate_mass": 0.999857337499778,
+     "readout": "factored"
+    },
+    {
+     "row": 1000,
+     "weighted": 2.4304152879531378,
+     "weighted5": 2.3814977969886755,
+     "top": 2.3,
+     "confidence": 0.22591738204630804,
+     "top5_mass": 0.7029834861025642,
+     "candidate_mass": 0.999969411431508,
+     "readout": "factored"
+    },
+    {
+     "row": 1018,
+     "weighted": 1.711605888930784,
+     "weighted5": 1.6204818178251983,
+     "top": 1.5,
+     "confidence": 0.422895645954039,
+     "top5_mass": 0.832662991098236,
+     "candidate_mass": 0.9998310385670525,
+     "readout": "factored"
+    },
+    {
+     "row": 1020,
+     "weighted": 1.2438345182682244,
+     "weighted5": 1.208937401600377,
+     "top": 1.2,
+     "confidence": 0.3477438548499712,
+     "top5_mass": 0.9066057975392049,
+     "candidate_mass": 0.9999010535952809,
+     "readout": "factored"
+    },
+    {
+     "row": 1031,
+     "weighted": 2.315083472649897,
+     "weighted5": 2.2099251387653998,
+     "top": 2.0,
+     "confidence": 0.30995408460629575,
+     "top5_mass": 0.781722666692689,
+     "candidate_mass": 0.9999472503105489,
+     "readout": "factored"
+    },
+    {
+     "row": 1046,
+     "weighted": 2.7777205255179394,
+     "weighted5": 2.758315479080554,
+     "top": 3.0,
+     "confidence": 0.38065829843084825,
+     "top5_mass": 0.953193080171348,
+     "candidate_mass": 0.9999773864160039,
+     "readout": "factored"
+    },
+    {
+     "row": 1131,
+     "weighted": 1.6662769433155753,
+     "weighted5": 1.6346900137256228,
+     "top": 1.7,
+     "confidence": 0.3567167791794466,
+     "top5_mass": 0.7464204490007574,
+     "candidate_mass": 0.9999131499373832,
+     "readout": "factored"
+    },
+    {
+     "row": 1146,
+     "weighted": 2.804482862152495,
+     "weighted5": 2.745853379304563,
+     "top": 3.0,
+     "confidence": 0.2758813573360525,
+     "top5_mass": 0.8710311676722443,
+     "candidate_mass": 0.9999083050662809,
+     "readout": "factored"
+    },
+    {
+     "row": 1161,
+     "weighted": 3.0940231783110517,
+     "weighted5": 3.110188109875684,
+     "top": 3.2,
+     "confidence": 0.3850496990119391,
+     "top5_mass": 0.8319401110042477,
+     "candidate_mass": 1.0001826731784755,
+     "readout": "factored"
+    },
+    {
+     "row": 1179,
+     "weighted": 2.835952417709749,
+     "weighted5": 2.8398439823916473,
+     "top": 3.0,
+     "confidence": 0.5394281636875691,
+     "top5_mass": 0.950358244506988,
+     "candidate_mass": 0.9998795734831474,
+     "readout": "factored"
+    },
+    {
+     "row": 1208,
+     "weighted": 1.6892014703568692,
+     "weighted5": 1.6138466681684907,
+     "top": 1.6,
+     "confidence": 0.19416074720170778,
+     "top5_mass": 0.8061393501106117,
+     "candidate_mass": 0.9997648551038423,
+     "readout": "factored"
+    },
+    {
+     "row": 1212,
+     "weighted": 1.1238266700283246,
+     "weighted5": 1.0976442381156424,
+     "top": 1.0,
+     "confidence": 0.6521394626888551,
+     "top5_mass": 0.9642862707869769,
+     "candidate_mass": 0.9998924444414772,
+     "readout": "factored"
+    },
+    {
+     "row": 1295,
+     "weighted": 1.793792992528659,
+     "weighted5": 1.7403531432838502,
+     "top": 1.7,
+     "confidence": 0.555552658599073,
+     "top5_mass": 0.8217772317889241,
+     "candidate_mass": 0.9998884754604028,
+     "readout": "factored"
+    },
+    {
+     "row": 1314,
+     "weighted": 3.026467556205363,
+     "weighted5": 2.9536690775764334,
+     "top": 3.0,
+     "confidence": 0.3549009882667383,
+     "top5_mass": 0.9039085059174102,
+     "candidate_mass": 0.9998985451012226,
+     "readout": "factored"
+    },
+    {
+     "row": 1318,
+     "weighted": 2.5486174826137944,
+     "weighted5": 2.54329341704642,
+     "top": 2.4,
+     "confidence": 0.4700928540459786,
+     "top5_mass": 0.965788352242704,
+     "candidate_mass": 0.9999719278991288,
+     "readout": "factored"
+    },
+    {
+     "row": 1322,
+     "weighted": 2.862172724649858,
+     "weighted5": 2.889363936524754,
+     "top": 3.0,
+     "confidence": 0.12460762399763878,
+     "top5_mass": 0.5406831204751016,
+     "candidate_mass": 1.0026067167912094,
+     "readout": "factored"
+    },
+    {
+     "row": 1332,
+     "weighted": 1.844433087954234,
+     "weighted5": 1.8197744667871285,
+     "top": 1.8,
+     "confidence": 0.3880775094233471,
+     "top5_mass": 0.8204513018781574,
+     "candidate_mass": 0.999879250586305,
+     "readout": "factored"
+    },
+    {
+     "row": 1349,
+     "weighted": 2.6317988430628674,
+     "weighted5": 2.650289114184579,
+     "top": 2.6,
+     "confidence": 0.20289685157169263,
+     "top5_mass": 0.6482070739602855,
+     "candidate_mass": 0.9996925492315673,
+     "readout": "factored"
+    },
+    {
+     "row": 1367,
+     "weighted": 1.4582337236915879,
+     "weighted5": 1.342456407465455,
+     "top": 1.2,
+     "confidence": 0.18910604620941412,
+     "top5_mass": 0.7713316900390166,
+     "candidate_mass": 0.9999449325302867,
+     "readout": "factored"
+    },
+    {
+     "row": 1471,
+     "weighted": 2.268947442973196,
+     "weighted5": 2.110153811507508,
+     "top": 2.0,
+     "confidence": 0.12480360747939226,
+     "top5_mass": 0.3887862873465111,
+     "candidate_mass": 0.999773050734043,
+     "readout": "factored"
+    },
+    {
+     "row": 1494,
+     "weighted": 2.072482768911907,
+     "weighted5": 1.9847199981621444,
+     "top": 2.0,
+     "confidence": 0.19239217035177722,
+     "top5_mass": 0.7124072069387338,
+     "candidate_mass": 0.9932925460279003,
+     "readout": "factored"
+    },
+    {
+     "row": 1499,
+     "weighted": 1.9232930170151323,
+     "weighted5": 1.9110073180614429,
+     "top": 1.7,
+     "confidence": 0.33096071849270065,
+     "top5_mass": 0.956950767665424,
+     "candidate_mass": 0.9999770410185469,
+     "readout": "factored"
+    },
+    {
+     "row": 1501,
+     "weighted": 3.557315468523386,
+     "weighted5": 3.6608677280036384,
+     "top": 3.4,
+     "confidence": 0.31963917399260294,
+     "top5_mass": 0.8386682554612592,
+     "candidate_mass": 0.9807496974276931,
+     "readout": "factored"
+    },
+    {
+     "row": 1528,
+     "weighted": 1.6260495712383263,
+     "weighted5": 1.478125994828034,
+     "top": 1.7,
+     "confidence": 0.1733691418398075,
+     "top5_mass": 0.6676158961113776,
+     "candidate_mass": 0.9998476414686407,
+     "readout": "factored"
+    },
+    {
+     "row": 1535,
+     "weighted": 1.3034053575889162,
+     "weighted5": 1.290680072775373,
+     "top": 1.3,
+     "confidence": 0.43813494677816534,
+     "top5_mass": 0.9773305805337617,
+     "candidate_mass": 0.9999225316827277,
+     "readout": "factored"
+    },
+    {
+     "row": 1553,
+     "weighted": 2.401902599113548,
+     "weighted5": 2.4105397558416435,
+     "top": 2.3,
+     "confidence": 0.31621801337645233,
+     "top5_mass": 0.7965970460665813,
+     "candidate_mass": 0.9999228989066026,
+     "readout": "factored"
+    },
+    {
+     "row": 1602,
+     "weighted": 1.3341080679884911,
+     "weighted5": 1.314249285327097,
+     "top": 1.0,
+     "confidence": 0.36661140534270964,
+     "top5_mass": 0.9740589554521698,
+     "candidate_mass": 0.9998008612752615,
+     "readout": "factored"
+    },
+    {
+     "row": 1618,
+     "weighted": 1.0110572275332874,
+     "weighted5": 1.0100975974139264,
+     "top": 1.0,
+     "confidence": 0.9579044956971947,
+     "top5_mass": 0.9987811786447538,
+     "candidate_mass": 0.9998582692910792,
+     "readout": "factored"
+    },
+    {
+     "row": 1641,
+     "weighted": 2.536181978738789,
+     "weighted5": 2.5796970042694976,
+     "top": 2.3,
+     "confidence": 0.21649379332585436,
+     "top5_mass": 0.8568256101625558,
+     "candidate_mass": 1.0274485371804993,
+     "readout": "factored"
+    },
+    {
+     "row": 1648,
+     "weighted": 2.2595311138072347,
+     "weighted5": 2.2022398267457524,
+     "top": 2.0,
+     "confidence": 0.15986355255561277,
+     "top5_mass": 0.5772705514954023,
+     "candidate_mass": 0.9999373104334401,
+     "readout": "factored"
+    },
+    {
+     "row": 1649,
+     "weighted": 2.747081692472319,
+     "weighted5": 2.73974046304675,
+     "top": 3.0,
+     "confidence": 0.4076385042605032,
+     "top5_mass": 0.9882032511272566,
+     "candidate_mass": 0.999968631627421,
+     "readout": "factored"
+    },
+    {
+     "row": 1653,
+     "weighted": 3.635953041469802,
+     "weighted5": 3.602815924915634,
+     "top": 3.5,
+     "confidence": 0.15629902590474537,
+     "top5_mass": 0.5828052863881616,
+     "candidate_mass": 0.9996722016058921,
+     "readout": "factored"
+    },
+    {
+     "row": 1662,
+     "weighted": 1.4510435236030947,
+     "weighted5": 1.3963129046931932,
+     "top": 1.3,
+     "confidence": 0.44847010721340674,
+     "top5_mass": 0.9216914312212702,
+     "candidate_mass": 0.9999338001076804,
+     "readout": "factored"
+    },
+    {
+     "row": 1780,
+     "weighted": 1.1074261585731182,
+     "weighted5": 1.092471463974768,
+     "top": 1.0,
+     "confidence": 0.6062214618355434,
+     "top5_mass": 0.9724398200611832,
+     "candidate_mass": 0.9999619677201935,
+     "readout": "factored"
+    },
+    {
+     "row": 1786,
+     "weighted": 3.3313624440332967,
+     "weighted5": 3.1110057456005205,
+     "top": 3.0,
+     "confidence": 0.144976305780538,
+     "top5_mass": 0.5662366682817519,
+     "candidate_mass": 0.9807098740523695,
+     "readout": "factored"
+    },
+    {
+     "row": 1882,
+     "weighted": 2.0866161775122616,
+     "weighted5": 1.9905208630550575,
+     "top": 2.0,
+     "confidence": 0.14964755378769212,
+     "top5_mass": 0.5587952299258974,
+     "candidate_mass": 0.999873919723351,
+     "readout": "factored"
+    },
+    {
+     "row": 1885,
+     "weighted": 3.097446262535108,
+     "weighted5": 3.1479015637825944,
+     "top": 2.9,
+     "confidence": 0.19738593727020673,
+     "top5_mass": 0.7174607350983614,
+     "candidate_mass": 1.0003671505352787,
+     "readout": "factored"
+    },
+    {
+     "row": 1889,
+     "weighted": 3.051345960962346,
+     "weighted5": 3.051319827137998,
+     "top": 3.0,
+     "confidence": 0.46323609695624074,
+     "top5_mass": 0.9180607610478501,
+     "candidate_mass": 0.9999276636245534,
+     "readout": "factored"
+    },
+    {
+     "row": 1896,
+     "weighted": 1.0308615534151084,
+     "weighted5": 1.0226101406361194,
+     "top": 1.0,
+     "confidence": 0.8734245807721144,
+     "top5_mass": 0.9874313735450749,
+     "candidate_mass": 0.9999459095874045,
+     "readout": "factored"
+    },
+    {
+     "row": 1901,
+     "weighted": 1.2100786104119787,
+     "weighted5": 1.1844324118382288,
+     "top": 1.0,
+     "confidence": 0.5581673060198181,
+     "top5_mass": 0.9609038569582674,
+     "candidate_mass": 0.9999423710968524,
+     "readout": "factored"
+    },
+    {
+     "row": 1919,
+     "weighted": 2.9255664768360785,
+     "weighted5": 2.843019452521264,
+     "top": 3.0,
+     "confidence": 0.31317903659008917,
+     "top5_mass": 0.9221565189981528,
+     "candidate_mass": 0.9997587451834963,
+     "readout": "factored"
+    },
+    {
+     "row": 1920,
+     "weighted": 1.4830225957586156,
+     "weighted5": 1.4706563212949584,
+     "top": 1.3,
+     "confidence": 0.5622625600358392,
+     "top5_mass": 0.931426896625726,
+     "candidate_mass": 1.010026239149833,
+     "readout": "factored"
+    },
+    {
+     "row": 1948,
+     "weighted": 1.4251952357796631,
+     "weighted5": 1.4163713644484996,
+     "top": 1.3,
+     "confidence": 0.6033553988494373,
+     "top5_mass": 0.9842334778537166,
+     "candidate_mass": 0.9999377679168,
+     "readout": "factored"
+    },
+    {
+     "row": 1961,
+     "weighted": 1.9430777108348485,
+     "weighted5": 1.893904294375429,
+     "top": 2.0,
+     "confidence": 0.4089130590192534,
+     "top5_mass": 0.9477128779434209,
+     "candidate_mass": 0.999905409578841,
+     "readout": "factored"
+    },
+    {
+     "row": 2029,
+     "weighted": 2.39817056495157,
+     "weighted5": 2.3810801537278197,
+     "top": 2.4,
+     "confidence": 0.5968860668578193,
+     "top5_mass": 0.9320881858956023,
+     "candidate_mass": 1.002319119170034,
+     "readout": "factored"
+    },
+    {
+     "row": 2038,
+     "weighted": 1.1297662404961488,
+     "weighted5": 1.125932305926932,
+     "top": 1.0,
+     "confidence": 0.6204909771848997,
+     "top5_mass": 0.9915072851762881,
+     "candidate_mass": 0.9991740503242484,
+     "readout": "factored"
+    },
+    {
+     "row": 2044,
+     "weighted": 2.113719999915275,
+     "weighted5": 1.9405737808895147,
+     "top": 1.7,
+     "confidence": 0.190591641503332,
+     "top5_mass": 0.7369767424898768,
+     "candidate_mass": 0.9997939517900644,
+     "readout": "factored"
+    },
+    {
+     "row": 2124,
+     "weighted": 2.410067134040347,
+     "weighted5": 2.395346926414858,
+     "top": 2.4,
+     "confidence": 0.6148311300455608,
+     "top5_mass": 0.8742632311834022,
+     "candidate_mass": 0.9999254041462047,
+     "readout": "factored"
+    },
+    {
+     "row": 2133,
+     "weighted": 1.2081918660073188,
+     "weighted5": 1.1804713843113985,
+     "top": 1.2,
+     "confidence": 0.33486684250466714,
+     "top5_mass": 0.9497883278057561,
+     "candidate_mass": 0.9999715410157257,
+     "readout": "factored"
+    },
+    {
+     "row": 2138,
+     "weighted": 1.592459390650773,
+     "weighted5": 1.5558828334989407,
+     "top": 1.4,
+     "confidence": 0.38111416369186835,
+     "top5_mass": 0.8233087243113844,
+     "candidate_mass": 0.9999193861773975,
+     "readout": "factored"
+    },
+    {
+     "row": 2168,
+     "weighted": 2.8649326330387166,
+     "weighted5": 2.8246444141089735,
+     "top": 2.7,
+     "confidence": 0.1033944233156408,
+     "top5_mass": 0.3920758694086997,
+     "candidate_mass": 0.9997533789574271,
+     "readout": "factored"
+    },
+    {
+     "row": 2185,
+     "weighted": 2.492869594854351,
+     "weighted5": 2.58784060081624,
+     "top": 2.8,
+     "confidence": 0.2619858510749643,
+     "top5_mass": 0.7580297865509203,
+     "candidate_mass": 1.0000922091779083,
+     "readout": "factored"
+    },
+    {
+     "row": 2209,
+     "weighted": 2.061932165669938,
+     "weighted5": 2.0369395142939974,
+     "top": 1.9,
+     "confidence": 0.2447236429381633,
+     "top5_mass": 0.8653248594052564,
+     "candidate_mass": 0.9998845107685898,
+     "readout": "factored"
+    },
+    {
+     "row": 2268,
+     "weighted": 3.9572861342933052,
+     "weighted5": 4.062475444109971,
+     "top": 4.0,
+     "confidence": 0.22176920765748423,
+     "top5_mass": 0.797520022311031,
+     "candidate_mass": 0.9974954406090816,
+     "readout": "factored"
+    },
+    {
+     "row": 2281,
+     "weighted": 2.4890272199848797,
+     "weighted5": 2.475275943146627,
+     "top": 2.7,
+     "confidence": 0.19761499404306007,
+     "top5_mass": 0.7198606212990944,
+     "candidate_mass": 0.9999150835881105,
+     "readout": "factored"
+    },
+    {
+     "row": 2289,
+     "weighted": 1.2854275189076323,
+     "weighted5": 1.2117861776891912,
+     "top": 1.3,
+     "confidence": 0.47055571007378244,
+     "top5_mass": 0.8707304824745108,
+     "candidate_mass": 0.9999332127758118,
+     "readout": "factored"
+    },
+    {
+     "row": 2334,
+     "weighted": 2.596177921079042,
+     "weighted5": 2.590579539488986,
+     "top": 2.6,
+     "confidence": 0.516691167453816,
+     "top5_mass": 0.9103338931615638,
+     "candidate_mass": 0.9999819373621465,
+     "readout": "factored"
+    },
+    {
+     "row": 2397,
+     "weighted": 1.6827759274118506,
+     "weighted5": 1.596590677376322,
+     "top": 1.3,
+     "confidence": 0.34432707473427915,
+     "top5_mass": 0.9274194697103295,
+     "candidate_mass": 0.999947254300263,
+     "readout": "factored"
+    },
+    {
+     "row": 2407,
+     "weighted": 2.636419355149019,
+     "weighted5": 2.638354236534409,
+     "top": 2.6,
+     "confidence": 0.33815905490928394,
+     "top5_mass": 0.9042955127760586,
+     "candidate_mass": 0.9998704883896457,
+     "readout": "factored"
+    },
+    {
+     "row": 2448,
+     "weighted": 1.4636820062810103,
+     "weighted5": 1.4264153255289214,
+     "top": 1.5,
+     "confidence": 0.359958991799758,
+     "top5_mass": 0.856329011657299,
+     "candidate_mass": 0.9999377846563257,
+     "readout": "factored"
+    },
+    {
+     "row": 2450,
+     "weighted": 3.535959541231018,
+     "weighted5": 3.4336567686427233,
+     "top": 3.4,
+     "confidence": 0.2275633380816676,
+     "top5_mass": 0.7045873463362935,
+     "candidate_mass": 0.9800436632328535,
+     "readout": "factored"
+    },
+    {
+     "row": 2474,
+     "weighted": 2.974575440683657,
+     "weighted5": 2.9596566001925635,
+     "top": 2.7,
+     "confidence": 0.2811650249216881,
+     "top5_mass": 0.9184668890301528,
+     "candidate_mass": 0.9999141272551961,
+     "readout": "factored"
+    },
+    {
+     "row": 2513,
+     "weighted": 2.0696689879528485,
+     "weighted5": 2.0695414717399028,
+     "top": 2.1,
+     "confidence": 0.20817408710938465,
+     "top5_mass": 0.7627135212722564,
+     "candidate_mass": 0.9999539969710491,
+     "readout": "factored"
+    },
+    {
+     "row": 2530,
+     "weighted": 1.3311319537521018,
+     "weighted5": 1.2646054710364187,
+     "top": 1.3,
+     "confidence": 0.4086859110109353,
+     "top5_mass": 0.9122679042525774,
+     "candidate_mass": 0.9999105620419667,
+     "readout": "factored"
+    },
+    {
+     "row": 2583,
+     "weighted": 3.021542154737758,
+     "weighted5": 2.995763430549935,
+     "top": 2.7,
+     "confidence": 0.2846078489076695,
+     "top5_mass": 0.9045156255986042,
+     "candidate_mass": 0.9994536818538882,
+     "readout": "factored"
+    },
+    {
+     "row": 2592,
+     "weighted": 1.9853750219191777,
+     "weighted5": 1.87280088089292,
+     "top": 2.0,
+     "confidence": 0.1645448582383873,
+     "top5_mass": 0.5442744938174268,
+     "candidate_mass": 0.9999277674691901,
+     "readout": "factored"
+    },
+    {
+     "row": 2622,
+     "weighted": 1.3745451758213125,
+     "weighted5": 1.3619581743142815,
+     "top": 1.3,
+     "confidence": 0.4846775028158027,
+     "top5_mass": 0.990305868848134,
+     "candidate_mass": 0.9999269768909465,
+     "readout": "factored"
+    },
+    {
+     "row": 2653,
+     "weighted": 3.163457580301878,
+     "weighted5": 3.240999208139815,
+     "top": 3.0,
+     "confidence": 0.12328164123375257,
+     "top5_mass": 0.4930537597757637,
+     "candidate_mass": 0.999839202172223,
+     "readout": "factored"
+    },
+    {
+     "row": 2684,
+     "weighted": 2.7465441231136243,
+     "weighted5": 2.7391985972470008,
+     "top": 2.6,
+     "confidence": 0.2884072304256607,
+     "top5_mass": 0.8819467161668233,
+     "candidate_mass": 0.9999732724681853,
+     "readout": "factored"
+    },
+    {
+     "row": 2714,
+     "weighted": 1.601456580800247,
+     "weighted5": 1.5506868108353324,
+     "top": 1.3,
+     "confidence": 0.37717966745505377,
+     "top5_mass": 0.9519609989185092,
+     "candidate_mass": 0.999929244490598,
+     "readout": "factored"
+    },
+    {
+     "row": 2775,
+     "weighted": 2.6575516077001704,
+     "weighted5": 2.617887485217532,
+     "top": 2.0,
+     "confidence": 0.36759763531348694,
+     "top5_mass": 0.9196241951508721,
+     "candidate_mass": 0.9999670533510976,
+     "readout": "factored"
+    },
+    {
+     "row": 2793,
+     "weighted": 2.808253715527696,
+     "weighted5": 2.8125140280567034,
+     "top": 2.8,
+     "confidence": 0.8842958299008704,
+     "top5_mass": 0.9853076873337977,
+     "candidate_mass": 0.9999646448002985,
+     "readout": "factored"
+    },
+    {
+     "row": 2864,
+     "weighted": 2.7595124947210263,
+     "weighted5": 2.793054219133373,
+     "top": 3.0,
+     "confidence": 0.18070327591226767,
+     "top5_mass": 0.6332824058772294,
+     "candidate_mass": 0.9997733659797692,
+     "readout": "factored"
+    },
+    {
+     "row": 2921,
+     "weighted": 1.9460573409361108,
+     "weighted5": 1.9198534877122944,
+     "top": 2.0,
+     "confidence": 0.24960986172151703,
+     "top5_mass": 0.7539961237120779,
+     "candidate_mass": 0.9998964198266187,
+     "readout": "factored"
+    },
+    {
+     "row": 2942,
+     "weighted": 2.204108998046855,
+     "weighted5": 2.055878818059661,
+     "top": 2.0,
+     "confidence": 0.21135764187974784,
+     "top5_mass": 0.7360686020589897,
+     "candidate_mass": 0.9999566936322015,
+     "readout": "factored"
+    },
+    {
+     "row": 2954,
+     "weighted": 2.200095788119744,
+     "weighted5": 2.127450662495554,
+     "top": 2.0,
+     "confidence": 0.30967562153833855,
+     "top5_mass": 0.7040512388961485,
+     "candidate_mass": 0.9998617075064266,
+     "readout": "factored"
+    },
+    {
+     "row": 2985,
+     "weighted": 2.7754474307810124,
+     "weighted5": 2.800994281020046,
+     "top": 2.8,
+     "confidence": 0.44215298059016334,
+     "top5_mass": 0.9321729981075959,
+     "candidate_mass": 0.9999397128892749,
+     "readout": "factored"
+    },
+    {
+     "row": 3012,
+     "weighted": 2.894245197889552,
+     "weighted5": 2.8341536709263573,
+     "top": 3.0,
+     "confidence": 0.1662127119352139,
+     "top5_mass": 0.6596719414390209,
+     "candidate_mass": 0.9998071117819912,
+     "readout": "factored"
+    },
+    {
+     "row": 3030,
+     "weighted": 1.8136529404752686,
+     "weighted5": 1.7678012006023271,
+     "top": 2.0,
+     "confidence": 0.2286365642468805,
+     "top5_mass": 0.6963243271184147,
+     "candidate_mass": 0.9999427323239889,
+     "readout": "factored"
+    },
+    {
+     "row": 3059,
+     "weighted": 2.61621011886523,
+     "weighted5": 2.6283128627727135,
+     "top": 2.6,
+     "confidence": 0.2732902571144133,
+     "top5_mass": 0.9160892032658556,
+     "candidate_mass": 0.9998967051701032,
+     "readout": "factored"
+    },
+    {
+     "row": 3080,
+     "weighted": 1.6334680723862711,
+     "weighted5": 1.4186547371748643,
+     "top": 1.0,
+     "confidence": 0.5756486384202663,
+     "top5_mass": 0.8028607245610574,
+     "candidate_mass": 0.9994030106711361,
+     "readout": "factored"
+    },
+    {
+     "row": 3088,
+     "weighted": 1.7819148961310087,
+     "weighted5": 1.623870528698632,
+     "top": 1.5,
+     "confidence": 0.19294081622160186,
+     "top5_mass": 0.7129473386715995,
+     "candidate_mass": 0.9999465897700796,
+     "readout": "factored"
+    },
+    {
+     "row": 3102,
+     "weighted": 2.729711658610254,
+     "weighted5": 2.860206526862292,
+     "top": 2.3,
+     "confidence": 0.22025541720050543,
+     "top5_mass": 0.809090275319104,
+     "candidate_mass": 0.999952566903647,
+     "readout": "factored"
+    },
+    {
+     "row": 3119,
+     "weighted": 2.460396213609412,
+     "weighted5": 2.4583652067219566,
+     "top": 2.3,
+     "confidence": 0.34425075952247397,
+     "top5_mass": 0.8564687575052582,
+     "candidate_mass": 0.9999248052934483,
+     "readout": "factored"
+    },
+    {
+     "row": 3120,
+     "weighted": 2.5818162151900133,
+     "weighted5": 2.5616561825127144,
+     "top": 2.4,
+     "confidence": 0.3489365278209272,
+     "top5_mass": 0.9451463128015315,
+     "candidate_mass": 0.9999589829746239,
+     "readout": "factored"
+    },
+    {
+     "row": 3130,
+     "weighted": 3.0200746945938244,
+     "weighted5": 3.022033533339883,
+     "top": 3.0,
+     "confidence": 0.7763162028366928,
+     "top5_mass": 0.9814024047297903,
+     "candidate_mass": 0.9999379422731811,
+     "readout": "factored"
+    },
+    {
+     "row": 3150,
+     "weighted": 2.75942730620642,
+     "weighted5": 2.7635979641767765,
+     "top": 2.6,
+     "confidence": 0.30561931311424456,
+     "top5_mass": 0.8867202508711082,
+     "candidate_mass": 0.9999487381169465,
+     "readout": "factored"
+    },
+    {
+     "row": 3188,
+     "weighted": 2.534751584954902,
+     "weighted5": 2.5116320536014625,
+     "top": 2.6,
+     "confidence": 0.4332110757129247,
+     "top5_mass": 0.7642336008292002,
+     "candidate_mass": 1.0027227628820472,
+     "readout": "factored"
+    },
+    {
+     "row": 3252,
+     "weighted": 3.1185056348839435,
+     "weighted5": 3.2757227761715373,
+     "top": 3.0,
+     "confidence": 0.15968655219831346,
+     "top5_mass": 0.6532447330170267,
+     "candidate_mass": 0.9994631466165143,
+     "readout": "factored"
+    },
+    {
+     "row": 3266,
+     "weighted": 2.43371618782491,
+     "weighted5": 2.3065876320843386,
+     "top": 2.3,
+     "confidence": 0.2195172693422071,
+     "top5_mass": 0.6632633477798967,
+     "candidate_mass": 0.9999199270092932,
+     "readout": "factored"
+    },
+    {
+     "row": 3329,
+     "weighted": 2.6343343938384503,
+     "weighted5": 2.65416718167937,
+     "top": 2.6,
+     "confidence": 0.4365970080270619,
+     "top5_mass": 0.8881619958551511,
+     "candidate_mass": 0.9999419921044487,
+     "readout": "factored"
+    },
+    {
+     "row": 3332,
+     "weighted": 2.4846353800418823,
+     "weighted5": 2.4479256167861227,
+     "top": 2.3,
+     "confidence": 0.3819698331702383,
+     "top5_mass": 0.8594173715992186,
+     "candidate_mass": 0.9998584097123029,
+     "readout": "factored"
+    },
+    {
+     "row": 3350,
+     "weighted": 2.383736000551905,
+     "weighted5": 2.4202016302787,
+     "top": 2.4,
+     "confidence": 0.35757545786513134,
+     "top5_mass": 0.8612394177961515,
+     "candidate_mass": 0.9999287283539771,
+     "readout": "factored"
+    },
+    {
+     "row": 3370,
+     "weighted": 2.7966683576943847,
+     "weighted5": 2.787861819666094,
+     "top": 2.6,
+     "confidence": 0.36548001313520045,
+     "top5_mass": 0.9137246361870844,
+     "candidate_mass": 0.9999267375608587,
+     "readout": "factored"
+    },
+    {
+     "row": 3405,
+     "weighted": 1.0891290921311063,
+     "weighted5": 1.0859766525630559,
+     "top": 1.0,
+     "confidence": 0.7515928060833748,
+     "top5_mass": 0.9959676945683615,
+     "candidate_mass": 0.9999157162703569,
+     "readout": "factored"
+    },
+    {
+     "row": 3450,
+     "weighted": 3.015114759545216,
+     "weighted5": 3.046733616117345,
+     "top": 3.0,
+     "confidence": 0.46718261174182285,
+     "top5_mass": 0.8250039390640288,
+     "candidate_mass": 0.9999225580200518,
+     "readout": "factored"
+    },
+    {
+     "row": 3498,
+     "weighted": 1.8018510867998463,
+     "weighted5": 1.7880864777460899,
+     "top": 2.0,
+     "confidence": 0.17645684612486434,
+     "top5_mass": 0.5825298558060197,
+     "candidate_mass": 0.9999214504590968,
+     "readout": "factored"
+    },
+    {
+     "row": 3525,
+     "weighted": 2.579019496647064,
+     "weighted5": 2.6042793647657634,
+     "top": 2.6,
+     "confidence": 0.6124353905860106,
+     "top5_mass": 0.8810774109671411,
+     "candidate_mass": 0.9946684822316745,
+     "readout": "factored"
+    },
+    {
+     "row": 3578,
+     "weighted": 1.3050250413459694,
+     "weighted5": 1.193064388998491,
+     "top": 1.0,
+     "confidence": 0.317665911148299,
+     "top5_mass": 0.8043140782996094,
+     "candidate_mass": 0.9998851138404788,
+     "readout": "factored"
+    },
+    {
+     "row": 3584,
+     "weighted": 2.4208805803825397,
+     "weighted5": 2.336496280997867,
+     "top": 2.3,
+     "confidence": 0.3526688775407843,
+     "top5_mass": 0.7438303447832888,
+     "candidate_mass": 0.9999348219818526,
+     "readout": "factored"
+    },
+    {
+     "row": 3612,
+     "weighted": 3.3269738090778587,
+     "weighted5": 3.3367594404195886,
+     "top": 3.4,
+     "confidence": 0.3313841511953823,
+     "top5_mass": 0.9170122086820559,
+     "candidate_mass": 0.9999559786472292,
+     "readout": "factored"
+    },
+    {
+     "row": 3618,
+     "weighted": 1.8947309838164,
+     "weighted5": 1.8818859179784513,
+     "top": 1.0,
+     "confidence": 0.40795009442816255,
+     "top5_mass": 0.9636923862470743,
+     "candidate_mass": 1.0000007693998525,
+     "readout": "factored"
+    },
+    {
+     "row": 3632,
+     "weighted": 2.529099369213638,
+     "weighted5": 2.5280959400892056,
+     "top": 2.5,
+     "confidence": 0.7108421706856635,
+     "top5_mass": 0.9500985943276392,
+     "candidate_mass": 0.9971162340379972,
+     "readout": "factored"
+    },
+    {
+     "row": 3655,
+     "weighted": 2.7123690203287643,
+     "weighted5": 2.691264587305555,
+     "top": 2.5,
+     "confidence": 0.26018769876702535,
+     "top5_mass": 0.7068830624596899,
+     "candidate_mass": 0.9999334029537196,
+     "readout": "factored"
+    },
+    {
+     "row": 3858,
+     "weighted": 2.420631607694013,
+     "weighted5": 2.433944390227984,
+     "top": 2.5,
+     "confidence": 0.716184084615208,
+     "top5_mass": 0.9558132252847054,
+     "candidate_mass": 0.99990931105522,
+     "readout": "factored"
+    },
+    {
+     "row": 3909,
+     "weighted": 2.8037716744272068,
+     "weighted5": 2.806133632009134,
+     "top": 2.8,
+     "confidence": 0.4446536952122245,
+     "top5_mass": 0.9958319558848001,
+     "candidate_mass": 0.9999425013672087,
+     "readout": "factored"
+    },
+    {
+     "row": 3922,
+     "weighted": 2.4681202564381857,
+     "weighted5": 2.452351178082508,
+     "top": 2.0,
+     "confidence": 0.11596784164836113,
+     "top5_mass": 0.44281002051042784,
+     "candidate_mass": 0.9997941302943457,
+     "readout": "factored"
+    },
+    {
+     "row": 3927,
+     "weighted": 1.273698297319405,
+     "weighted5": 1.2084566525608627,
+     "top": 1.3,
+     "confidence": 0.3485912082255632,
+     "top5_mass": 0.8991966875404831,
+     "candidate_mass": 0.9994829771751909,
+     "readout": "factored"
+    },
+    {
+     "row": 3934,
+     "weighted": 1.4391106254819073,
+     "weighted5": 1.4300513623624613,
+     "top": 1.3,
+     "confidence": 0.576793938988388,
+     "top5_mass": 0.9653273910899282,
+     "candidate_mass": 0.9999536448480938,
+     "readout": "factored"
+    },
+    {
+     "row": 3966,
+     "weighted": 3.266366429341042,
+     "weighted5": 3.272083264317094,
+     "top": 3.0,
+     "confidence": 0.2557254234898077,
+     "top5_mass": 0.8754683807248832,
+     "candidate_mass": 0.9804662801024108,
+     "readout": "factored"
+    },
+    {
+     "row": 3981,
+     "weighted": 2.5431930824831968,
+     "weighted5": 2.5601077803087304,
+     "top": 2.4,
+     "confidence": 0.27641190540983784,
+     "top5_mass": 0.9140984432954816,
+     "candidate_mass": 0.9999550874233696,
+     "readout": "factored"
+    },
+    {
+     "row": 3996,
+     "weighted": 2.7821649354854485,
+     "weighted5": 2.8203338963954754,
+     "top": 3.0,
+     "confidence": 0.152760926583232,
+     "top5_mass": 0.5770356826681833,
+     "candidate_mass": 0.9998099930850497,
+     "readout": "factored"
+    },
+    {
+     "row": 4104,
+     "weighted": 2.215300655228078,
+     "weighted5": 2.1184169379906757,
+     "top": 2.0,
+     "confidence": 0.17850022049951952,
+     "top5_mass": 0.6110057559894063,
+     "candidate_mass": 0.9997577860568149,
+     "readout": "factored"
+    },
+    {
+     "row": 4107,
+     "weighted": 2.789515576902181,
+     "weighted5": 2.7791014309915125,
+     "top": 2.6,
+     "confidence": 0.43419467846266013,
+     "top5_mass": 0.9217577859546727,
+     "candidate_mass": 0.9998578787403681,
+     "readout": "factored"
+    },
+    {
+     "row": 4111,
+     "weighted": 2.4076264251927664,
+     "weighted5": 2.4218297478828306,
+     "top": 2.4,
+     "confidence": 0.5015972181828716,
+     "top5_mass": 0.9238408088947907,
+     "candidate_mass": 0.9999107058392221,
+     "readout": "factored"
+    },
+    {
+     "row": 4202,
+     "weighted": 1.7048024276608982,
+     "weighted5": 1.707337861662076,
+     "top": 1.8,
+     "confidence": 0.2800020249094744,
+     "top5_mass": 0.7199968402847514,
+     "candidate_mass": 0.9999542112307025,
+     "readout": "factored"
+    },
+    {
+     "row": 4242,
+     "weighted": 3.0132496455952382,
+     "weighted5": 3.1458215599870014,
+     "top": 3.4,
+     "confidence": 0.1593697518625905,
+     "top5_mass": 0.6040121473681982,
+     "candidate_mass": 0.9998527196318272,
+     "readout": "factored"
+    },
+    {
+     "row": 4247,
+     "weighted": 2.512064831744508,
+     "weighted5": 2.462639642584787,
+     "top": 2.3,
+     "confidence": 0.358292774632859,
+     "top5_mass": 0.8618572337921142,
+     "candidate_mass": 0.9854141518369477,
+     "readout": "factored"
+    },
+    {
+     "row": 4254,
+     "weighted": 1.6667203712012477,
+     "weighted5": 1.6494080126013049,
+     "top": 1.3,
+     "confidence": 0.2894681538183216,
+     "top5_mass": 0.7526777972716756,
+     "candidate_mass": 0.9999376146494787,
+     "readout": "factored"
+    },
+    {
+     "row": 4258,
+     "weighted": 2.9891362708906972,
+     "weighted5": 2.986161773298197,
+     "top": 3.0,
+     "confidence": 0.2010593319515997,
+     "top5_mass": 0.7657941905738381,
+     "candidate_mass": 0.9999491467304563,
+     "readout": "factored"
+    },
+    {
+     "row": 4260,
+     "weighted": 3.0202903909392673,
+     "weighted5": 3.017131860128659,
+     "top": 3.0,
+     "confidence": 0.6545910140499476,
+     "top5_mass": 0.9751717862405719,
+     "candidate_mass": 0.9998884667345828,
+     "readout": "factored"
+    },
+    {
+     "row": 4262,
+     "weighted": 2.3748592051924606,
+     "weighted5": 2.395258086970765,
+     "top": 2.0,
+     "confidence": 0.273599755717996,
+     "top5_mass": 0.799899615932567,
+     "candidate_mass": 0.9999605052311576,
+     "readout": "factored"
+    },
+    {
+     "row": 4267,
+     "weighted": 2.3468171886918854,
+     "weighted5": 2.552212971684546,
+     "top": 2.4,
+     "confidence": 0.23592039956134775,
+     "top5_mass": 0.6791593647546855,
+     "candidate_mass": 0.9999048309117781,
+     "readout": "factored"
+    },
+    {
+     "row": 4417,
+     "weighted": 2.7062624213074193,
+     "weighted5": 2.6710295567992737,
+     "top": 3.0,
+     "confidence": 0.40714358673272005,
+     "top5_mass": 0.8915166777908007,
+     "candidate_mass": 0.994878656200363,
+     "readout": "factored"
+    },
+    {
+     "row": 4440,
+     "weighted": 1.6563374458208298,
+     "weighted5": 1.6604414656897912,
+     "top": 1.5,
+     "confidence": 0.25766283283170727,
+     "top5_mass": 0.8534745937065988,
+     "candidate_mass": 0.9998772818835856,
+     "readout": "factored"
+    },
+    {
+     "row": 4446,
+     "weighted": 1.7632070293037228,
+     "weighted5": 1.7481449512117357,
+     "top": 1.7,
+     "confidence": 0.6362144284792997,
+     "top5_mass": 0.8946815294191552,
+     "candidate_mass": 0.9998764178268057,
+     "readout": "factored"
+    },
+    {
+     "row": 4500,
+     "weighted": 2.616948199116026,
+     "weighted5": 2.505328693311283,
+     "top": 2.7,
+     "confidence": 0.2205109640263079,
+     "top5_mass": 0.6995320600191488,
+     "candidate_mass": 0.9999290759000992,
+     "readout": "factored"
+    },
+    {
+     "row": 4509,
+     "weighted": 2.624826171872337,
+     "weighted5": 2.701647090525492,
+     "top": 2.8,
+     "confidence": 0.1698387132952765,
+     "top5_mass": 0.6351956381026238,
+     "candidate_mass": 0.9999460467634982,
+     "readout": "factored"
+    },
+    {
+     "row": 4515,
+     "weighted": 2.84591365254888,
+     "weighted5": 2.839680382580106,
+     "top": 2.6,
+     "confidence": 0.33348957457482165,
+     "top5_mass": 0.7558418071691041,
+     "candidate_mass": 0.9999156707611975,
+     "readout": "factored"
+    },
+    {
+     "row": 4561,
+     "weighted": 2.5965340398744687,
+     "weighted5": 2.6031869345244583,
+     "top": 2.6,
+     "confidence": 0.6311383452155973,
+     "top5_mass": 0.9725552787968661,
+     "candidate_mass": 0.9999411968932767,
+     "readout": "factored"
+    },
+    {
+     "row": 4587,
+     "weighted": 3.1303297889836266,
+     "weighted5": 3.232880264762537,
+     "top": 3.3,
+     "confidence": 0.20882372114986125,
+     "top5_mass": 0.6938471713922335,
+     "candidate_mass": 0.9999296832031663,
+     "readout": "factored"
+    },
+    {
+     "row": 4601,
+     "weighted": 2.4826265378475147,
+     "weighted5": 2.4509226115238745,
+     "top": 2.6,
+     "confidence": 0.399748636854748,
+     "top5_mass": 0.7744822088974309,
+     "candidate_mass": 0.9998430450320447,
+     "readout": "factored"
+    },
+    {
+     "row": 4617,
+     "weighted": 2.7635659982732044,
+     "weighted5": 2.7056118701923455,
+     "top": 2.7,
+     "confidence": 0.2753319325449236,
+     "top5_mass": 0.8720504102490211,
+     "candidate_mass": 0.9999805758793068,
+     "readout": "factored"
+    },
+    {
+     "row": 4712,
+     "weighted": 2.860839060735988,
+     "weighted5": 2.8399775616223035,
+     "top": 3.0,
+     "confidence": 0.2893791015888656,
+     "top5_mass": 0.8935026236501044,
+     "candidate_mass": 0.9999176277446741,
+     "readout": "factored"
+    },
+    {
+     "row": 4716,
+     "weighted": 1.9571049809941745,
+     "weighted5": 1.9373059224679496,
+     "top": 2.0,
+     "confidence": 0.3934307678532049,
+     "top5_mass": 0.9372851912376368,
+     "candidate_mass": 0.9999102829642269,
+     "readout": "factored"
+    },
+    {
+     "row": 4743,
+     "weighted": 1.4891096847257306,
+     "weighted5": 1.484878509861856,
+     "top": 1.5,
+     "confidence": 0.7195816065705424,
+     "top5_mass": 0.9313789169308486,
+     "candidate_mass": 0.9999076384218191,
+     "readout": "factored"
+    },
+    {
+     "row": 4756,
+     "weighted": 2.7179164897780903,
+     "weighted5": 2.730945433183677,
+     "top": 2.8,
+     "confidence": 0.3504446684017255,
+     "top5_mass": 0.9296276230094676,
+     "candidate_mass": 0.9999234071760736,
+     "readout": "factored"
+    },
+    {
+     "row": 4768,
+     "weighted": 3.2049582592062675,
+     "weighted5": 3.1658267855343833,
+     "top": 3.0,
+     "confidence": 0.19906834003641077,
+     "top5_mass": 0.7231886703470788,
+     "candidate_mass": 0.9999244179592152,
+     "readout": "factored"
+    },
+    {
+     "row": 4769,
+     "weighted": 2.312623231366415,
+     "weighted5": 2.289168963882718,
+     "top": 2.2,
+     "confidence": 0.4025113227942749,
+     "top5_mass": 0.854781007263245,
+     "candidate_mass": 1.0037336313392773,
+     "readout": "factored"
+    },
+    {
+     "row": 4807,
+     "weighted": 2.8969135521941163,
+     "weighted5": 2.8970417859983635,
+     "top": 3.0,
+     "confidence": 0.30310337798417747,
+     "top5_mass": 0.6547870225268266,
+     "candidate_mass": 0.9999507586807578,
+     "readout": "factored"
+    },
+    {
+     "row": 4902,
+     "weighted": 1.9398150583338631,
+     "weighted5": 1.8520902530496741,
+     "top": 1.3,
+     "confidence": 0.24418551612520495,
+     "top5_mass": 0.7794580749710138,
+     "candidate_mass": 1.0053583155052606,
+     "readout": "factored"
+    },
+    {
+     "row": 4932,
+     "weighted": 2.4280600580134175,
+     "weighted5": 2.3910130000898215,
+     "top": 2.4,
+     "confidence": 0.7064621950885684,
+     "top5_mass": 0.8804366803714683,
+     "candidate_mass": 0.9999162380650438,
+     "readout": "factored"
+    },
+    {
+     "row": 4938,
+     "weighted": 3.811840528504413,
+     "weighted5": 3.9527398857907747,
+     "top": 4.0,
+     "confidence": 0.3229017529600957,
+     "top5_mass": 0.9114729381967058,
+     "candidate_mass": 0.9946484211131195,
+     "readout": "factored"
+    },
+    {
+     "row": 4954,
+     "weighted": 2.149095283138169,
+     "weighted5": 2.1430335667154656,
+     "top": 2.0,
+     "confidence": 0.7104579079406169,
+     "top5_mass": 0.989654329585739,
+     "candidate_mass": 0.9999306527544882,
+     "readout": "factored"
+    },
+    {
+     "row": 4958,
+     "weighted": 2.228258500623376,
+     "weighted5": 2.210095372746008,
+     "top": 2.2,
+     "confidence": 0.2171683886750985,
+     "top5_mass": 0.6558250196707712,
+     "candidate_mass": 0.9999256530327189,
+     "readout": "factored"
+    },
+    {
+     "row": 4969,
+     "weighted": 3.0877060065802424,
+     "weighted5": 3.0041319638664645,
+     "top": 3.0,
+     "confidence": 0.27111877385231836,
+     "top5_mass": 0.7929634611158293,
+     "candidate_mass": 0.9999628294125933,
+     "readout": "factored"
+    },
+    {
+     "row": 5044,
+     "weighted": 2.319665731986361,
+     "weighted5": 2.3007078218914234,
+     "top": 2.0,
+     "confidence": 0.14938355216345892,
+     "top5_mass": 0.5541605322831222,
+     "candidate_mass": 0.998756012112893,
+     "readout": "factored"
+    },
+    {
+     "row": 5081,
+     "weighted": 2.459978210231281,
+     "weighted5": 2.431651696280477,
+     "top": 2.5,
+     "confidence": 0.19848525301829342,
+     "top5_mass": 0.5913217473401121,
+     "candidate_mass": 0.9999072629445401,
+     "readout": "factored"
+    },
+    {
+     "row": 5083,
+     "weighted": 2.552032776377609,
+     "weighted5": 2.4690037284183495,
+     "top": 2.3,
+     "confidence": 0.3298351655823725,
+     "top5_mass": 0.7983325392688347,
+     "candidate_mass": 0.9998873002949907,
+     "readout": "factored"
+    },
+    {
+     "row": 5102,
+     "weighted": 1.8113855087561073,
+     "weighted5": 1.7550419409516083,
+     "top": 1.4,
+     "confidence": 0.1944939651118568,
+     "top5_mass": 0.6512969634604064,
+     "candidate_mass": 0.9995707089050755,
+     "readout": "factored"
+    },
+    {
+     "row": 5112,
+     "weighted": 1.7439381785189374,
+     "weighted5": 1.4683032103381919,
+     "top": 2.0,
+     "confidence": 0.1519067285347631,
+     "top5_mass": 0.5850723743073609,
+     "candidate_mass": 0.9999389586392613,
+     "readout": "factored"
+    },
+    {
+     "row": 5156,
+     "weighted": 2.1117567236294223,
+     "weighted5": 2.0619280174379475,
+     "top": 2.0,
+     "confidence": 0.29653428332654447,
+     "top5_mass": 0.8627193952544501,
+     "candidate_mass": 0.9998950382812978,
+     "readout": "factored"
+    },
+    {
+     "row": 5180,
+     "weighted": 2.4550537530150325,
+     "weighted5": 2.487207772510494,
+     "top": 2.4,
+     "confidence": 0.3533472292685468,
+     "top5_mass": 0.9232890639263786,
+     "candidate_mass": 0.999950853076977,
+     "readout": "factored"
+    },
+    {
+     "row": 5194,
+     "weighted": 2.7681988586656883,
+     "weighted5": 2.7156146540746118,
+     "top": 2.0,
+     "confidence": 0.3268269643452221,
+     "top5_mass": 0.965364444852254,
+     "candidate_mass": 0.9998320881817819,
+     "readout": "factored"
+    },
+    {
+     "row": 5243,
+     "weighted": 2.746487046663155,
+     "weighted5": 2.8414076773738497,
+     "top": 2.7,
+     "confidence": 0.2963499796004856,
+     "top5_mass": 0.7586906946043634,
+     "candidate_mass": 1.0007061265897137,
+     "readout": "factored"
+    },
+    {
+     "row": 5313,
+     "weighted": 3.2341370851819806,
+     "weighted5": 3.2527598065350043,
+     "top": 3.4,
+     "confidence": 0.3336864999898012,
+     "top5_mass": 0.8416270157570088,
+     "candidate_mass": 0.9999362022548121,
+     "readout": "factored"
+    },
+    {
+     "row": 5328,
+     "weighted": 3.619457165262765,
+     "weighted5": 3.655616328049537,
+     "top": 3.8,
+     "confidence": 0.4340959402363392,
+     "top5_mass": 0.9102532070213456,
+     "candidate_mass": 0.9999481081458292,
+     "readout": "factored"
+    },
+    {
+     "row": 5340,
+     "weighted": 3.2836831997873674,
+     "weighted5": 3.3552680915913977,
+     "top": 3.7,
+     "confidence": 0.16278871250405308,
+     "top5_mass": 0.6022995617983038,
+     "candidate_mass": 0.9995442753264195,
+     "readout": "factored"
+    },
+    {
+     "row": 5382,
+     "weighted": 2.3540412241923505,
+     "weighted5": 2.350332218328781,
+     "top": 2.4,
+     "confidence": 0.368071743118841,
+     "top5_mass": 0.8735658215950788,
+     "candidate_mass": 0.9999360654726234,
+     "readout": "factored"
+    },
+    {
+     "row": 5409,
+     "weighted": 3.0928303273408573,
+     "weighted5": 3.008409737717915,
+     "top": 3.0,
+     "confidence": 0.2548136054074667,
+     "top5_mass": 0.6646936034652491,
+     "candidate_mass": 0.9999046029167841,
+     "readout": "factored"
+    },
+    {
+     "row": 5448,
+     "weighted": 2.936657709238271,
+     "weighted5": 3.050658950129025,
+     "top": 3.0,
+     "confidence": 0.25292189768445156,
+     "top5_mass": 0.7424808457021967,
+     "candidate_mass": 0.9999074819501623,
+     "readout": "factored"
+    },
+    {
+     "row": 5451,
+     "weighted": 1.2366575817896628,
+     "weighted5": 1.213378171017217,
+     "top": 1.2,
+     "confidence": 0.36972925612728264,
+     "top5_mass": 0.906370614106827,
+     "candidate_mass": 0.9998542001171811,
+     "readout": "factored"
+    },
+    {
+     "row": 5458,
+     "weighted": 2.5404774188061814,
+     "weighted5": 2.564899942948592,
+     "top": 2.6,
+     "confidence": 0.2693622430814132,
+     "top5_mass": 0.8883436029404059,
+     "candidate_mass": 0.9999184127694795,
+     "readout": "factored"
+    },
+    {
+     "row": 5462,
+     "weighted": 1.0615557236833204,
+     "weighted5": 1.0564416034673625,
+     "top": 1.0,
+     "confidence": 0.8161460326433708,
+     "top5_mass": 0.9930674580669852,
+     "candidate_mass": 0.9999444950091988,
+     "readout": "factored"
+    },
+    {
+     "row": 5478,
+     "weighted": 3.1179649573671697,
+     "weighted5": 3.119313653350544,
+     "top": 3.0,
+     "confidence": 0.23189958170192412,
+     "top5_mass": 0.9065541485967307,
+     "candidate_mass": 0.9999522513251881,
+     "readout": "factored"
+    },
+    {
+     "row": 5493,
+     "weighted": 3.9836492567058386,
+     "weighted5": 4.017906855273259,
+     "top": 4.2,
+     "confidence": 0.22139135388463493,
+     "top5_mass": 0.634000688218773,
+     "candidate_mass": 0.9996678121353417,
+     "readout": "factored"
+    },
+    {
+     "row": 5503,
+     "weighted": 3.4137349604835054,
+     "weighted5": 3.441982713636251,
+     "top": 3.4,
+     "confidence": 0.3416722015243581,
+     "top5_mass": 0.7217672388108831,
+     "candidate_mass": 0.9999439562466885,
+     "readout": "factored"
+    },
+    {
+     "row": 5529,
+     "weighted": 1.2729686374740283,
+     "weighted5": 1.2491770492981407,
+     "top": 1.3,
+     "confidence": 0.4643775649973517,
+     "top5_mass": 0.9691466068215627,
+     "candidate_mass": 0.9999318773227566,
+     "readout": "factored"
+    },
+    {
+     "row": 5541,
+     "weighted": 2.7742489934555543,
+     "weighted5": 2.744245485807255,
+     "top": 3.0,
+     "confidence": 0.32413156695378337,
+     "top5_mass": 0.8059655143903546,
+     "candidate_mass": 0.9999149138331164,
+     "readout": "factored"
+    },
+    {
+     "row": 5608,
+     "weighted": 2.6085755389579677,
+     "weighted5": 2.6164115185151218,
+     "top": 2.6,
+     "confidence": 0.4253644829135222,
+     "top5_mass": 0.9562160444247007,
+     "candidate_mass": 0.9999596224276838,
+     "readout": "factored"
+    },
+    {
+     "row": 5686,
+     "weighted": 2.7621612976190604,
+     "weighted5": 2.736664858210104,
+     "top": 2.9,
+     "confidence": 0.2616432044115345,
+     "top5_mass": 0.694133918301524,
+     "candidate_mass": 0.9998539153904501,
+     "readout": "factored"
+    },
+    {
+     "row": 5739,
+     "weighted": 1.7077276725634993,
+     "weighted5": 1.605309373794003,
+     "top": 1.3,
+     "confidence": 0.33056170314262245,
+     "top5_mass": 0.9130426695512616,
+     "candidate_mass": 0.9999395379265917,
+     "readout": "factored"
+    },
+    {
+     "row": 5770,
+     "weighted": 2.414074296799254,
+     "weighted5": 2.419949890952396,
+     "top": 2.3,
+     "confidence": 0.39804608126132324,
+     "top5_mass": 0.9566482492324819,
+     "candidate_mass": 0.9999602377027753,
+     "readout": "factored"
+    },
+    {
+     "row": 5796,
+     "weighted": 2.27609617477286,
+     "weighted5": 2.2013893280025845,
+     "top": 2.3,
+     "confidence": 0.285727077908006,
+     "top5_mass": 0.8474428215807032,
+     "candidate_mass": 0.9999650588879496,
+     "readout": "factored"
+    },
+    {
+     "row": 5851,
+     "weighted": 1.8343146691101369,
+     "weighted5": 1.8183267401213206,
+     "top": 1.8,
+     "confidence": 0.33623927252589436,
+     "top5_mass": 0.8230815350600493,
+     "candidate_mass": 0.9998500945017451,
+     "readout": "factored"
+    },
+    {
+     "row": 5855,
+     "weighted": 2.2346299538827834,
+     "weighted5": 2.2660368582684813,
+     "top": 2.4,
+     "confidence": 0.3011352255770315,
+     "top5_mass": 0.7576570429061404,
+     "candidate_mass": 1.0241859243226823,
+     "readout": "factored"
+    },
+    {
+     "row": 5866,
+     "weighted": 2.776349166396274,
+     "weighted5": 2.7804412769439786,
+     "top": 2.8,
+     "confidence": 0.7966002747628499,
+     "top5_mass": 0.964835151171072,
+     "candidate_mass": 0.9999264663987588,
+     "readout": "factored"
+    },
+    {
+     "row": 5874,
+     "weighted": 1.6229963526659366,
+     "weighted5": 1.5947146273350523,
+     "top": 1.3,
+     "confidence": 0.2680842993564759,
+     "top5_mass": 0.7233613903025664,
+     "candidate_mass": 0.9999371622665318,
+     "readout": "factored"
+    },
+    {
+     "row": 5885,
+     "weighted": 1.7050114976774662,
+     "weighted5": 1.6787957135087355,
+     "top": 1.7,
+     "confidence": 0.7562412606893317,
+     "top5_mass": 0.8990828829524954,
+     "candidate_mass": 0.999259825947815,
+     "readout": "factored"
+    },
+    {
+     "row": 5913,
+     "weighted": 2.488822418035049,
+     "weighted5": 2.439961332137402,
+     "top": 2.3,
+     "confidence": 0.533097397638786,
+     "top5_mass": 0.9002354589725998,
+     "candidate_mass": 0.9999178113106532,
+     "readout": "factored"
+    },
+    {
+     "row": 6011,
+     "weighted": 2.5698872902879564,
+     "weighted5": 2.652038135759945,
+     "top": 2.9,
+     "confidence": 0.2020101892447656,
+     "top5_mass": 0.6580010530888561,
+     "candidate_mass": 0.9863875534326817,
+     "readout": "factored"
+    },
+    {
+     "row": 6016,
+     "weighted": 2.7722541912879075,
+     "weighted5": 2.7098605031647205,
+     "top": 2.7,
+     "confidence": 0.19021913782850122,
+     "top5_mass": 0.6229323953857554,
+     "candidate_mass": 0.9999376677408546,
+     "readout": "factored"
+    },
+    {
+     "row": 6064,
+     "weighted": 2.2981917347478853,
+     "weighted5": 2.3019091357917905,
+     "top": 2.0,
+     "confidence": 0.620430671088132,
+     "top5_mass": 0.9886927558600952,
+     "candidate_mass": 0.9999686760518989,
+     "readout": "factored"
+    },
+    {
+     "row": 6095,
+     "weighted": 2.729178642098569,
+     "weighted5": 2.721655126871918,
+     "top": 2.0,
+     "confidence": 0.35073727683218126,
+     "top5_mass": 0.9352312688478509,
+     "candidate_mass": 0.9999272803334078,
+     "readout": "factored"
+    },
+    {
+     "row": 6102,
+     "weighted": 3.233172295748812,
+     "weighted5": 3.3897527856957916,
+     "top": 3.0,
+     "confidence": 0.13922919890131202,
+     "top5_mass": 0.5292682587523808,
+     "candidate_mass": 0.9997958142744443,
+     "readout": "factored"
+    },
+    {
+     "row": 6153,
+     "weighted": 2.838492468436446,
+     "weighted5": 2.833923801919564,
+     "top": 2.8,
+     "confidence": 0.36845812316645293,
+     "top5_mass": 0.9435065626902448,
+     "candidate_mass": 0.9999804395003026,
+     "readout": "factored"
+    },
+    {
+     "row": 6203,
+     "weighted": 1.4242966439129918,
+     "weighted5": 1.3863883457388864,
+     "top": 1.3,
+     "confidence": 0.2516230543020381,
+     "top5_mass": 0.8072221002968132,
+     "candidate_mass": 0.9999246568005119,
+     "readout": "factored"
+    },
+    {
+     "row": 6306,
+     "weighted": 1.5708610289038576,
+     "weighted5": 1.537144403719228,
+     "top": 1.0,
+     "confidence": 0.48276111895155044,
+     "top5_mass": 0.9495172843689413,
+     "candidate_mass": 0.9998473074711594,
+     "readout": "factored"
+    },
+    {
+     "row": 6311,
+     "weighted": 2.6807680268260494,
+     "weighted5": 2.5700759968843494,
+     "top": 2.0,
+     "confidence": 0.13243968829089284,
+     "top5_mass": 0.5648640531422698,
+     "candidate_mass": 0.999923606672105,
+     "readout": "factored"
+    },
+    {
+     "row": 6357,
+     "weighted": 1.571185823543823,
+     "weighted5": 1.4983328602934909,
+     "top": 1.5,
+     "confidence": 0.17273712709765954,
+     "top5_mass": 0.6515884788823146,
+     "candidate_mass": 0.9998720673117446,
+     "readout": "factored"
+    },
+    {
+     "row": 6367,
+     "weighted": 1.798241888460296,
+     "weighted5": 1.8028472969184604,
+     "top": 1.8,
+     "confidence": 0.7373000740232758,
+     "top5_mass": 0.93375348592319,
+     "candidate_mass": 0.9997489758127012,
+     "readout": "factored"
+    },
+    {
+     "row": 6409,
+     "weighted": 2.468768567848433,
+     "weighted5": 2.4644959223766083,
+     "top": 2.3,
+     "confidence": 0.5518411846342067,
+     "top5_mass": 0.9512049846110552,
+     "candidate_mass": 0.9999622407137944,
+     "readout": "factored"
+    },
+    {
+     "row": 6410,
+     "weighted": 2.0985899338549,
+     "weighted5": 1.99338113463272,
+     "top": 2.0,
+     "confidence": 0.18906788294247293,
+     "top5_mass": 0.567470443113888,
+     "candidate_mass": 0.9998937739219563,
+     "readout": "factored"
+    },
+    {
+     "row": 6468,
+     "weighted": 2.025370847983133,
+     "weighted5": 2.0048370502170423,
+     "top": 1.9,
+     "confidence": 0.4003913043454219,
+     "top5_mass": 0.916799314292926,
+     "candidate_mass": 0.999901571126774,
+     "readout": "factored"
+    },
+    {
+     "row": 6499,
+     "weighted": 2.4667346663493017,
+     "weighted5": 2.4643217249554326,
+     "top": 2.6,
+     "confidence": 0.49032713138077555,
+     "top5_mass": 0.9539244116115616,
+     "candidate_mass": 0.9996936797283058,
+     "readout": "factored"
+    },
+    {
+     "row": 6534,
+     "weighted": 2.212840552302431,
+     "weighted5": 2.136669206768421,
+     "top": 2.3,
+     "confidence": 0.2116788688227359,
+     "top5_mass": 0.5786171200115661,
+     "candidate_mass": 1.0250971775737105,
+     "readout": "factored"
+    },
+    {
+     "row": 6583,
+     "weighted": 2.196948072085253,
+     "weighted5": 2.1885406212574137,
+     "top": 2.2,
+     "confidence": 0.8107357797171217,
+     "top5_mass": 0.9699740222376922,
+     "candidate_mass": 0.9999298034316547,
+     "readout": "factored"
+    },
+    {
+     "row": 6590,
+     "weighted": 1.273654262941704,
+     "weighted5": 1.2567147894773454,
+     "top": 1.0,
+     "confidence": 0.46786806352364546,
+     "top5_mass": 0.9884046081028548,
+     "candidate_mass": 0.9999217284987224,
+     "readout": "factored"
+    },
+    {
+     "row": 6605,
+     "weighted": 2.833181751317586,
+     "weighted5": 2.8301709932240735,
+     "top": 2.8,
+     "confidence": 0.6825247478645026,
+     "top5_mass": 0.980111059978947,
+     "candidate_mass": 1.0000619352228697,
+     "readout": "factored"
+    },
+    {
+     "row": 6634,
+     "weighted": 1.1091055784081747,
+     "weighted5": 1.090129728844663,
+     "top": 1.0,
+     "confidence": 0.7510668374609506,
+     "top5_mass": 0.9670919459089864,
+     "candidate_mass": 0.999955947979244,
+     "readout": "factored"
+    },
+    {
+     "row": 6715,
+     "weighted": 1.8751373568073695,
+     "weighted5": 1.8682702051000777,
+     "top": 2.0,
+     "confidence": 0.20780781355325764,
+     "top5_mass": 0.5942683138453588,
+     "candidate_mass": 0.9999640581452457,
+     "readout": "factored"
+    },
+    {
+     "row": 6789,
+     "weighted": 1.6029056570450226,
+     "weighted5": 1.5619425993062892,
+     "top": 1.4,
+     "confidence": 0.5048190639831431,
+     "top5_mass": 0.8596272568960192,
+     "candidate_mass": 1.016134262549487,
+     "readout": "factored"
+    },
+    {
+     "row": 6794,
+     "weighted": 2.0662095370051325,
+     "weighted5": 2.026289709136855,
+     "top": 1.9,
+     "confidence": 0.3789738175408408,
+     "top5_mass": 0.87695218709663,
+     "candidate_mass": 0.9999351838781373,
+     "readout": "factored"
+    },
+    {
+     "row": 6801,
+     "weighted": 2.53905025010816,
+     "weighted5": 2.568926360714949,
+     "top": 2.4,
+     "confidence": 0.30443121829076675,
+     "top5_mass": 0.863234300200631,
+     "candidate_mass": 0.9999553921644778,
+     "readout": "factored"
+    },
+    {
+     "row": 6840,
+     "weighted": 2.7484531971595247,
+     "weighted5": 2.7507266141017377,
+     "top": 2.5,
+     "confidence": 0.477456937342083,
+     "top5_mass": 0.9725514619118488,
+     "candidate_mass": 0.9998611258952969,
+     "readout": "factored"
+    },
+    {
+     "row": 6852,
+     "weighted": 2.321616902930356,
+     "weighted5": 2.224643329198122,
+     "top": 2.3,
+     "confidence": 0.350189524375775,
+     "top5_mass": 0.719133986685277,
+     "candidate_mass": 0.9998997005801813,
+     "readout": "factored"
+    },
+    {
+     "row": 6871,
+     "weighted": 2.237810154231734,
+     "weighted5": 2.217938862056073,
+     "top": 2.0,
+     "confidence": 0.33295477438164567,
+     "top5_mass": 0.8671834698092169,
+     "candidate_mass": 0.9999529128818646,
+     "readout": "factored"
+    },
+    {
+     "row": 6890,
+     "weighted": 2.7024543221570805,
+     "weighted5": 2.7237519189088135,
+     "top": 2.8,
+     "confidence": 0.3195870998810485,
+     "top5_mass": 0.9487278002107951,
+     "candidate_mass": 0.9999708789591256,
+     "readout": "factored"
+    },
+    {
+     "row": 6973,
+     "weighted": 3.022311832197135,
+     "weighted5": 3.0394066539626743,
+     "top": 3.0,
+     "confidence": 0.20003211443394323,
+     "top5_mass": 0.8198788442481053,
+     "candidate_mass": 0.9999581439787812,
+     "readout": "factored"
+    },
+    {
+     "row": 6981,
+     "weighted": 2.117220102777526,
+     "weighted5": 2.14066353212853,
+     "top": 2.0,
+     "confidence": 0.43640345130696584,
+     "top5_mass": 0.8552154980826673,
+     "candidate_mass": 0.9999519380332295,
+     "readout": "factored"
+    },
+    {
+     "row": 7113,
+     "weighted": 1.6380925392370012,
+     "weighted5": 1.5001690681312838,
+     "top": 1.0,
+     "confidence": 0.2967932313589418,
+     "top5_mass": 0.9076170149218574,
+     "candidate_mass": 0.9998263665642259,
+     "readout": "factored"
+    },
+    {
+     "row": 7134,
+     "weighted": 2.4879609028182736,
+     "weighted5": 2.1876893945322724,
+     "top": 2.6,
+     "confidence": 0.13931606098695096,
+     "top5_mass": 0.4466085901434872,
+     "candidate_mass": 0.999752808588226,
+     "readout": "factored"
+    },
+    {
+     "row": 7144,
+     "weighted": 2.6989246035194703,
+     "weighted5": 2.632784393110163,
+     "top": 2.3,
+     "confidence": 0.14525235921475707,
+     "top5_mass": 0.5834253744827405,
+     "candidate_mass": 0.9998659934283594,
+     "readout": "factored"
+    },
+    {
+     "row": 7246,
+     "weighted": 1.5635671047439472,
+     "weighted5": 1.5035114681674826,
+     "top": 1.5,
+     "confidence": 0.4466442499502682,
+     "top5_mass": 0.8031544900562039,
+     "candidate_mass": 0.9999178145937054,
+     "readout": "factored"
+    },
+    {
+     "row": 7253,
+     "weighted": 1.685957719494268,
+     "weighted5": 1.4937364587342037,
+     "top": 1.7,
+     "confidence": 0.1836052733157827,
+     "top5_mass": 0.6641516633911427,
+     "candidate_mass": 0.9999562395094129,
+     "readout": "factored"
+    },
+    {
+     "row": 7290,
+     "weighted": 2.124622510211066,
+     "weighted5": 2.111753051062635,
+     "top": 2.0,
+     "confidence": 0.4630725298594295,
+     "top5_mass": 0.9625118614634061,
+     "candidate_mass": 0.9999642007304547,
+     "readout": "factored"
+    },
+    {
+     "row": 7296,
+     "weighted": 2.620055541471693,
+     "weighted5": 2.62601731539223,
+     "top": 2.5,
+     "confidence": 0.564748576734078,
+     "top5_mass": 0.9334253644338883,
+     "candidate_mass": 0.9999724967729766,
+     "readout": "factored"
+    },
+    {
+     "row": 7313,
+     "weighted": 2.615784395813034,
+     "weighted5": 2.6096662374534527,
+     "top": 2.6,
+     "confidence": 0.4401467520238159,
+     "top5_mass": 0.9347956500880991,
+     "candidate_mass": 0.9999583268990537,
+     "readout": "factored"
+    },
+    {
+     "row": 7339,
+     "weighted": 1.1717129324764846,
+     "weighted5": 1.1614398871874374,
+     "top": 1.0,
+     "confidence": 0.4667744752624599,
+     "top5_mass": 0.9848527555308958,
+     "candidate_mass": 0.9988345698426556,
+     "readout": "factored"
+    },
+    {
+     "row": 7342,
+     "weighted": 2.4736966529085733,
+     "weighted5": 2.4757355449996497,
+     "top": 2.5,
+     "confidence": 0.7921616212039019,
+     "top5_mass": 0.9553026324414244,
+     "candidate_mass": 0.9999332232762389,
+     "readout": "factored"
+    },
+    {
+     "row": 7382,
+     "weighted": 3.5435065363439966,
+     "weighted5": 3.6057571644479665,
+     "top": 3.3,
+     "confidence": 0.2428509551509956,
+     "top5_mass": 0.8151449656804777,
+     "candidate_mass": 0.999789234690586,
+     "readout": "factored"
+    },
+    {
+     "row": 7421,
+     "weighted": 2.8071215527216586,
+     "weighted5": 2.6882674737227985,
+     "top": 2.8,
+     "confidence": 0.16689354292566505,
+     "top5_mass": 0.6899803008775425,
+     "candidate_mass": 0.9997771662528988,
+     "readout": "factored"
+    },
+    {
+     "row": 7503,
+     "weighted": 1.3555844714415202,
+     "weighted5": 1.2636356606216441,
+     "top": 1.2,
+     "confidence": 0.4037896158233773,
+     "top5_mass": 0.8607045551008302,
+     "candidate_mass": 0.999843072521422,
+     "readout": "factored"
+    },
+    {
+     "row": 7514,
+     "weighted": 2.70117396482576,
+     "weighted5": 2.7117806443654437,
+     "top": 2.6,
+     "confidence": 0.5235632570806925,
+     "top5_mass": 0.9375423647070386,
+     "candidate_mass": 0.9999782270192125,
+     "readout": "factored"
+    },
+    {
+     "row": 7649,
+     "weighted": 2.578511019373013,
+     "weighted5": 2.5519025367719292,
+     "top": 2.5,
+     "confidence": 0.3710197339432582,
+     "top5_mass": 0.8148371453020341,
+     "candidate_mass": 0.9999160867216098,
+     "readout": "factored"
+    },
+    {
+     "row": 7653,
+     "weighted": 2.252390768292576,
+     "weighted5": 2.2473752591098166,
+     "top": 2.2,
+     "confidence": 0.8567406486754557,
+     "top5_mass": 0.9529620572958529,
+     "candidate_mass": 0.9998398443806532,
+     "readout": "factored"
+    },
+    {
+     "row": 7704,
+     "weighted": 2.3723926039153436,
+     "weighted5": 2.382647540190513,
+     "top": 2.0,
+     "confidence": 0.5043606436833934,
+     "top5_mass": 0.9602994807159094,
+     "candidate_mass": 0.9824501985834964,
+     "readout": "factored"
+    },
+    {
+     "row": 7727,
+     "weighted": 3.5154585006767434,
+     "weighted5": 3.554861259638604,
+     "top": 3.3,
+     "confidence": 0.29370427092509993,
+     "top5_mass": 0.9140569130637769,
+     "candidate_mass": 0.9999540377812193,
+     "readout": "factored"
+    },
+    {
+     "row": 7735,
+     "weighted": 1.9004102460627308,
+     "weighted5": 1.7512840507373768,
+     "top": 2.0,
+     "confidence": 0.14426216299251754,
+     "top5_mass": 0.5327917028409258,
+     "candidate_mass": 0.9998252396649612,
+     "readout": "factored"
+    },
+    {
+     "row": 7792,
+     "weighted": 2.1466574159090186,
+     "weighted5": 2.109998894846623,
+     "top": 2.3,
+     "confidence": 0.15105896630966595,
+     "top5_mass": 0.5639486882235764,
+     "candidate_mass": 0.9998922717195874,
+     "readout": "factored"
+    },
+    {
+     "row": 7807,
+     "weighted": 2.2862850537946096,
+     "weighted5": 2.311243413365884,
+     "top": 2.3,
+     "confidence": 0.393121140017832,
+     "top5_mass": 0.8478491075696293,
+     "candidate_mass": 0.9999366425530415,
+     "readout": "factored"
+    },
+    {
+     "row": 7808,
+     "weighted": 1.468371462811894,
+     "weighted5": 1.3917248290882591,
+     "top": 1.3,
+     "confidence": 0.21354916771964003,
+     "top5_mass": 0.7298976147920581,
+     "candidate_mass": 0.9999191248285159,
+     "readout": "factored"
+    },
+    {
+     "row": 7815,
+     "weighted": 2.1668294745891536,
+     "weighted5": 2.1570463970859564,
+     "top": 2.1,
+     "confidence": 0.35090731386559965,
+     "top5_mass": 0.9265796324271722,
+     "candidate_mass": 0.9999190232319601,
+     "readout": "factored"
+    },
+    {
+     "row": 7832,
+     "weighted": 1.2885801639287053,
+     "weighted5": 1.2822695749671287,
+     "top": 1.3,
+     "confidence": 0.8225479653294745,
+     "top5_mass": 0.9809203218727498,
+     "candidate_mass": 0.9999017506479241,
+     "readout": "factored"
+    },
+    {
+     "row": 7851,
+     "weighted": 2.756822202829786,
+     "weighted5": 2.7818021886311426,
+     "top": 2.8,
+     "confidence": 0.18279913426757177,
+     "top5_mass": 0.5602253359414164,
+     "candidate_mass": 0.9999380246380651,
+     "readout": "factored"
+    },
+    {
+     "row": 7894,
+     "weighted": 2.9134178290479738,
+     "weighted5": 2.970448499095693,
+     "top": 3.0,
+     "confidence": 0.25326955036326476,
+     "top5_mass": 0.8602432809466981,
+     "candidate_mass": 0.9999538980239833,
+     "readout": "factored"
+    },
+    {
+     "row": 7961,
+     "weighted": 3.199837854807889,
+     "weighted5": 3.1667712266781547,
+     "top": 3.7,
+     "confidence": 0.25895127854705163,
+     "top5_mass": 0.8769601686967559,
+     "candidate_mass": 0.9737514469533078,
+     "readout": "factored"
+    },
+    {
+     "row": 7969,
+     "weighted": 2.786350442730841,
+     "weighted5": 2.8349415487245424,
+     "top": 2.9,
+     "confidence": 0.13365523468569132,
+     "top5_mass": 0.49491921505319403,
+     "candidate_mass": 0.9995328353551766,
+     "readout": "factored"
+    },
+    {
+     "row": 7983,
+     "weighted": 2.6323502800997733,
+     "weighted5": 2.609629695114592,
+     "top": 3.0,
+     "confidence": 0.13801071314644836,
+     "top5_mass": 0.5270407571924741,
+     "candidate_mass": 0.9999159990153671,
+     "readout": "factored"
+    },
+    {
+     "row": 8016,
+     "weighted": 1.9751959844022446,
+     "weighted5": 1.923865911452665,
+     "top": 1.9,
+     "confidence": 0.33799378587249734,
+     "top5_mass": 0.8393622099855235,
+     "candidate_mass": 0.9999015425051855,
+     "readout": "factored"
+    },
+    {
+     "row": 8071,
+     "weighted": 2.510963339828338,
+     "weighted5": 2.5194802985383578,
+     "top": 2.3,
+     "confidence": 0.4566183815958443,
+     "top5_mass": 0.911538265509583,
+     "candidate_mass": 0.9997420731442855,
+     "readout": "factored"
+    },
+    {
+     "row": 8086,
+     "weighted": 1.6725566661144697,
+     "weighted5": 1.626078366214419,
+     "top": 1.0,
+     "confidence": 0.5367232243887353,
+     "top5_mass": 0.9370174987398862,
+     "candidate_mass": 0.9996890147196729,
+     "readout": "factored"
+    },
+    {
+     "row": 8101,
+     "weighted": 2.859614414157709,
+     "weighted5": 2.8848152240712,
+     "top": 2.9,
+     "confidence": 0.5542255100234388,
+     "top5_mass": 0.8624646594649742,
+     "candidate_mass": 0.9998838239671549,
+     "readout": "factored"
+    },
+    {
+     "row": 8103,
+     "weighted": 2.4187847169031897,
+     "weighted5": 2.289648655985728,
+     "top": 2.0,
+     "confidence": 0.32785280219892887,
+     "top5_mass": 0.7425650664963402,
+     "candidate_mass": 0.9997609636801613,
+     "readout": "factored"
+    },
+    {
+     "row": 8251,
+     "weighted": 2.462355905867056,
+     "weighted5": 2.436551214019947,
+     "top": 2.5,
+     "confidence": 0.5565655551889255,
+     "top5_mass": 0.9197166934034388,
+     "candidate_mass": 0.9999489238895846,
+     "readout": "factored"
+    },
+    {
+     "row": 8268,
+     "weighted": 3.996743527143019,
+     "weighted5": 3.9218447922915667,
+     "top": 4.2,
+     "confidence": 0.2001772536783225,
+     "top5_mass": 0.6574420151936062,
+     "candidate_mass": 0.9997511794458804,
+     "readout": "factored"
+    },
+    {
+     "row": 8322,
+     "weighted": 2.8661279351364084,
+     "weighted5": 2.872294264182751,
+     "top": 2.7,
+     "confidence": 0.30324211456441574,
+     "top5_mass": 0.83711999726621,
+     "candidate_mass": 0.9999690854199906,
+     "readout": "factored"
+    },
+    {
+     "row": 8332,
+     "weighted": 2.181581937320537,
+     "weighted5": 2.112401560564924,
+     "top": 2.0,
+     "confidence": 0.5207704881084478,
+     "top5_mass": 0.8997843789228425,
+     "candidate_mass": 0.9999136101949821,
+     "readout": "factored"
+    },
+    {
+     "row": 8376,
+     "weighted": 2.898301692765758,
+     "weighted5": 2.866782889287305,
+     "top": 2.5,
+     "confidence": 0.3475764513109961,
+     "top5_mass": 0.8831097544537811,
+     "candidate_mass": 0.9998957834800618,
+     "readout": "factored"
+    },
+    {
+     "row": 8533,
+     "weighted": 3.9795807325487567,
+     "weighted5": 4.033983369702812,
+     "top": 4.2,
+     "confidence": 0.15393728701126275,
+     "top5_mass": 0.5810287116223244,
+     "candidate_mass": 0.9994324345350644,
+     "readout": "factored"
+    },
+    {
+     "row": 8541,
+     "weighted": 3.9146509472646613,
+     "weighted5": 4.052929569548564,
+     "top": 4.3,
+     "confidence": 0.17423131032174158,
+     "top5_mass": 0.5450812111136629,
+     "candidate_mass": 1.0005862624200275,
+     "readout": "factored"
+    },
+    {
+     "row": 8549,
+     "weighted": 2.132203080583116,
+     "weighted5": 2.1146397566448827,
+     "top": 2.1,
+     "confidence": 0.5716215096491121,
+     "top5_mass": 0.8733486422304236,
+     "candidate_mass": 0.9998216693556339,
+     "readout": "factored"
+    },
+    {
+     "row": 8569,
+     "weighted": 3.191035892198865,
+     "weighted5": 3.169456784050165,
+     "top": 3.0,
+     "confidence": 0.12465658909436406,
+     "top5_mass": 0.5362516699910882,
+     "candidate_mass": 0.9999626087920856,
+     "readout": "factored"
+    },
+    {
+     "row": 8594,
+     "weighted": 1.8310357984148595,
+     "weighted5": 1.8137295527380783,
+     "top": 2.0,
+     "confidence": 0.4663062502451181,
+     "top5_mass": 0.8099675956833396,
+     "candidate_mass": 0.9998266877693605,
+     "readout": "factored"
+    },
+    {
+     "row": 8643,
+     "weighted": 3.8321367683013206,
+     "weighted5": 3.998935085057325,
+     "top": 4.0,
+     "confidence": 0.17771947303309374,
+     "top5_mass": 0.6935917383590449,
+     "candidate_mass": 0.9977548421915192,
+     "readout": "factored"
+    },
+    {
+     "row": 8656,
+     "weighted": 2.2189628694100954,
+     "weighted5": 2.1049317864606447,
+     "top": 2.0,
+     "confidence": 0.19004680181615552,
+     "top5_mass": 0.628248889654844,
+     "candidate_mass": 0.9997207334365781,
+     "readout": "factored"
+    },
+    {
+     "row": 8674,
+     "weighted": 2.693578015015074,
+     "weighted5": 2.74353867049996,
+     "top": 2.8,
+     "confidence": 0.31814716207909594,
+     "top5_mass": 0.8345059445873492,
+     "candidate_mass": 0.9999735047752785,
+     "readout": "factored"
+    },
+    {
+     "row": 8725,
+     "weighted": 2.826615542157565,
+     "weighted5": 2.8508351085510553,
+     "top": 2.6,
+     "confidence": 0.15381533362343738,
+     "top5_mass": 0.670592197807393,
+     "candidate_mass": 0.99994163515547,
+     "readout": "factored"
+    },
+    {
+     "row": 8752,
+     "weighted": 1.1705707895074435,
+     "weighted5": 1.155172213653162,
+     "top": 1.3,
+     "confidence": 0.3458555407627818,
+     "top5_mass": 0.9789370253987759,
+     "candidate_mass": 0.9998687440413734,
+     "readout": "factored"
+    },
+    {
+     "row": 8813,
+     "weighted": 1.8751554631684193,
+     "weighted5": 1.8459871603278524,
+     "top": 1.7,
+     "confidence": 0.22259230954375378,
+     "top5_mass": 0.7536361035947503,
+     "candidate_mass": 0.9996404370582502,
+     "readout": "factored"
+    },
+    {
+     "row": 8852,
+     "weighted": 2.5884432845034255,
+     "weighted5": 2.557295797282232,
+     "top": 3.0,
+     "confidence": 0.3391597978043694,
+     "top5_mass": 0.936196466505431,
+     "candidate_mass": 0.9999559959545674,
+     "readout": "factored"
+    },
+    {
+     "row": 8857,
+     "weighted": 1.0619275091684606,
+     "weighted5": 1.058157706922546,
+     "top": 1.0,
+     "confidence": 0.8065719448676444,
+     "top5_mass": 0.9950898782869714,
+     "candidate_mass": 0.9994421707602141,
+     "readout": "factored"
+    },
+    {
+     "row": 8896,
+     "weighted": 2.0611307453934042,
+     "weighted5": 2.0364679236537997,
+     "top": 2.0,
+     "confidence": 0.20708970016166559,
+     "top5_mass": 0.7477813472759663,
+     "candidate_mass": 0.9999330521261341,
+     "readout": "factored"
+    },
+    {
+     "row": 8916,
+     "weighted": 2.136633840218691,
+     "weighted5": 2.1247263365928646,
+     "top": 1.0,
+     "confidence": 0.3111566103076346,
+     "top5_mass": 0.949704733915177,
+     "candidate_mass": 0.9738390814370348,
+     "readout": "factored"
+    },
+    {
+     "row": 8918,
+     "weighted": 3.91173258096419,
+     "weighted5": 3.966590170340461,
+     "top": 4.0,
+     "confidence": 0.2013891146721774,
+     "top5_mass": 0.7692197033642938,
+     "candidate_mass": 0.9999816372670087,
+     "readout": "factored"
+    },
+    {
+     "row": 8965,
+     "weighted": 1.676940220157205,
+     "weighted5": 1.6344384666810563,
+     "top": 1.7,
+     "confidence": 0.1569829760210356,
+     "top5_mass": 0.595869411222637,
+     "candidate_mass": 0.9999107858094199,
+     "readout": "factored"
+    },
+    {
+     "row": 8969,
+     "weighted": 1.7498559461860428,
+     "weighted5": 1.638184192760568,
+     "top": 1.3,
+     "confidence": 0.18710823357587028,
+     "top5_mass": 0.7346563897245726,
+     "candidate_mass": 0.9998254656689762,
+     "readout": "factored"
+    },
+    {
+     "row": 8986,
+     "weighted": 2.3986662234740685,
+     "weighted5": 2.302228422798822,
+     "top": 2.3,
+     "confidence": 0.2769706804273487,
+     "top5_mass": 0.6889062014474976,
+     "candidate_mass": 0.9999264988912278,
+     "readout": "factored"
+    },
+    {
+     "row": 8987,
+     "weighted": 2.604248755650936,
+     "weighted5": 2.59794609531879,
+     "top": 2.3,
+     "confidence": 0.3182318483719312,
+     "top5_mass": 0.9109081822685364,
+     "candidate_mass": 1.0000787833795257,
+     "readout": "factored"
+    },
+    {
+     "row": 8989,
+     "weighted": 3.093921892794709,
+     "weighted5": 3.130901111386168,
+     "top": 3.0,
+     "confidence": 0.3219576186022371,
+     "top5_mass": 0.8352588039658556,
+     "candidate_mass": 0.999950359969099,
+     "readout": "factored"
+    },
+    {
+     "row": 9031,
+     "weighted": 3.8859780173866203,
+     "weighted5": 3.9531274720904963,
+     "top": 4.3,
+     "confidence": 0.20988674416584271,
+     "top5_mass": 0.7930550240059868,
+     "candidate_mass": 0.9998533232709644,
+     "readout": "factored"
+    },
+    {
+     "row": 9052,
+     "weighted": 3.236143895376486,
+     "weighted5": 3.1992852846370554,
+     "top": 3.2,
+     "confidence": 0.2982384755699559,
+     "top5_mass": 0.8408359083417278,
+     "candidate_mass": 1.003361198126523,
+     "readout": "factored"
+    },
+    {
+     "row": 9148,
+     "weighted": 1.9955207176531955,
+     "weighted5": 1.9835657713715218,
+     "top": 1.8,
+     "confidence": 0.39381462968863645,
+     "top5_mass": 0.8361959097539617,
+     "candidate_mass": 0.9998917516821043,
+     "readout": "factored"
+    },
+    {
+     "row": 9171,
+     "weighted": 1.2869719934376405,
+     "weighted5": 1.2755844387671578,
+     "top": 1.3,
+     "confidence": 0.6057445363255166,
+     "top5_mass": 0.9874317211284633,
+     "candidate_mass": 1.002544764856338,
+     "readout": "factored"
+    },
+    {
+     "row": 9184,
+     "weighted": 1.6608789742710506,
+     "weighted5": 1.5976411275428077,
+     "top": 1.4,
+     "confidence": 0.3096261466399711,
+     "top5_mass": 0.8157247229929541,
+     "candidate_mass": 0.9999426041276852,
+     "readout": "factored"
+    },
+    {
+     "row": 9198,
+     "weighted": 2.6172874443042464,
+     "weighted5": 2.645820777209947,
+     "top": 2.5,
+     "confidence": 0.23274690095440828,
+     "top5_mass": 0.6265400339877759,
+     "candidate_mass": 0.9999685404756229,
+     "readout": "factored"
+    },
+    {
+     "row": 9297,
+     "weighted": 2.9254271332866724,
+     "weighted5": 2.9285026821649387,
+     "top": 3.0,
+     "confidence": 0.5532546437192885,
+     "top5_mass": 0.9180499898530181,
+     "candidate_mass": 0.9999374969300457,
+     "readout": "factored"
+    },
+    {
+     "row": 9298,
+     "weighted": 2.093309764152538,
+     "weighted5": 2.0874898013808414,
+     "top": 2.0,
+     "confidence": 0.5236978066241119,
+     "top5_mass": 0.9883694188212038,
+     "candidate_mass": 0.9999057897326367,
+     "readout": "factored"
+    },
+    {
+     "row": 9308,
+     "weighted": 3.494782383147829,
+     "weighted5": 3.3872195298912677,
+     "top": 3.0,
+     "confidence": 0.14859349769298558,
+     "top5_mass": 0.542889611160992,
+     "candidate_mass": 0.9998459086372501,
+     "readout": "factored"
+    },
+    {
+     "row": 9324,
+     "weighted": 3.0799006057706673,
+     "weighted5": 3.1258476918445104,
+     "top": 3.3,
+     "confidence": 0.18729088620395815,
+     "top5_mass": 0.6840628952946923,
+     "candidate_mass": 0.9998869264174154,
+     "readout": "factored"
+    },
+    {
+     "row": 9335,
+     "weighted": 1.9753494140428487,
+     "weighted5": 1.7050469830877015,
+     "top": 1.3,
+     "confidence": 0.16911904003895967,
+     "top5_mass": 0.6927824697747125,
+     "candidate_mass": 0.9999334378255897,
+     "readout": "factored"
+    },
+    {
+     "row": 9402,
+     "weighted": 1.8196539210613583,
+     "weighted5": 1.7314041797478947,
+     "top": 1.7,
+     "confidence": 0.1338955374651677,
+     "top5_mass": 0.48599860721690424,
+     "candidate_mass": 0.9999321881746641,
+     "readout": "factored"
+    },
+    {
+     "row": 9431,
+     "weighted": 3.892091719435089,
+     "weighted5": 3.9914792899568954,
+     "top": 4.3,
+     "confidence": 0.2016468597769298,
+     "top5_mass": 0.8429944576225862,
+     "candidate_mass": 0.9989071241799792,
+     "readout": "factored"
+    },
+    {
+     "row": 9436,
+     "weighted": 2.672390343853532,
+     "weighted5": 2.6534203616695087,
+     "top": 2.7,
+     "confidence": 0.24624043073803142,
+     "top5_mass": 0.8311354351190043,
+     "candidate_mass": 0.9999596291924391,
+     "readout": "factored"
+    },
+    {
+     "row": 9497,
+     "weighted": 1.1760049498287097,
+     "weighted5": 1.1413307048565375,
+     "top": 1.0,
+     "confidence": 0.6418264280964436,
+     "top5_mass": 0.9577902399667199,
+     "candidate_mass": 0.9998421852531729,
+     "readout": "factored"
+    },
+    {
+     "row": 9558,
+     "weighted": 2.9502200064394306,
+     "weighted5": 2.979979931940177,
+     "top": 2.7,
+     "confidence": 0.26523304184346336,
+     "top5_mass": 0.9081425046295306,
+     "candidate_mass": 1.003466994992713,
+     "readout": "factored"
+    },
+    {
+     "row": 9559,
+     "weighted": 2.788309733918038,
+     "weighted5": 2.873463135232202,
+     "top": 2.6,
+     "confidence": 0.338830301469948,
+     "top5_mass": 0.7053936249266256,
+     "candidate_mass": 0.999910162500671,
+     "readout": "factored"
+    },
+    {
+     "row": 9618,
+     "weighted": 2.9493300772136344,
+     "weighted5": 2.9410334823827875,
+     "top": 3.0,
+     "confidence": 0.4969332568242984,
+     "top5_mass": 0.8831251784556459,
+     "candidate_mass": 1.0000203353021695,
+     "readout": "factored"
+    },
+    {
+     "row": 9619,
+     "weighted": 3.056177889968007,
+     "weighted5": 2.9952562331604846,
+     "top": 2.7,
+     "confidence": 0.250279043157527,
+     "top5_mass": 0.9051725524329016,
+     "candidate_mass": 0.9999511021342911,
+     "readout": "factored"
+    },
+    {
+     "row": 9627,
+     "weighted": 2.1331481682638764,
+     "weighted5": 2.0328867193189444,
+     "top": 2.0,
+     "confidence": 0.3414030655566024,
+     "top5_mass": 0.8024975963302062,
+     "candidate_mass": 0.9999646401238298,
+     "readout": "factored"
+    },
+    {
+     "row": 9663,
+     "weighted": 2.3975839979415206,
+     "weighted5": 2.389256226674511,
+     "top": 2.4,
+     "confidence": 0.49814309143570334,
+     "top5_mass": 0.9200959953098655,
+     "candidate_mass": 0.9999422725893578,
+     "readout": "factored"
+    },
+    {
+     "row": 9671,
+     "weighted": 2.979090844044571,
+     "weighted5": 3.031154884871242,
+     "top": 3.0,
+     "confidence": 0.20584137640311054,
+     "top5_mass": 0.7461671307367154,
+     "candidate_mass": 0.9997005798485521,
+     "readout": "factored"
+    },
+    {
+     "row": 9741,
+     "weighted": 3.1245262819181923,
+     "weighted5": 3.0979054163752866,
+     "top": 3.0,
+     "confidence": 0.3744488008651531,
+     "top5_mass": 0.9318880898355175,
+     "candidate_mass": 0.999985016108067,
+     "readout": "factored"
+    },
+    {
+     "row": 9769,
+     "weighted": 2.30809452149389,
+     "weighted5": 2.273730467342443,
+     "top": 2.3,
+     "confidence": 0.43889687308302555,
+     "top5_mass": 0.7032432235067265,
+     "candidate_mass": 0.9999188896486981,
+     "readout": "factored"
+    },
+    {
+     "row": 9772,
+     "weighted": 1.8957055843505342,
+     "weighted5": 1.812376528428141,
+     "top": 2.0,
+     "confidence": 0.32372952465625454,
+     "top5_mass": 0.8611104299781269,
+     "candidate_mass": 1.0023996824418033,
+     "readout": "factored"
+    },
+    {
+     "row": 9777,
+     "weighted": 1.607784271563524,
+     "weighted5": 1.5482403549056802,
+     "top": 1.0,
+     "confidence": 0.22918699861678354,
+     "top5_mass": 0.7512918033468513,
+     "candidate_mass": 0.9999131701126479,
+     "readout": "factored"
+    },
+    {
+     "row": 9861,
+     "weighted": 1.2985433495318108,
+     "weighted5": 1.136886251047875,
+     "top": 1.0,
+     "confidence": 0.5465324887278908,
+     "top5_mass": 0.7835895034155348,
+     "candidate_mass": 0.9996461835102308,
+     "readout": "factored"
+    },
+    {
+     "row": 9865,
+     "weighted": 2.87706542811134,
+     "weighted5": 2.884823451720885,
+     "top": 3.0,
+     "confidence": 0.32187064907775936,
+     "top5_mass": 0.9367316972200419,
+     "candidate_mass": 0.9999818060339657,
+     "readout": "factored"
+    },
+    {
+     "row": 9882,
+     "weighted": 1.8662237617885964,
+     "weighted5": 1.7649326536158088,
+     "top": 1.9,
+     "confidence": 0.27988789228086275,
+     "top5_mass": 0.6598048298673247,
+     "candidate_mass": 0.9999562386075403,
+     "readout": "factored"
+    },
+    {
+     "row": 9895,
+     "weighted": 2.4689488750358457,
+     "weighted5": 2.458914214174832,
+     "top": 2.3,
+     "confidence": 0.1790714133720011,
+     "top5_mass": 0.6575086157828092,
+     "candidate_mass": 0.9997531594340219,
+     "readout": "factored"
+    },
+    {
+     "row": 9920,
+     "weighted": 1.7891708063696332,
+     "weighted5": 1.7024691381235857,
+     "top": 2.3,
+     "confidence": 0.2016223805360602,
+     "top5_mass": 0.717081742018042,
+     "candidate_mass": 0.9999200364277039,
+     "readout": "factored"
+    },
+    {
+     "row": 9934,
+     "weighted": 3.1512309485367984,
+     "weighted5": 3.1105115469099234,
+     "top": 3.0,
+     "confidence": 0.4250194572335988,
+     "top5_mass": 0.9433649648193293,
+     "candidate_mass": 1.0008408133525344,
+     "readout": "factored"
+    },
+    {
+     "row": 9954,
+     "weighted": 2.9916158477238572,
+     "weighted5": 2.946691062329165,
+     "top": 3.0,
+     "confidence": 0.34798334043747564,
+     "top5_mass": 0.8187851229411659,
+     "candidate_mass": 0.9999158414825123,
+     "readout": "factored"
+    },
+    {
+     "row": 9967,
+     "weighted": 2.8880904030255583,
+     "weighted5": 2.8682025543072753,
+     "top": 3.0,
+     "confidence": 0.2905071031386914,
+     "top5_mass": 0.9327937733534492,
+     "candidate_mass": 0.9999730532815595,
+     "readout": "factored"
+    },
+    {
+     "row": 9996,
+     "weighted": 1.5962097365786287,
+     "weighted5": 1.446549786134524,
+     "top": 1.4,
+     "confidence": 0.2819379283496283,
+     "top5_mass": 0.7856006376993154,
+     "candidate_mass": 0.9998872098154349,
+     "readout": "factored"
+    },
+    {
+     "row": 10008,
+     "weighted": 2.0235701871935214,
+     "weighted5": 2.02984890576119,
+     "top": 2.0,
+     "confidence": 0.4382343479240461,
+     "top5_mass": 0.8652682712751608,
+     "candidate_mass": 0.9998943787192157,
+     "readout": "factored"
+    },
+    {
+     "row": 10025,
+     "weighted": 2.6775846010024655,
+     "weighted5": 2.6778985942522415,
+     "top": 2.3,
+     "confidence": 0.3374087411631603,
+     "top5_mass": 0.9161674821063893,
+     "candidate_mass": 1.0006216300132056,
+     "readout": "factored"
+    },
+    {
+     "row": 10028,
+     "weighted": 1.6887434594793758,
+     "weighted5": 1.6069565057946305,
+     "top": 2.0,
+     "confidence": 0.37823227599326414,
+     "top5_mass": 0.7957898243098962,
+     "candidate_mass": 0.9978448356191405,
+     "readout": "factored"
+    },
+    {
+     "row": 10039,
+     "weighted": 3.270438925120908,
+     "weighted5": 3.2608424611412588,
+     "top": 3.2,
+     "confidence": 0.5303778103206274,
+     "top5_mass": 0.9299257845032131,
+     "candidate_mass": 0.9999635565694833,
+     "readout": "factored"
+    },
+    {
+     "row": 10131,
+     "weighted": 1.5468714688473602,
+     "weighted5": 1.5304447806378967,
+     "top": 1.7,
+     "confidence": 0.4017198270318757,
+     "top5_mass": 0.9786862628042964,
+     "candidate_mass": 0.999942163387437,
+     "readout": "factored"
+    },
+    {
+     "row": 10166,
+     "weighted": 2.7922841643526053,
+     "weighted5": 2.7922424232689633,
+     "top": 3.0,
+     "confidence": 0.3824520975682076,
+     "top5_mass": 0.9733089740023141,
+     "candidate_mass": 0.9999557450996258,
+     "readout": "factored"
+    },
+    {
+     "row": 10167,
+     "weighted": 3.5568007832936286,
+     "weighted5": 3.621703079492301,
+     "top": 3.7,
+     "confidence": 0.23310402733825109,
+     "top5_mass": 0.6182603336648559,
+     "candidate_mass": 0.9998842837551952,
+     "readout": "factored"
+    },
+    {
+     "row": 10175,
+     "weighted": 2.842863936375302,
+     "weighted5": 3.0244013047919887,
+     "top": 3.4,
+     "confidence": 0.21379190476877133,
+     "top5_mass": 0.698099498869898,
+     "candidate_mass": 0.9999220381207934,
+     "readout": "factored"
+    },
+    {
+     "row": 10244,
+     "weighted": 3.3119221864412767,
+     "weighted5": 3.3090246627916757,
+     "top": 3.3,
+     "confidence": 0.3702321306116385,
+     "top5_mass": 0.8999696840911823,
+     "candidate_mass": 0.99988592747969,
+     "readout": "factored"
+    },
+    {
+     "row": 10283,
+     "weighted": 1.1421529764348026,
+     "weighted5": 1.1060300014217697,
+     "top": 1.1,
+     "confidence": 0.4646218020859394,
+     "top5_mass": 0.9406072255331597,
+     "candidate_mass": 0.9998188607405782,
+     "readout": "factored"
+    },
+    {
+     "row": 10324,
+     "weighted": 1.7357591068644185,
+     "weighted5": 1.6875573896649403,
+     "top": 1.7,
+     "confidence": 0.40300521671222655,
+     "top5_mass": 0.7923535030075718,
+     "candidate_mass": 0.9998948030972826,
+     "readout": "factored"
+    },
+    {
+     "row": 10372,
+     "weighted": 1.755574772720802,
+     "weighted5": 1.7071315233467357,
+     "top": 1.7,
+     "confidence": 0.4741822516659732,
+     "top5_mass": 0.7942779719914695,
+     "candidate_mass": 0.9998689547381734,
+     "readout": "factored"
+    },
+    {
+     "row": 10383,
+     "weighted": 3.1207275593373334,
+     "weighted5": 3.09819477298116,
+     "top": 3.0,
+     "confidence": 0.2261250369248384,
+     "top5_mass": 0.614078523133689,
+     "candidate_mass": 0.9999411876984319,
+     "readout": "factored"
+    },
+    {
+     "row": 10390,
+     "weighted": 2.4378164244149776,
+     "weighted5": 2.4324047546431817,
+     "top": 2.4,
+     "confidence": 0.544618753900383,
+     "top5_mass": 0.9206386186558678,
+     "candidate_mass": 0.9999656097306223,
+     "readout": "factored"
+    },
+    {
+     "row": 10403,
+     "weighted": 1.8444903166969118,
+     "weighted5": 1.7971842956562916,
+     "top": 1.3,
+     "confidence": 0.26310349996118765,
+     "top5_mass": 0.8776538142576977,
+     "candidate_mass": 0.9999105070710106,
+     "readout": "factored"
+    },
+    {
+     "row": 10443,
+     "weighted": 2.2328353764961166,
+     "weighted5": 2.239649928697676,
+     "top": 2.3,
+     "confidence": 0.585773036131402,
+     "top5_mass": 0.9417696091850212,
+     "candidate_mass": 0.9999402342424341,
+     "readout": "factored"
+    },
+    {
+     "row": 10488,
+     "weighted": 3.612904436801588,
+     "weighted5": 3.8577788000302764,
+     "top": 3.8,
+     "confidence": 0.3230030539233837,
+     "top5_mass": 0.7916125119349675,
+     "candidate_mass": 0.9985640096550933,
+     "readout": "factored"
+    },
+    {
+     "row": 10492,
+     "weighted": 1.8676242421179527,
+     "weighted5": 1.7980429208012276,
+     "top": 1.6,
+     "confidence": 0.19717212319396346,
+     "top5_mass": 0.6492722463119687,
+     "candidate_mass": 1.0014309407714854,
+     "readout": "factored"
+    },
+    {
+     "row": 10505,
+     "weighted": 2.5193711697674344,
+     "weighted5": 2.421905690166878,
+     "top": 2.0,
+     "confidence": 0.21492730547722186,
+     "top5_mass": 0.6350403163317199,
+     "candidate_mass": 0.9999462205765928,
+     "readout": "factored"
+    },
+    {
+     "row": 10553,
+     "weighted": 3.3697201024633916,
+     "weighted5": 3.43483510202612,
+     "top": 3.5,
+     "confidence": 0.3475251987396984,
+     "top5_mass": 0.711734641254504,
+     "candidate_mass": 0.9999029114719513,
+     "readout": "factored"
+    },
+    {
+     "row": 10566,
+     "weighted": 1.7248062600495795,
+     "weighted5": 1.5847945509680998,
+     "top": 1.7,
+     "confidence": 0.1431194583310807,
+     "top5_mass": 0.5409839590957002,
+     "candidate_mass": 0.9999456821350291,
+     "readout": "factored"
+    },
+    {
+     "row": 10599,
+     "weighted": 2.50389082011276,
+     "weighted5": 2.5076814318696554,
+     "top": 2.6,
+     "confidence": 0.42681288544437346,
+     "top5_mass": 0.9761374587965208,
+     "candidate_mass": 0.9990647460160624,
+     "readout": "factored"
+    },
+    {
+     "row": 10632,
+     "weighted": 2.4861399744296366,
+     "weighted5": 2.5100646378736706,
+     "top": 2.4,
+     "confidence": 0.2745389631604916,
+     "top5_mass": 0.8147351479236556,
+     "candidate_mass": 0.9999382084996056,
+     "readout": "factored"
+    },
+    {
+     "row": 10637,
+     "weighted": 2.2656318025806454,
+     "weighted5": 2.1720307097927503,
+     "top": 2.3,
+     "confidence": 0.12014490127592505,
+     "top5_mass": 0.45782911954046246,
+     "candidate_mass": 0.9997577292300767,
+     "readout": "factored"
+    },
+    {
+     "row": 10662,
+     "weighted": 2.227244859089704,
+     "weighted5": 2.176601588362908,
+     "top": 2.0,
+     "confidence": 0.5196840942125024,
+     "top5_mass": 0.8473358232472964,
+     "candidate_mass": 0.9999285982400679,
+     "readout": "factored"
+    },
+    {
+     "row": 10663,
+     "weighted": 2.0389964450238542,
+     "weighted5": 2.011937952724451,
+     "top": 1.9,
+     "confidence": 0.4552839930005047,
+     "top5_mass": 0.903959324869541,
+     "candidate_mass": 0.9708655176387636,
+     "readout": "factored"
+    },
+    {
+     "row": 10708,
+     "weighted": 1.4378580445614761,
+     "weighted5": 1.3426710633467598,
+     "top": 1.3,
+     "confidence": 0.4636647213768837,
+     "top5_mass": 0.8170386261609051,
+     "candidate_mass": 0.9997318663114991,
+     "readout": "factored"
+    },
+    {
+     "row": 10737,
+     "weighted": 2.8792295538781993,
+     "weighted5": 2.9852079810474983,
+     "top": 2.6,
+     "confidence": 0.19981072889231027,
+     "top5_mass": 0.6003977462771394,
+     "candidate_mass": 0.9924712247424596,
+     "readout": "factored"
+    },
+    {
+     "row": 10758,
+     "weighted": 3.554319992523642,
+     "weighted5": 3.566746716714124,
+     "top": 3.3,
+     "confidence": 0.2908811078930391,
+     "top5_mass": 0.932677468030033,
+     "candidate_mass": 0.9999703450864409,
+     "readout": "factored"
+    },
+    {
+     "row": 10774,
+     "weighted": 2.3966469694871093,
+     "weighted5": 2.2699211468670466,
+     "top": 2.0,
+     "confidence": 0.16293018267308007,
+     "top5_mass": 0.7143795488438373,
+     "candidate_mass": 0.9998274265659814,
+     "readout": "factored"
+    },
+    {
+     "row": 10817,
+     "weighted": 1.1377824011415765,
+     "weighted5": 1.119670483746988,
+     "top": 1.1,
+     "confidence": 0.5513621555620046,
+     "top5_mass": 0.9739201020224663,
+     "candidate_mass": 0.9999456479651295,
+     "readout": "factored"
+    },
+    {
+     "row": 10849,
+     "weighted": 2.6210985934841777,
+     "weighted5": 2.5754726583512744,
+     "top": 2.3,
+     "confidence": 0.1720462320188399,
+     "top5_mass": 0.6993765416141674,
+     "candidate_mass": 0.9999454178711247,
+     "readout": "factored"
+    },
+    {
+     "row": 10905,
+     "weighted": 2.697773714514802,
+     "weighted5": 2.626927227906694,
+     "top": 2.3,
+     "confidence": 0.1554305032239419,
+     "top5_mass": 0.5531488746730959,
+     "candidate_mass": 0.9998730324325666,
+     "readout": "factored"
+    },
+    {
+     "row": 10947,
+     "weighted": 2.4724075622591632,
+     "weighted5": 2.4700473034194426,
+     "top": 2.3,
+     "confidence": 0.568874665380994,
+     "top5_mass": 0.9726988142078566,
+     "candidate_mass": 0.9999590761520419,
+     "readout": "factored"
+    },
+    {
+     "row": 11020,
+     "weighted": 2.2159397216489314,
+     "weighted5": 2.0881427100934546,
+     "top": 2.0,
+     "confidence": 0.13090530093709504,
+     "top5_mass": 0.4715254742678351,
+     "candidate_mass": 1.0235985037104625,
+     "readout": "factored"
+    },
+    {
+     "row": 11033,
+     "weighted": 1.8109262187028448,
+     "weighted5": 1.6926195968673112,
+     "top": 1.7,
+     "confidence": 0.16013248202452943,
+     "top5_mass": 0.5917777974703418,
+     "candidate_mass": 1.0001715900196715,
+     "readout": "factored"
+    },
+    {
+     "row": 11039,
+     "weighted": 1.2641981617093516,
+     "weighted5": 1.2619343686346964,
+     "top": 1.3,
+     "confidence": 0.7550225849421314,
+     "top5_mass": 0.991793388411912,
+     "candidate_mass": 0.9999282251374915,
+     "readout": "factored"
+    },
+    {
+     "row": 11071,
+     "weighted": 2.436900920386591,
+     "weighted5": 2.429226508841551,
+     "top": 2.3,
+     "confidence": 0.4866831893034943,
+     "top5_mass": 0.9654257317023467,
+     "candidate_mass": 0.9998485340526155,
+     "readout": "factored"
+    },
+    {
+     "row": 11078,
+     "weighted": 2.7685664006885546,
+     "weighted5": 2.690603599117727,
+     "top": 2.7,
+     "confidence": 0.4104837223703733,
+     "top5_mass": 0.8504478690509069,
+     "candidate_mass": 0.9999483516213838,
+     "readout": "factored"
+    },
+    {
+     "row": 11116,
+     "weighted": 2.403719065499468,
+     "weighted5": 2.37652699243228,
+     "top": 2.3,
+     "confidence": 0.6011467249436933,
+     "top5_mass": 0.7937585079567719,
+     "candidate_mass": 0.9932229194348438,
+     "readout": "factored"
+    },
+    {
+     "row": 11120,
+     "weighted": 2.623780362309797,
+     "weighted5": 2.6036813971941974,
+     "top": 2.5,
+     "confidence": 0.2037997740248279,
+     "top5_mass": 0.7099633008644939,
+     "candidate_mass": 0.9998943689727074,
+     "readout": "factored"
+    },
+    {
+     "row": 11130,
+     "weighted": 2.5837734621031117,
+     "weighted5": 2.561687414291321,
+     "top": 3.0,
+     "confidence": 0.30228673211369783,
+     "top5_mass": 0.9078437629998749,
+     "candidate_mass": 0.9999716820241764,
+     "readout": "factored"
+    },
+    {
+     "row": 11132,
+     "weighted": 1.1339226963306546,
+     "weighted5": 1.0786146450811243,
+     "top": 1.0,
+     "confidence": 0.8768881869860297,
+     "top5_mass": 0.9502184501863842,
+     "candidate_mass": 0.9995251382964389,
+     "readout": "factored"
+    },
+    {
+     "row": 11150,
+     "weighted": 2.564449298319149,
+     "weighted5": 2.4577459793054532,
+     "top": 2.0,
+     "confidence": 0.1379455876482626,
+     "top5_mass": 0.5961731620702593,
+     "candidate_mass": 0.9999438814927343,
+     "readout": "factored"
+    },
+    {
+     "row": 11157,
+     "weighted": 2.489288317917707,
+     "weighted5": 2.514723295288911,
+     "top": 2.5,
+     "confidence": 0.5151334276556958,
+     "top5_mass": 0.827438870043993,
+     "candidate_mass": 0.9999700748971143,
+     "readout": "factored"
+    },
+    {
+     "row": 11162,
+     "weighted": 1.5578278064693085,
+     "weighted5": 1.4388348048395543,
+     "top": 1.4,
+     "confidence": 0.3566772567350865,
+     "top5_mass": 0.8128535371728246,
+     "candidate_mass": 0.999932501180493,
+     "readout": "factored"
+    },
+    {
+     "row": 11198,
+     "weighted": 2.3138414356755788,
+     "weighted5": 2.310025890435909,
+     "top": 2.6,
+     "confidence": 0.2397378088730607,
+     "top5_mass": 0.766881413178771,
+     "candidate_mass": 0.9850212316692778,
+     "readout": "factored"
+    },
+    {
+     "row": 11206,
+     "weighted": 1.4042684893628203,
+     "weighted5": 1.2610957948532222,
+     "top": 1.0,
+     "confidence": 0.6414840349151001,
+     "top5_mass": 0.8496048467599879,
+     "candidate_mass": 1.0000384647625156,
+     "readout": "factored"
+    },
+    {
+     "row": 11281,
+     "weighted": 2.6455964455853245,
+     "weighted5": 2.464087036567254,
+     "top": 2.0,
+     "confidence": 0.12782894582800006,
+     "top5_mass": 0.5309544654101773,
+     "candidate_mass": 0.9999299086446874,
+     "readout": "factored"
+    },
+    {
+     "row": 11318,
+     "weighted": 2.654891686322269,
+     "weighted5": 2.5751080148126513,
+     "top": 3.0,
+     "confidence": 0.2984864164330757,
+     "top5_mass": 0.7910349088485513,
+     "candidate_mass": 0.9999685158920381,
+     "readout": "factored"
+    },
+    {
+     "row": 11430,
+     "weighted": 2.0174647637126646,
+     "weighted5": 2.0009421711668467,
+     "top": 2.1,
+     "confidence": 0.11523703905863654,
+     "top5_mass": 0.5375771104574008,
+     "candidate_mass": 0.9999263555986506,
+     "readout": "factored"
+    },
+    {
+     "row": 11431,
+     "weighted": 3.292295812475723,
+     "weighted5": 3.3654273720198176,
+     "top": 3.0,
+     "confidence": 0.21005650717164595,
+     "top5_mass": 0.5686706171927338,
+     "candidate_mass": 0.9999280321776352,
+     "readout": "factored"
+    },
+    {
+     "row": 11445,
+     "weighted": 3.5002677701097977,
+     "weighted5": 3.5818878539815078,
+     "top": 3.3,
+     "confidence": 0.2079226705943832,
+     "top5_mass": 0.8147395945860592,
+     "candidate_mass": 0.9994471794156005,
+     "readout": "factored"
+    },
+    {
+     "row": 11457,
+     "weighted": 1.1953921419075229,
+     "weighted5": 1.14749965411314,
+     "top": 1.0,
+     "confidence": 0.3411790404001178,
+     "top5_mass": 0.915767411796941,
+     "candidate_mass": 0.9999363307501428,
+     "readout": "factored"
+    },
+    {
+     "row": 11472,
+     "weighted": 2.11587750112263,
+     "weighted5": 2.072886084596817,
+     "top": 1.9,
+     "confidence": 0.39523390112511464,
+     "top5_mass": 0.9272415294555328,
+     "candidate_mass": 0.9999513313535507,
+     "readout": "factored"
+    },
+    {
+     "row": 11490,
+     "weighted": 3.261076751757873,
+     "weighted5": 3.1980488838753156,
+     "top": 3.0,
+     "confidence": 0.27332788202615543,
+     "top5_mass": 0.8504293329045515,
+     "candidate_mass": 0.9999694105596414,
+     "readout": "factored"
+    },
+    {
+     "row": 11493,
+     "weighted": 3.33631117147402,
+     "weighted5": 3.1052111113747625,
+     "top": 3.0,
+     "confidence": 0.199753944708163,
+     "top5_mass": 0.6366763376799363,
+     "candidate_mass": 0.9991524128004572,
+     "readout": "factored"
+    },
+    {
+     "row": 11498,
+     "weighted": 2.570517177932516,
+     "weighted5": 2.5782014506577706,
+     "top": 2.6,
+     "confidence": 0.35132603365866377,
+     "top5_mass": 0.8819744682964048,
+     "candidate_mass": 0.9999703981793121,
+     "readout": "factored"
+    },
+    {
+     "row": 11528,
+     "weighted": 2.9851007102678153,
+     "weighted5": 2.9901184659711215,
+     "top": 3.0,
+     "confidence": 0.11672029547372334,
+     "top5_mass": 0.505905036142097,
+     "candidate_mass": 0.9998076092891226,
+     "readout": "factored"
+    },
+    {
+     "row": 11553,
+     "weighted": 2.9897550099620767,
+     "weighted5": 2.739115082090431,
+     "top": 3.0,
+     "confidence": 0.19446709086458866,
+     "top5_mass": 0.6894083543196583,
+     "candidate_mass": 0.9997238004247792,
+     "readout": "factored"
+    },
+    {
+     "row": 11555,
+     "weighted": 2.434791244145089,
+     "weighted5": 2.3022160467294763,
+     "top": 2.0,
+     "confidence": 0.3851310991843696,
+     "top5_mass": 0.7583259285290493,
+     "candidate_mass": 0.9997505326260712,
+     "readout": "factored"
+    },
+    {
+     "row": 11556,
+     "weighted": 2.7279937871621365,
+     "weighted5": 2.7595138116105633,
+     "top": 2.8,
+     "confidence": 0.284307376750731,
+     "top5_mass": 0.9257602890456441,
+     "candidate_mass": 1.0243937376308982,
+     "readout": "factored"
+    },
+    {
+     "row": 11576,
+     "weighted": 2.7364514869807026,
+     "weighted5": 2.723930238401479,
+     "top": 3.0,
+     "confidence": 0.35601625349840843,
+     "top5_mass": 0.9656483850800723,
+     "candidate_mass": 0.9999532604867484,
+     "readout": "factored"
+    },
+    {
+     "row": 11616,
+     "weighted": 2.9300840721333916,
+     "weighted5": 2.942611774353895,
+     "top": 3.0,
+     "confidence": 0.474779224310199,
+     "top5_mass": 0.9592733053771613,
+     "candidate_mass": 0.9999531433743984,
+     "readout": "factored"
+    },
+    {
+     "row": 11636,
+     "weighted": 1.3378494910825554,
+     "weighted5": 1.3272921828105517,
+     "top": 1.3,
+     "confidence": 0.5547571998761504,
+     "top5_mass": 0.9864175656527944,
+     "candidate_mass": 0.9999481170227836,
+     "readout": "factored"
+    },
+    {
+     "row": 11638,
+     "weighted": 2.211357054785216,
+     "weighted5": 2.193167443775628,
+     "top": 2.2,
+     "confidence": 0.3588530461496822,
+     "top5_mass": 0.8833442343642756,
+     "candidate_mass": 0.9999418370855943,
+     "readout": "factored"
+    },
+    {
+     "row": 11671,
+     "weighted": 2.5304425322670436,
+     "weighted5": 2.567021829981314,
+     "top": 2.3,
+     "confidence": 0.15669763697925748,
+     "top5_mass": 0.6034849466515229,
+     "candidate_mass": 0.9999606860563117,
+     "readout": "factored"
+    },
+    {
+     "row": 11724,
+     "weighted": 2.4185692020448233,
+     "weighted5": 2.372746956122861,
+     "top": 2.3,
+     "confidence": 0.24931162717209954,
+     "top5_mass": 0.663133488651198,
+     "candidate_mass": 0.9999092305144677,
+     "readout": "factored"
+    },
+    {
+     "row": 11752,
+     "weighted": 1.3710416808653834,
+     "weighted5": 1.3206981968382248,
+     "top": 1.3,
+     "confidence": 0.30788322891774966,
+     "top5_mass": 0.8433596908735385,
+     "candidate_mass": 0.9950125857926178,
+     "readout": "factored"
+    },
+    {
+     "row": 11765,
+     "weighted": 2.706969628148171,
+     "weighted5": 2.767802631918701,
+     "top": 3.0,
+     "confidence": 0.18746028895921737,
+     "top5_mass": 0.7893830946885753,
+     "candidate_mass": 0.9998658905052343,
+     "readout": "factored"
+    },
+    {
+     "row": 11771,
+     "weighted": 2.1928047987146115,
+     "weighted5": 2.182157497237494,
+     "top": 2.2,
+     "confidence": 0.6702858370053875,
+     "top5_mass": 0.9525584810959165,
+     "candidate_mass": 0.9999390041488286,
+     "readout": "factored"
+    },
+    {
+     "row": 11791,
+     "weighted": 3.9957718777733375,
+     "weighted5": 4.063303581852341,
+     "top": 4.2,
+     "confidence": 0.12420369069487651,
+     "top5_mass": 0.5433498287862448,
+     "candidate_mass": 0.9991082127291201,
+     "readout": "factored"
+    },
+    {
+     "row": 11887,
+     "weighted": 2.8116831250367245,
+     "weighted5": 2.7871588779539507,
+     "top": 2.6,
+     "confidence": 0.40162681639209674,
+     "top5_mass": 0.8132563034398373,
+     "candidate_mass": 0.9999929238718691,
+     "readout": "factored"
+    },
+    {
+     "row": 11913,
+     "weighted": 1.2199546020347076,
+     "weighted5": 1.2186632053569846,
+     "top": 1.3,
+     "confidence": 0.6548020503953975,
+     "top5_mass": 0.9960590331212075,
+     "candidate_mass": 0.9998461210695191,
+     "readout": "factored"
+    },
+    {
+     "row": 11938,
+     "weighted": 2.4479759548541615,
+     "weighted5": 2.4121559064126648,
+     "top": 2.0,
+     "confidence": 0.18042638275872014,
+     "top5_mass": 0.6122044806937093,
+     "candidate_mass": 0.9999310318643934,
+     "readout": "factored"
+    },
+    {
+     "row": 11957,
+     "weighted": 2.9079184373215234,
+     "weighted5": 2.8611875657286014,
+     "top": 3.0,
+     "confidence": 0.20205246549756087,
+     "top5_mass": 0.6094413888677169,
+     "candidate_mass": 0.9998741027942902,
+     "readout": "factored"
+    },
+    {
+     "row": 11964,
+     "weighted": 1.3731697855583576,
+     "weighted5": 1.3610899505892717,
+     "top": 1.3,
+     "confidence": 0.5807888289152756,
+     "top5_mass": 0.9771782444139887,
+     "candidate_mass": 0.9998321866843017,
+     "readout": "factored"
+    },
+    {
+     "row": 11968,
+     "weighted": 1.3608267233919236,
+     "weighted5": 1.3122430959800828,
+     "top": 1.3,
+     "confidence": 0.23069771612410975,
+     "top5_mass": 0.8362130379130759,
+     "candidate_mass": 0.9999463205339356,
+     "readout": "factored"
+    },
+    {
+     "row": 11984,
+     "weighted": 1.1131557452673262,
+     "weighted5": 1.1049389255552897,
+     "top": 1.1,
+     "confidence": 0.7221159595957563,
+     "top5_mass": 0.9903983582079392,
+     "candidate_mass": 0.9999321006473116,
+     "readout": "factored"
+    },
+    {
+     "row": 11986,
+     "weighted": 1.3829397408989497,
+     "weighted5": 1.3692938657483948,
+     "top": 1.3,
+     "confidence": 0.6524218979316079,
+     "top5_mass": 0.965437929995584,
+     "candidate_mass": 0.9998461409584655,
+     "readout": "factored"
+    },
+    {
+     "row": 12108,
+     "weighted": 2.1091006597228827,
+     "weighted5": 2.050912277943097,
+     "top": 1.7,
+     "confidence": 0.30475711309761266,
+     "top5_mass": 0.7699140185089756,
+     "candidate_mass": 0.9998878598000741,
+     "readout": "factored"
+    },
+    {
+     "row": 12149,
+     "weighted": 2.753621883057146,
+     "weighted5": 2.7323317128529907,
+     "top": 2.8,
+     "confidence": 0.4240843650239409,
+     "top5_mass": 0.896197601393901,
+     "candidate_mass": 1.0007561214971883,
+     "readout": "factored"
+    },
+    {
+     "row": 12263,
+     "weighted": 2.468320153829866,
+     "weighted5": 2.4297262967599402,
+     "top": 2.0,
+     "confidence": 0.14694974831172922,
+     "top5_mass": 0.5459879550024553,
+     "candidate_mass": 0.9999142439620683,
+     "readout": "factored"
+    },
+    {
+     "row": 12273,
+     "weighted": 1.0302862418751568,
+     "weighted5": 1.0243180101372826,
+     "top": 1.0,
+     "confidence": 0.9432171197323053,
+     "top5_mass": 0.9877693759719973,
+     "candidate_mass": 0.9999262179846726,
+     "readout": "factored"
+    },
+    {
+     "row": 12365,
+     "weighted": 2.5549918324323695,
+     "weighted5": 2.618975240477162,
+     "top": 2.3,
+     "confidence": 0.15558569587591792,
+     "top5_mass": 0.6863561262352958,
+     "candidate_mass": 0.9996419306620528,
+     "readout": "factored"
+    },
+    {
+     "row": 12377,
+     "weighted": 2.1556341425872816,
+     "weighted5": 2.144917866391035,
+     "top": 2.0,
+     "confidence": 0.6021865936215126,
+     "top5_mass": 0.9682286634465146,
+     "candidate_mass": 0.9999817166811401,
+     "readout": "factored"
+    },
+    {
+     "row": 12383,
+     "weighted": 2.5850090853002676,
+     "weighted5": 2.535702699092288,
+     "top": 2.5,
+     "confidence": 0.15200331413851156,
+     "top5_mass": 0.6769142031236048,
+     "candidate_mass": 0.9999647704270367,
+     "readout": "factored"
+    },
+    {
+     "row": 12412,
+     "weighted": 2.6997234696097325,
+     "weighted5": 2.398164820201761,
+     "top": 3.0,
+     "confidence": 0.14657966103686562,
+     "top5_mass": 0.47489897038562645,
+     "candidate_mass": 0.9997783704031593,
+     "readout": "factored"
+    },
+    {
+     "row": 12418,
+     "weighted": 1.9525580773831128,
+     "weighted5": 1.8028993161474411,
+     "top": 2.0,
+     "confidence": 0.19797070802468672,
+     "top5_mass": 0.6097476661309921,
+     "candidate_mass": 0.9998559664317282,
+     "readout": "factored"
+    },
+    {
+     "row": 12487,
+     "weighted": 3.7512777896759717,
+     "weighted5": 3.7593014911599703,
+     "top": 3.8,
+     "confidence": 0.25433446080106853,
+     "top5_mass": 0.8455102615030811,
+     "candidate_mass": 0.9998922433205916,
+     "readout": "factored"
+    },
+    {
+     "row": 12572,
+     "weighted": 2.803239678508689,
+     "weighted5": 2.8154830029587985,
+     "top": 2.8,
+     "confidence": 0.27013031986359504,
+     "top5_mass": 0.9335178975402078,
+     "candidate_mass": 0.9999662693798189,
+     "readout": "factored"
+    },
+    {
+     "row": 12651,
+     "weighted": 2.652124322508007,
+     "weighted5": 2.5923546683590577,
+     "top": 2.0,
+     "confidence": 0.20603833597819973,
+     "top5_mass": 0.7103223017669922,
+     "candidate_mass": 0.9998360819957035,
+     "readout": "factored"
+    },
+    {
+     "row": 12769,
+     "weighted": 2.896485445901961,
+     "weighted5": 2.7524367909427054,
+     "top": 2.0,
+     "confidence": 0.121035508370899,
+     "top5_mass": 0.49889593712263813,
+     "candidate_mass": 0.9999189312497173,
+     "readout": "factored"
+    },
+    {
+     "row": 12830,
+     "weighted": 3.205486385311014,
+     "weighted5": 3.234097917759046,
+     "top": 3.2,
+     "confidence": 0.3252076741168146,
+     "top5_mass": 0.6875428315484498,
+     "candidate_mass": 0.9987285376448495,
+     "readout": "factored"
+    },
+    {
+     "row": 12841,
+     "weighted": 2.2617961994262856,
+     "weighted5": 2.293392661203355,
+     "top": 2.3,
+     "confidence": 0.449448928557253,
+     "top5_mass": 0.8794704554670216,
+     "candidate_mass": 0.991362635570625,
+     "readout": "factored"
+    },
+    {
+     "row": 12862,
+     "weighted": 1.3817649949864736,
+     "weighted5": 1.3487502627749341,
+     "top": 1.5,
+     "confidence": 0.4722007783267566,
+     "top5_mass": 0.9218549491811311,
+     "candidate_mass": 0.9999688550634827,
+     "readout": "factored"
+    },
+    {
+     "row": 12921,
+     "weighted": 1.7426553128890687,
+     "weighted5": 1.7360209571565366,
+     "top": 1.7,
+     "confidence": 0.5900576697080857,
+     "top5_mass": 0.8843213372532669,
+     "candidate_mass": 0.999920545352637,
+     "readout": "factored"
+    },
+    {
+     "row": 12937,
+     "weighted": 2.30035664637131,
+     "weighted5": 2.290904074304558,
+     "top": 2.3,
+     "confidence": 0.6666887641389704,
+     "top5_mass": 0.9516260310822731,
+     "candidate_mass": 0.9999647881217801,
+     "readout": "factored"
+    },
+    {
+     "row": 12981,
+     "weighted": 3.7939383588132554,
+     "weighted5": 3.908693574605648,
+     "top": 3.3,
+     "confidence": 0.20593359162071384,
+     "top5_mass": 0.8513530520985716,
+     "candidate_mass": 0.9998035887075957,
+     "readout": "factored"
+    },
+    {
+     "row": 12997,
+     "weighted": 1.1230817475159411,
+     "weighted5": 1.0655237294175537,
+     "top": 1.0,
+     "confidence": 0.8581575967996569,
+     "top5_mass": 0.9386856406639696,
+     "candidate_mass": 0.999471249980373,
+     "readout": "factored"
+    },
+    {
+     "row": 13018,
+     "weighted": 1.9760596620268855,
+     "weighted5": 1.7930255370569856,
+     "top": 1.3,
+     "confidence": 0.18050450181412192,
+     "top5_mass": 0.6302940960035694,
+     "candidate_mass": 0.9999408394989401,
+     "readout": "factored"
+    },
+    {
+     "row": 13073,
+     "weighted": 2.04792966512555,
+     "weighted5": 2.0400237916750283,
+     "top": 2.0,
+     "confidence": 0.42730738177198063,
+     "top5_mass": 0.9570421965241143,
+     "candidate_mass": 0.9997779539960988,
+     "readout": "factored"
+    },
+    {
+     "row": 13097,
+     "weighted": 2.0967793946316484,
+     "weighted5": 2.061591365291145,
+     "top": 2.0,
+     "confidence": 0.4639005953194544,
+     "top5_mass": 0.8949064235935982,
+     "candidate_mass": 0.9998201401945672,
+     "readout": "factored"
+    },
+    {
+     "row": 13104,
+     "weighted": 2.724457381616826,
+     "weighted5": 2.709046604158609,
+     "top": 2.6,
+     "confidence": 0.44895825601028155,
+     "top5_mass": 0.8236296353885643,
+     "candidate_mass": 0.9998875415079332,
+     "readout": "factored"
+    },
+    {
+     "row": 13119,
+     "weighted": 1.081319963135917,
+     "weighted5": 1.0787959973526016,
+     "top": 1.0,
+     "confidence": 0.7673035869208714,
+     "top5_mass": 0.9955251142615823,
+     "candidate_mass": 0.9997876879129619,
+     "readout": "factored"
+    },
+    {
+     "row": 13159,
+     "weighted": 2.6249122207302,
+     "weighted5": 2.6579231904959886,
+     "top": 2.4,
+     "confidence": 0.24629066042720923,
+     "top5_mass": 0.9301741377946089,
+     "candidate_mass": 0.9999341808970635,
+     "readout": "factored"
+    },
+    {
+     "row": 13162,
+     "weighted": 1.4430677523114008,
+     "weighted5": 1.4178761905954553,
+     "top": 1.3,
+     "confidence": 0.5032551001898478,
+     "top5_mass": 0.9785866203181461,
+     "candidate_mass": 0.999901071701557,
+     "readout": "factored"
+    },
+    {
+     "row": 13189,
+     "weighted": 3.121144505956855,
+     "weighted5": 3.075449761228754,
+     "top": 3.3,
+     "confidence": 0.2627343729220927,
+     "top5_mass": 0.8672313076939979,
+     "candidate_mass": 0.9999263298164938,
+     "readout": "factored"
+    },
+    {
+     "row": 13255,
+     "weighted": 3.027411889034464,
+     "weighted5": 2.8129009674964367,
+     "top": 3.0,
+     "confidence": 0.24051337759940247,
+     "top5_mass": 0.7005742653646683,
+     "candidate_mass": 0.9996545309085527,
+     "readout": "factored"
+    },
+    {
+     "row": 13274,
+     "weighted": 2.3843048525250308,
+     "weighted5": 2.318064545034445,
+     "top": 2.3,
+     "confidence": 0.44473033693449693,
+     "top5_mass": 0.7703231106038304,
+     "candidate_mass": 0.9999394308681026,
+     "readout": "factored"
+    },
+    {
+     "row": 13297,
+     "weighted": 2.722579344288453,
+     "weighted5": 2.759935360530849,
+     "top": 2.7,
+     "confidence": 0.4401373091161088,
+     "top5_mass": 0.9383530845557685,
+     "candidate_mass": 0.9999706015760778,
+     "readout": "factored"
+    },
+    {
+     "row": 13310,
+     "weighted": 1.83489661873966,
+     "weighted5": 1.7968663365779327,
+     "top": 1.7,
+     "confidence": 0.12940531900198218,
+     "top5_mass": 0.5452239780728129,
+     "candidate_mass": 0.9998232855341362,
+     "readout": "factored"
+    },
+    {
+     "row": 13344,
+     "weighted": 2.6528199191174373,
+     "weighted5": 2.5550580349751337,
+     "top": 2.3,
+     "confidence": 0.22737993240938795,
+     "top5_mass": 0.8129305002419064,
+     "candidate_mass": 1.0024629367305011,
+     "readout": "factored"
+    },
+    {
+     "row": 13367,
+     "weighted": 3.4350163839133496,
+     "weighted5": 3.4,
+     "top": 3.4,
+     "confidence": 0.2648115880363344,
+     "top5_mass": 0.8491834361421486,
+     "candidate_mass": 0.9999498754932807,
+     "readout": "factored"
+    },
+    {
+     "row": 13387,
+     "weighted": 2.6393947689481925,
+     "weighted5": 2.571779782791805,
+     "top": 2.3,
+     "confidence": 0.31910217362377913,
+     "top5_mass": 0.7300910558983643,
+     "candidate_mass": 0.9999458628777762,
+     "readout": "factored"
+    },
+    {
+     "row": 13390,
+     "weighted": 3.0227394094830435,
+     "weighted5": 3.070867198256298,
+     "top": 3.0,
+     "confidence": 0.20029588488367978,
+     "top5_mass": 0.5715572312761252,
+     "candidate_mass": 0.9997979138579786,
+     "readout": "factored"
+    },
+    {
+     "row": 13458,
+     "weighted": 1.6146176088770057,
+     "weighted5": 1.5139317299685249,
+     "top": 1.4,
+     "confidence": 0.3659800880762936,
+     "top5_mass": 0.7187074724112019,
+     "candidate_mass": 0.9998717248808012,
+     "readout": "factored"
+    },
+    {
+     "row": 13479,
+     "weighted": 3.090320796995886,
+     "weighted5": 3.0878361972598025,
+     "top": 3.2,
+     "confidence": 0.38546390744873926,
+     "top5_mass": 0.8856594188164448,
+     "candidate_mass": 0.9998886921394833,
+     "readout": "factored"
+    },
+    {
+     "row": 13514,
+     "weighted": 1.1590748127676642,
+     "weighted5": 1.1567391575921686,
+     "top": 1.0,
+     "confidence": 0.5968288013515208,
+     "top5_mass": 0.9975116778256877,
+     "candidate_mass": 0.9999221281099573,
+     "readout": "factored"
+    },
+    {
+     "row": 13521,
+     "weighted": 3.5084773672820564,
+     "weighted5": 3.5626341399258257,
+     "top": 3.3,
+     "confidence": 0.22602411896527627,
+     "top5_mass": 0.851459298325329,
+     "candidate_mass": 1.0077677386435053,
+     "readout": "factored"
+    },
+    {
+     "row": 13566,
+     "weighted": 2.8942082020731266,
+     "weighted5": 2.916696118123654,
+     "top": 3.0,
+     "confidence": 0.20538728042292986,
+     "top5_mass": 0.7331581211504429,
+     "candidate_mass": 0.9998778204159445,
+     "readout": "factored"
+    },
+    {
+     "row": 13580,
+     "weighted": 1.4563624318004884,
+     "weighted5": 1.31770822812305,
+     "top": 1.0,
+     "confidence": 0.4007550575731803,
+     "top5_mass": 0.6768863459436832,
+     "candidate_mass": 0.9808664162995769,
+     "readout": "factored"
+    },
+    {
+     "row": 13588,
+     "weighted": 2.0910528867888973,
+     "weighted5": 2.0984785196847127,
+     "top": 2.0,
+     "confidence": 0.5109953483446377,
+     "top5_mass": 0.9227056770676046,
+     "candidate_mass": 0.9999520906032615,
+     "readout": "factored"
+    },
+    {
+     "row": 13596,
+     "weighted": 1.5549244021864768,
+     "weighted5": 1.2363842883274172,
+     "top": 1.2,
+     "confidence": 0.18260779303666647,
+     "top5_mass": 0.5926877016023336,
+     "candidate_mass": 0.9999209135199285,
+     "readout": "factored"
+    },
+    {
+     "row": 13600,
+     "weighted": 1.8438920248083923,
+     "weighted5": 1.8347743816944793,
+     "top": 1.9,
+     "confidence": 0.2690004142837582,
+     "top5_mass": 0.8699297038212058,
+     "candidate_mass": 0.9999125506380696,
+     "readout": "factored"
+    },
+    {
+     "row": 13661,
+     "weighted": 3.41289438549311,
+     "weighted5": 3.370796294636189,
+     "top": 3.4,
+     "confidence": 0.31311950703798375,
+     "top5_mass": 0.8383020826381536,
+     "candidate_mass": 0.999973708412198,
+     "readout": "factored"
+    },
+    {
+     "row": 13689,
+     "weighted": 1.5903316469985802,
+     "weighted5": 1.543898445573723,
+     "top": 1.4,
+     "confidence": 0.369390205799092,
+     "top5_mass": 0.7766593774891764,
+     "candidate_mass": 0.999928900827879,
+     "readout": "factored"
+    },
+    {
+     "row": 13695,
+     "weighted": 2.4259818377818183,
+     "weighted5": 2.360870933239495,
+     "top": 2.7,
+     "confidence": 0.2076490125074716,
+     "top5_mass": 0.7284402721508815,
+     "candidate_mass": 0.9999398354198448,
+     "readout": "factored"
+    },
+    {
+     "row": 13720,
+     "weighted": 2.2872721591825425,
+     "weighted5": 2.295619113138427,
+     "top": 2.0,
+     "confidence": 0.12466422286212146,
+     "top5_mass": 0.4423666586045642,
+     "candidate_mass": 1.000382364609305,
+     "readout": "factored"
+    },
+    {
+     "row": 13724,
+     "weighted": 2.9114215305324898,
+     "weighted5": 2.886190498833286,
+     "top": 3.0,
+     "confidence": 0.2602036897995718,
+     "top5_mass": 0.87023281600882,
+     "candidate_mass": 0.9999628109946782,
+     "readout": "factored"
+    },
+    {
+     "row": 13725,
+     "weighted": 2.9906849871125365,
+     "weighted5": 3.0019733111479896,
+     "top": 3.0,
+     "confidence": 0.5799638888375499,
+     "top5_mass": 0.8869652269136709,
+     "candidate_mass": 0.9995255747221321,
+     "readout": "factored"
+    },
+    {
+     "row": 13727,
+     "weighted": 1.8595737460112407,
+     "weighted5": 1.5928596557842074,
+     "top": 1.7,
+     "confidence": 0.15352111926038042,
+     "top5_mass": 0.4680763538962128,
+     "candidate_mass": 0.9998572313104951,
+     "readout": "factored"
+    },
+    {
+     "row": 13735,
+     "weighted": 2.4474218725791426,
+     "weighted5": 2.4400421728377286,
+     "top": 2.3,
+     "confidence": 0.1337872847428125,
+     "top5_mass": 0.46920565629389954,
+     "candidate_mass": 0.9999001615467531,
+     "readout": "factored"
+    },
+    {
+     "row": 13764,
+     "weighted": 1.790297403186194,
+     "weighted5": 1.6520945251497112,
+     "top": 1.7,
+     "confidence": 0.24427305349809664,
+     "top5_mass": 0.6575454887383729,
+     "candidate_mass": 0.9999410989996793,
+     "readout": "factored"
+    },
+    {
+     "row": 13802,
+     "weighted": 2.4894912926131147,
+     "weighted5": 2.47793341413551,
+     "top": 2.5,
+     "confidence": 0.6268954845930553,
+     "top5_mass": 0.9279302610868765,
+     "candidate_mass": 0.9999510438510141,
+     "readout": "factored"
+    },
+    {
+     "row": 13835,
+     "weighted": 1.3050694066739215,
+     "weighted5": 1.2995130915820303,
+     "top": 1.3,
+     "confidence": 0.8251538833495434,
+     "top5_mass": 0.9763479295671914,
+     "candidate_mass": 0.9998797251441846,
+     "readout": "factored"
+    },
+    {
+     "row": 13845,
+     "weighted": 2.359197535285021,
+     "weighted5": 2.3363291175564984,
+     "top": 2.0,
+     "confidence": 0.4611503834274202,
+     "top5_mass": 0.9295077909506766,
+     "candidate_mass": 0.9999721700046886,
+     "readout": "factored"
+    },
+    {
+     "row": 13851,
+     "weighted": 2.8127446190694774,
+     "weighted5": 2.8390847135450503,
+     "top": 2.9,
+     "confidence": 0.11809897728760053,
+     "top5_mass": 0.46846482359293173,
+     "candidate_mass": 0.9997102624466996,
+     "readout": "factored"
+    },
+    {
+     "row": 13866,
+     "weighted": 3.3052562679547317,
+     "weighted5": 3.314269599537863,
+     "top": 3.3,
+     "confidence": 0.3764294965105954,
+     "top5_mass": 0.9472930869071844,
+     "candidate_mass": 0.9998977804951501,
+     "readout": "factored"
+    },
+    {
+     "row": 13917,
+     "weighted": 1.0349611429908117,
+     "weighted5": 1.0340081589560017,
+     "top": 1.0,
+     "confidence": 0.8948503669863734,
+     "top5_mass": 0.9971661078720986,
+     "candidate_mass": 0.9999605250828323,
+     "readout": "factored"
+    },
+    {
+     "row": 13934,
+     "weighted": 2.5960665508720435,
+     "weighted5": 2.5825712794592564,
+     "top": 2.7,
+     "confidence": 0.29917278563557914,
+     "top5_mass": 0.9122893379850197,
+     "candidate_mass": 1.0224840994779807,
+     "readout": "factored"
+    },
+    {
+     "row": 13946,
+     "weighted": 2.753010372246203,
+     "weighted5": 2.7102565409278663,
+     "top": 3.0,
+     "confidence": 0.36350444251101055,
+     "top5_mass": 0.9420405784223819,
+     "candidate_mass": 0.9999504791996927,
+     "readout": "factored"
+    },
+    {
+     "row": 13988,
+     "weighted": 1.9826047957203439,
+     "weighted5": 1.8816920297812012,
+     "top": 2.0,
+     "confidence": 0.15614929623880458,
+     "top5_mass": 0.5442723174462782,
+     "candidate_mass": 0.9999492666933864,
+     "readout": "factored"
+    },
+    {
+     "row": 13990,
+     "weighted": 1.3978372999970972,
+     "weighted5": 1.3587744748972321,
+     "top": 1.2,
+     "confidence": 0.39675413723137437,
+     "top5_mass": 0.9446718990157664,
+     "candidate_mass": 0.9998472006289579,
+     "readout": "factored"
+    },
+    {
+     "row": 14013,
+     "weighted": 1.6154693087383671,
+     "weighted5": 1.3708374913874015,
+     "top": 1.0,
+     "confidence": 0.557360637694391,
+     "top5_mass": 0.7767298767308703,
+     "candidate_mass": 0.9896631451412107,
+     "readout": "factored"
+    },
+    {
+     "row": 14041,
+     "weighted": 2.0016493857163247,
+     "weighted5": 2.00096912463201,
+     "top": 2.0,
+     "confidence": 0.9835818100165574,
+     "top5_mass": 0.9959484985687868,
+     "candidate_mass": 0.9986643869172622,
+     "readout": "factored"
+    },
+    {
+     "row": 14112,
+     "weighted": 1.7246171438518283,
+     "weighted5": 1.7319427662550426,
+     "top": 1.8,
+     "confidence": 0.3954410446258072,
+     "top5_mass": 0.8286550503759214,
+     "candidate_mass": 0.9998346411979905,
+     "readout": "factored"
+    },
+    {
+     "row": 14177,
+     "weighted": 2.573286435312557,
+     "weighted5": 2.6150989775361286,
+     "top": 2.3,
+     "confidence": 0.25659137107771796,
+     "top5_mass": 0.7632074297628293,
+     "candidate_mass": 0.9997303996355922,
+     "readout": "factored"
+    },
+    {
+     "row": 14214,
+     "weighted": 2.2927339707886514,
+     "weighted5": 2.2579041533619972,
+     "top": 2.3,
+     "confidence": 0.27109351816036575,
+     "top5_mass": 0.7191529199597381,
+     "candidate_mass": 0.9999910027452146,
+     "readout": "factored"
+    },
+    {
+     "row": 14261,
+     "weighted": 1.845165343977566,
+     "weighted5": 1.8311665152949848,
+     "top": 1.8,
+     "confidence": 0.6818515137003799,
+     "top5_mass": 0.9476762354367809,
+     "candidate_mass": 0.9997411528755608,
+     "readout": "factored"
+    },
+    {
+     "row": 14277,
+     "weighted": 2.5260159820825803,
+     "weighted5": 2.5270264075950415,
+     "top": 2.4,
+     "confidence": 0.3630558952155358,
+     "top5_mass": 0.9544297636157206,
+     "candidate_mass": 0.9999641474253197,
+     "readout": "factored"
+    },
+    {
+     "row": 14281,
+     "weighted": 2.6930969494542856,
+     "weighted5": 2.662459318692163,
+     "top": 2.5,
+     "confidence": 0.32226423071840704,
+     "top5_mass": 0.7693594976419068,
+     "candidate_mass": 0.9736260682683814,
+     "readout": "factored"
+    },
+    {
+     "row": 14284,
+     "weighted": 2.4221079619032437,
+     "weighted5": 2.436821293041821,
+     "top": 2.3,
+     "confidence": 0.16789962438909256,
+     "top5_mass": 0.6127428485152573,
+     "candidate_mass": 0.9998155332446741,
+     "readout": "factored"
+    },
+    {
+     "row": 14313,
+     "weighted": 1.9477394457625818,
+     "weighted5": 1.8895520908886667,
+     "top": 1.7,
+     "confidence": 0.35173520363388583,
+     "top5_mass": 0.8039789002905169,
+     "candidate_mass": 0.9999205341682702,
+     "readout": "factored"
+    },
+    {
+     "row": 14328,
+     "weighted": 1.8439331968515065,
+     "weighted5": 1.8145634798483528,
+     "top": 1.8,
+     "confidence": 0.3841973383893763,
+     "top5_mass": 0.8078672637680145,
+     "candidate_mass": 0.9998720558432979,
+     "readout": "factored"
+    },
+    {
+     "row": 14332,
+     "weighted": 2.0517196285042725,
+     "weighted5": 2.006898793341647,
+     "top": 2.0,
+     "confidence": 0.2862955477264212,
+     "top5_mass": 0.8782512341276689,
+     "candidate_mass": 0.9999356431983267,
+     "readout": "factored"
+    },
+    {
+     "row": 14336,
+     "weighted": 1.0367309833251497,
+     "weighted5": 1.0231502025195438,
+     "top": 1.0,
+     "confidence": 0.9211552507447434,
+     "top5_mass": 0.9828738477096953,
+     "candidate_mass": 0.9994841247339099,
+     "readout": "factored"
+    },
+    {
+     "row": 14337,
+     "weighted": 2.729181940264331,
+     "weighted5": 2.726037848538795,
+     "top": 2.6,
+     "confidence": 0.4941588192298411,
+     "top5_mass": 0.8328958987462753,
+     "candidate_mass": 0.9998782841807361,
+     "readout": "factored"
+    },
+    {
+     "row": 14342,
+     "weighted": 2.166439695891911,
+     "weighted5": 1.992321891531051,
+     "top": 2.0,
+     "confidence": 0.150134403498628,
+     "top5_mass": 0.5922622456413171,
+     "candidate_mass": 0.9999161825937994,
+     "readout": "factored"
+    },
+    {
+     "row": 14365,
+     "weighted": 3.1277436181818263,
+     "weighted5": 3.0937294257031054,
+     "top": 3.0,
+     "confidence": 0.1796425599241228,
+     "top5_mass": 0.6786738299233505,
+     "candidate_mass": 0.9998885800299843,
+     "readout": "factored"
+    },
+    {
+     "row": 14481,
+     "weighted": 2.6559694534294356,
+     "weighted5": 2.5900780759770154,
+     "top": 2.3,
+     "confidence": 0.2223569095851912,
+     "top5_mass": 0.680812927673748,
+     "candidate_mass": 0.9969561558805453,
+     "readout": "factored"
+    }
+   ]
+  }
+ }
+}

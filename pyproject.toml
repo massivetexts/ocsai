@@ -39,6 +39,7 @@ dependencies = [
     "joblib>=1.4.2",
     "openpyxl>=3.1.5",
     "tiktoken>=0.9.0",
+    "httpx",
 ]
 
 [project.urls]
@@ -56,10 +57,16 @@ train = [
     "sentencepiece>=0.2",
     "jinja2>=3.1",
 ]
+# A self-hosted open Ocsai 2 server (scripts/serving/ocsai2_vllm_server.py); add vllm on a GPU host.
+serve = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
 dev = [
     "pytest",
     "pytest-docker-tools",
     "redis",
+    "fastapi>=0.110",
 ]
 
 [build-system]

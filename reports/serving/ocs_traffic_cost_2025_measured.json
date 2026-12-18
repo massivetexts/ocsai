@@ -1,0 +1,134 @@
+{
+ "source": "OCS Parquet response cache (cache misses = model calls)",
+ "span": [
+  "2022-10-27 16:35:51.035912752+00:00",
+  "2026-02-02 18:45:23.127094984+00:00"
+ ],
+ "year": "2025",
+ "rows": 2557206,
+ "rows_per_month_mean": 213100.5,
+ "rows_per_month_max": 630858,
+ "rows_per_month_min": 60925,
+ "active_days": 351,
+ "rows_per_month_by_month": {
+  "1": 60925,
+  "2": 85038,
+  "3": 275502,
+  "4": 267374,
+  "5": 111871,
+  "6": 65362,
+  "7": 88422,
+  "8": 71869,
+  "9": 251887,
+  "10": 103596,
+  "11": 544502,
+  "12": 630858
+ },
+ "working_hours": {
+  "tz": "America/Denver",
+  "hours": "Mon-Fri 8:00-18:00",
+  "share_of_rows": 0.3311817663496801,
+  "warm_hours_per_month": 216.66666666666666
+ },
+ "scale_to_zero": {
+  "60": {
+   "warm_h_per_month": 65.77582863089111,
+   "cold_starts_per_month": 924.5,
+   "outside_work_warm_h_per_month": 43.45854049787477,
+   "outside_work_cold_starts_per_month": 610.4166666666666
+  },
+  "300": {
+   "warm_h_per_month": 82.28863143135551,
+   "cold_starts_per_month": 352.5833333333333,
+   "outside_work_warm_h_per_month": 55.19829745841799,
+   "outside_work_cold_starts_per_month": 242.16666666666666
+  },
+  "900": {
+   "warm_h_per_month": 120.25593256355437,
+   "cold_starts_per_month": 204.5,
+   "outside_work_warm_h_per_month": 80.9007036823531,
+   "outside_work_cold_starts_per_month": 138.16666666666666
+  },
+  "1800": {
+   "warm_h_per_month": 162.5572685130161,
+   "cold_starts_per_month": 153.33333333333334,
+   "outside_work_warm_h_per_month": 109.47158539559554,
+   "outside_work_cold_starts_per_month": 104.5
+  }
+ },
+ "cost_table": [
+  {
+   "variant@gpu": "gemma4_12b_fp8@L4",
+   "rows_per_s": 6.85,
+   "rows_per_s_measured": true,
+   "container_$_per_h": 0.964,
+   "per_1000_rows_$": 0.0391,
+   "busy_h_per_month_mean": 8.64,
+   "busy_h_per_month_peak": 25.58,
+   "always_on_$_per_month": 704.0,
+   "scale_to_zero_w300_$_per_month": 87.6,
+   "workhours_warm+stz_w300_$_per_month": 267.6,
+   "scale_to_zero_w900_$_per_month": 124.2,
+   "workhours_warm+stz_w900_$_per_month": 292.4
+  },
+  {
+   "variant@gpu": "gemma4_12b_w4a16@L4",
+   "rows_per_s": 4.7,
+   "rows_per_s_measured": true,
+   "container_$_per_h": 0.964,
+   "per_1000_rows_$": 0.057,
+   "busy_h_per_month_mean": 12.59,
+   "busy_h_per_month_peak": 37.28,
+   "always_on_$_per_month": 704.0,
+   "scale_to_zero_w300_$_per_month": 91.4,
+   "workhours_warm+stz_w300_$_per_month": 270.1,
+   "scale_to_zero_w900_$_per_month": 128.0,
+   "workhours_warm+stz_w900_$_per_month": 294.9
+  },
+  {
+   "variant@gpu": "gemma4_12b_bf16@L40S",
+   "rows_per_s": 18.28,
+   "rows_per_s_measured": true,
+   "container_$_per_h": 2.213,
+   "per_1000_rows_$": 0.0336,
+   "busy_h_per_month_mean": 3.24,
+   "busy_h_per_month_peak": 9.59,
+   "always_on_$_per_month": 1615.0,
+   "scale_to_zero_w300_$_per_month": 189.3,
+   "workhours_warm+stz_w300_$_per_month": 606.4,
+   "scale_to_zero_w900_$_per_month": 273.3,
+   "workhours_warm+stz_w900_$_per_month": 663.3
+  },
+  {
+   "variant@gpu": "qwen35_9b_fp8@L4",
+   "rows_per_s": 8.79,
+   "rows_per_s_measured": true,
+   "container_$_per_h": 0.964,
+   "per_1000_rows_$": 0.0305,
+   "busy_h_per_month_mean": 6.73,
+   "busy_h_per_month_peak": 19.94,
+   "always_on_$_per_month": 704.0,
+   "scale_to_zero_w300_$_per_month": 85.8,
+   "workhours_warm+stz_w300_$_per_month": 266.4,
+   "scale_to_zero_w900_$_per_month": 122.4,
+   "workhours_warm+stz_w900_$_per_month": 291.1
+  }
+ ],
+ "assumptions": {
+  "gpu_per_s": {
+   "T4": 0.00015,
+   "L4": 0.000206,
+   "A10": 0.000275,
+   "L40S": 0.000553,
+   "A100-40GB": 0.000608,
+   "A100-80GB": 0.000747,
+   "H100": 0.001192
+  },
+  "cpu_cores": 2,
+  "mem_gib": 16.0,
+  "cpu_core_per_s": 1.31e-05,
+  "mem_gib_per_s": 2.22e-06,
+  "boot_s_billed_per_cold_start": 110.0,
+  "prices_read": "https://modal.com/pricing on 2026-12-18"
+ }
+}

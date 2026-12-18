@@ -1,0 +1,29 @@
+{
+ "app": "ocsai2-serve-nosnap",
+ "model": "gemma4_12b",
+ "when": "2026-12-18 07:30:49",
+ "variants": {
+  "gemma4_12b/fp8": {
+   "cold_start": [
+    {
+     "wall_s": 225.34664511680603,
+     "start_seconds": 215.77795958518982,
+     "from_snapshot": false,
+     "warm_for_s": 0.07425284385681152
+    },
+    {
+     "wall_s": 127.11578011512756,
+     "start_seconds": 122.2537624835968,
+     "from_snapshot": false,
+     "warm_for_s": 0.09002828598022461
+    },
+    {
+     "wall_s": 93.1931939125061,
+     "start_seconds": 88.05924034118652,
+     "from_snapshot": false,
+     "warm_for_s": 0.11945366859436035
+    }
+   ]
+  }
+ }
+}

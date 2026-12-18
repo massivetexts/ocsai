@@ -1,0 +1,47 @@
+{
+ "app": "ocsai2-serve",
+ "model": "gemma4_12b",
+ "when": "2026-12-18 08:28:07",
+ "variants": {
+  "gemma4_12b/fp8": {
+   "cold_start": [
+    {
+     "wall_s": 117.30364227294922,
+     "start_seconds": 1.348571538925171,
+     "from_snapshot": true,
+     "warm_for_s": 0.0875403881072998
+    },
+    {
+     "wall_s": 107.62823009490967,
+     "start_seconds": 1.334815502166748,
+     "from_snapshot": true,
+     "warm_for_s": 0.07736372947692871
+    },
+    {
+     "wall_s": 114.29737210273743,
+     "start_seconds": 1.3118860721588135,
+     "from_snapshot": true,
+     "warm_for_s": 0.06523323059082031
+    },
+    {
+     "wall_s": 112.85379910469055,
+     "start_seconds": 1.3127870559692383,
+     "from_snapshot": true,
+     "warm_for_s": 0.12044000625610352
+    },
+    {
+     "wall_s": 22.486091136932373,
+     "start_seconds": 1.5381379127502441,
+     "from_snapshot": true,
+     "warm_for_s": 0.18620896339416504
+    },
+    {
+     "wall_s": 128.66501188278198,
+     "start_seconds": 1.3540101051330566,
+     "from_snapshot": true,
+     "warm_for_s": 0.14501285552978516
+    }
+   ]
+  }
+ }
+}

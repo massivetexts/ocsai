@@ -1,0 +1,75 @@
+{
+ "app": "ocsai2-serve-mem64",
+ "model": "gemma4_12b",
+ "when": "2026-12-18 08:52:56",
+ "variants": {
+  "gemma4_12b/fp8": {
+   "cold_start": [
+    {
+     "wall_s": 123.20776200294495,
+     "start_seconds": 1.3236522674560547,
+     "from_snapshot": true,
+     "warm_for_s": 0.10051393508911133,
+     "engine_age_s": 19.26764178276062,
+     "load_seconds": 76.23973751068115
+    },
+    {
+     "wall_s": 105.87589597702026,
+     "start_seconds": 1.2918117046356201,
+     "from_snapshot": true,
+     "warm_for_s": 0.07146096229553223,
+     "engine_age_s": 5.44387674331665,
+     "load_seconds": 68.26184606552124
+    },
+    {
+     "wall_s": 136.14184284210205,
+     "start_seconds": 1.3647792339324951,
+     "from_snapshot": true,
+     "warm_for_s": 0.14799880981445312,
+     "engine_age_s": 5.5966575145721436,
+     "load_seconds": 101.07909297943115
+    },
+    {
+     "wall_s": 102.6707980632782,
+     "start_seconds": 1.281841516494751,
+     "from_snapshot": true,
+     "warm_for_s": 0.07767319679260254,
+     "engine_age_s": 5.442312479019165,
+     "load_seconds": 68.23057222366333
+    },
+    {
+     "wall_s": 103.63825297355652,
+     "start_seconds": 1.2880287170410156,
+     "from_snapshot": true,
+     "warm_for_s": 0.08168983459472656,
+     "engine_age_s": 5.52354097366333,
+     "load_seconds": 69.45214915275574
+    },
+    {
+     "wall_s": 105.24877691268921,
+     "start_seconds": 1.3150343894958496,
+     "from_snapshot": true,
+     "warm_for_s": 0.13505220413208008,
+     "engine_age_s": 5.561830520629883,
+     "load_seconds": 67.99591636657715
+    },
+    {
+     "wall_s": 108.35094094276428,
+     "start_seconds": 1.2546625137329102,
+     "from_snapshot": true,
+     "warm_for_s": 0.1578211784362793,
+     "engine_age_s": 5.562518835067749,
+     "load_seconds": 71.942214012146
+    },
+    {
+     "wall_s": 104.57009792327881,
+     "start_seconds": 1.2943575382232666,
+     "from_snapshot": true,
+     "warm_for_s": 0.08969235420227051,
+     "engine_age_s": 5.585099458694458,
+     "load_seconds": 69.17741918563843
+    }
+   ]
+  }
+ }
+}

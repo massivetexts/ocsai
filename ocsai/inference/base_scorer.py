@@ -52,7 +52,7 @@ class Base_Scorer:
                 self.logger.warning("This is normal when running with uvloop (e.g., in FastAPI)")
         
         self.async_client = None
-        self.client = openai.OpenAI(api_key=openai.api_key)
+        self.client = self._make_client()
 
         self.cache = None
         if cache:
@@ -65,6 +65,10 @@ class Base_Scorer:
         # ensure that subclasses set the prompter
         self.prompter = prompter if prompter else self.DEFAULT_PROMPTER()
         self.llm_interface = llm_interface if llm_interface else self.DEFAULT_INTERFACE()
+
+    def _make_client(self):
+        """The synchronous LLM client. Subclasses that do not call OpenAI override this."""
+        return openai.OpenAI(api_key=openai.api_key)
 
     def originality(
         self,
