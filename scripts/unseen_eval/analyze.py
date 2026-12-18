@@ -91,3 +91,37 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def paired_differences():
+    """Ocsai 2 (weighted@5) minus Ocsai 1.6 (top-1) in r, same rows, participant bootstrap."""
+    items = pd.read_csv(PREP / "unseen_items.csv")
+    o = pd.read_csv(RESULTS / "openai_predictions.csv")
+    w = o.pivot_table(index="row_id", columns="model", values=["top1", "weighted5"])
+    w.columns = [f"{m}_{c}" for c, m in w.columns]
+    d = w.reset_index().merge(items, on="row_id").dropna(subset=["ocsai2_weighted5", "ocsai1.6_top1"])
+    rng = np.random.default_rng(52)
+    rows = []
+    for ds, g in d.groupby("dataset"):
+        g = g.reset_index(drop=True)
+        if len(g) < MIN_N:
+            continue
+        a, b, y = (g[c].to_numpy(float) for c in ["ocsai2_weighted5", "ocsai1.6_top1", "target"])
+        use_p = g.participant.notna().all() and g.participant.nunique() < len(g)
+        by = list(g.groupby("participant").indices.values()) if use_p else None
+        diffs = []
+        for _ in range(DRAWS):
+            i = (np.concatenate([by[j] for j in rng.choice(len(by), len(by))]) if use_p
+                 else rng.choice(len(g), len(g)))
+            diffs.append(np.corrcoef(a[i], y[i])[0, 1] - np.corrcoef(b[i], y[i])[0, 1])
+        diff = np.corrcoef(a, y)[0, 1] - np.corrcoef(b, y)[0, 1]
+        lo, hi = np.nanpercentile(diffs, [2.5, 97.5])
+        p = 2 * min(np.mean(np.array(diffs) <= 0), np.mean(np.array(diffs) >= 0))
+        rows.append(dict(dataset=ds, n=len(g), diff=diff, lo=lo, hi=hi, p_boot=max(p, 1 / DRAWS)))
+    out = pd.DataFrame(rows)
+    out.to_csv(RESULTS / "unseen_paired_ocsai2_vs_16.csv", index=False)
+    print(out.round(3).to_string(index=False))
+
+
+if __name__ == "__main__" and "--paired" in __import__("sys").argv:
+    paired_differences()
