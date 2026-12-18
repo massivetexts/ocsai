@@ -55,6 +55,44 @@ For a remote run on a network volume, there are three helpers:
 
 `OCSAI_TRAIN_DEVICE=cpu` forces the device; otherwise it's CUDA, then MPS, then CPU.
 
+## Speed options (2026-12-17)
+
+Ocsai 2 rows are short (about 85 tokens; p99 155), so a training step is bound by per-kernel
+overhead, not FLOPs, and the old readout ran 41 full forward passes per row. All options are
+opt-in; the defaults reproduce earlier runs, and `train_info.json` records what ran.
+
+| option | what it does | changes the recipe? |
+|---|---|---|
+| `attn_implementation="sdpa"` | PyTorch fused attention instead of eager | no (numerics only) |
+| `gradient_checkpointing=False` | no recomputed forward in the backward pass | no; needs memory (Gemma 4 12B at 16 rows does not fit an H100 without it) |
+| `eval_batch_size=32` | val-loss batch, val rows sorted by length | no (every row has 3 target tokens) |
+| batch 16 x accum 1 | instead of Ocsai 2's 8 x 2 | no: same rows per step, loss normalised over the step |
+| `group_by_length=True` | length-bucketed training batches | **yes** (batch composition); off by default |
+| `score_examples(readout="factored")` | log P(I.T) = log P(I) + log P(.\|I) + log P(T\|I.): 5 sequences per row, batched, right-padded; halves its batch on OOM | no: same probabilities (tested to 1e-4 on tiny Gemma 3, Gemma 4, Qwen 3.5) |
+
+Measured on Modal, H100, LoRA r64, stand-in rows (`creativity-companion` branch
+`prime-track1-sft`, `ocsai-prime/launch/speed_bench_modal.py`):
+
+| | Qwen 3.5 9B | Gemma 4 12B |
+|---|---|---|
+| old: 8 x 2, eager, checkpointing (s/step) | 0.681 | ~1.0-1.25 (round 2) |
+| old: 16 x 1, eager, checkpointing | 0.567 | 0.9-1.1 (round 2 smoke) |
+| new: 16 x 1, sdpa, no checkpointing | 0.411 (peak 48 GB) | out of memory |
+| new: 16 x 1, sdpa, checkpointing | | 1.08 on the longest rows (peak 30 GB) |
+| new + `group_by_length` (recipe change) | 0.264 (peak 66 GB) | |
+| val loss, s per 1,000 rows (batch 16 -> 32 sorted) | 14.9 -> 12.4 | -> 10.1 |
+| readout, s per row (per-candidate -> factored) | 0.38-0.40 -> 0.052-0.056 | 0.52 (round 2) -> see the paper run |
+
+flash-linear-attention 0.6.1 (Qwen 3.5's gated-delta-rule kernels) made no measurable
+difference to the training step here (0.42 vs 0.41 s, identical losses); it is in the paper
+image anyway. In the paper smokes, val loss on the lg val set ran at 5.2 (Qwen 9B) and 8.8
+(Gemma 4 12B) s per 1,000 rows.
+
+Readout parity on a real model: Qwen 3.5 9B round 2 adapter, 849 stand-in rows, factored
+readout against the saved per-candidate predictions: mean within-task r .6982 (sdpa) / .7006 (eager) vs .7028,
+41-candidate weighted mean r .9999 (max |diff| .054); weighted@5 max |diff| .35 where bf16
+noise swaps a candidate in or out of the top five.
+
 ## The paper's runs (Appendix B)
 
 `reviews/ocsai2/scripts/train_open_ladder_modal.py`, in the paper repo on branch
@@ -94,7 +132,7 @@ Last run, 2026-12-15, torch 2.15.0:
 The paper launcher has its own offline tests: `reviews/ocsai2/scripts/tests`, on branch
 `open-ladder`. They passed 5 of 5 on both transformers lines.
 
-## Switching Ocsai Prime over (not done yet)
+## Switching Ocsai Prime over (done 2026-12-17, creativity-companion `prime-track1-sft`)
 
 Prime (`creativity-companion`, `ocsai-prime/`) still runs its own copy. Switch it only once
 its current Modal runs have finished. A relaunch-to-resume after the switch would continue a

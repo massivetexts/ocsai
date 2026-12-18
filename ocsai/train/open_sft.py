@@ -25,7 +25,8 @@ What is here:
 - `target_loss`: the loss on the target tokens only, with the final-logit soft-cap read from
   the text config (Gemma 4 keeps it under `text_config`).
 - `last_complete_checkpoint`: the newest resumable checkpoint (full, sharded or LoRA adapter).
-- `score_examples`: the 41-candidate readout (1.0 to 5.0) by teacher forcing.
+- `score_examples`: the 41-candidate readout (1.0 to 5.0) by teacher forcing, per candidate
+  or factored (five sequences per prompt, batched; the same numbers, several times faster).
 - Helpers for a restart-safe remote launcher: `commit_callback` (commit a volume after every
   checkpoint and eval, heartbeat), `pending` (the relaunch rule) and `job_mismatch` (refuse to
   resume another job's checkpoint).
@@ -78,14 +79,21 @@ def pick_device() -> str:
     return "cpu"
 
 
-def load_model(model_id: str, dtype=None):
-    """`dtype` None keeps fp32 (the local default); the LoRA runs on CUDA load bf16."""
+ATTN_IMPLEMENTATIONS = ("eager", "sdpa")
+
+
+def load_model(model_id: str, dtype=None, attn_implementation: str = "eager"):
+    """`dtype` None keeps fp32 (the local default); the LoRA runs on CUDA load bf16.
+    `attn_implementation` "eager" is what every run before 2026-12-17 used; "sdpa" is
+    PyTorch's fused attention (same math, less memory traffic)."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    if attn_implementation not in ATTN_IMPLEMENTATIONS:
+        raise ValueError(f"attn_implementation must be one of {ATTN_IMPLEMENTATIONS}")
     last_err = None
     for mid in (model_id, FALLBACK_MODEL) if model_id == DEFAULT_MODEL else (model_id,):
         try:
             tok = AutoTokenizer.from_pretrained(mid)
-            model = AutoModelForCausalLM.from_pretrained(mid, attn_implementation="eager",
+            model = AutoModelForCausalLM.from_pretrained(mid, attn_implementation=attn_implementation,
                                                          **({"dtype": dtype} if dtype else {}))
             return tok, model, mid
         except Exception as e:  # gated repo, no network, ...
@@ -109,6 +117,18 @@ def _warmup_kwarg(ratio: float) -> dict:
     if "warmup_ratio" in inspect.signature(TrainingArguments.__init__).parameters:
         return {"warmup_ratio": ratio}
     return {"warmup_steps": ratio}
+
+
+def _length_grouping_kwarg(on: bool) -> dict:
+    """Length-bucketed training batches: `group_by_length` on transformers 4.x,
+    `train_sampling_strategy="group_by_length"` on 5.x (which dropped the flag)."""
+    import inspect
+
+    from transformers import TrainingArguments
+    params = inspect.signature(TrainingArguments.__init__).parameters
+    if "train_sampling_strategy" in params:
+        return {"train_sampling_strategy": "group_by_length" if on else "random"}
+    return {"group_by_length": on}
 
 
 LOSSES = ("ce", "ce+se")
@@ -306,7 +326,9 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
           resume: bool = False, callbacks: list | None = None, lora_alpha: int | None = None,
           use_rslora: bool = False, lora_exclude: str | None = DEFAULT_LORA_EXCLUDE,
           freeze: str | None = None, chat_template_kwargs: dict | None = None,
-          dtype: str = "auto") -> dict:
+          dtype: str = "auto", attn_implementation: str = "eager",
+          gradient_checkpointing: bool = True, eval_batch_size: int | None = None,
+          group_by_length: bool = False) -> dict:
     """`max_train` keeps the first N training rows after a seeded shuffle (same rows for
     every loss, so variants compare on the same data). `lora_r` > 0 trains LoRA adapters
     (rank r, all linear layers; needs `peft`) instead of every weight: for the bigger
@@ -339,7 +361,23 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
     memory; the optimizer state then is bf16 as well, a different recipe from the 270M run's
     fp32 master weights), "auto" keeps fp32 for full fine-tuning and bf16 for LoRA on CUDA.
     `chat_template_kwargs` go to the chat template in training and are recorded with the
-    prompt tail they produce; the readout must get the same ones."""
+    prompt tail they produce; the readout must get the same ones.
+
+    Speed options (added 2026-12-17; the defaults keep the earlier behaviour, and
+    train_info.json records them). Ocsai 2 rows are short (about 85 tokens), so a step is
+    bound by per-kernel overhead, not by FLOPs:
+
+    - `attn_implementation` "sdpa" instead of "eager".
+    - `gradient_checkpointing=False` skips recomputing every layer's forward in the backward
+      pass. Same gradients; more activation memory, which short rows on an 80 GB GPU can afford.
+    - `eval_batch_size` sets the val-loss batch (default: `batch_size`) and sorts the val rows
+      by length, so batches carry little padding. The val loss is a mean over rows that all have
+      the same three target tokens, so the order does not change it.
+    - `group_by_length` buckets training batches by length (transformers' LengthGroupedSampler).
+      It changes which rows share a batch, so it is a recipe change, unlike the three above.
+
+    Batch 16 x accumulation 1 gives the same gradient as Ocsai 2's 8 x 2: the Trainer
+    normalises the summed loss by the target tokens of the whole optimizer step."""
     import random
 
     import torch
@@ -353,7 +391,8 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
     if dtype not in ("auto", "bf16"):
         raise ValueError(f"dtype must be 'auto' or 'bf16', not {dtype!r}")
     want_bf16 = cuda_bf16 and (lora_r or dtype == "bf16")
-    tok, model, used_model = load_model(model_id, torch.bfloat16 if want_bf16 else None)
+    tok, model, used_model = load_model(model_id, torch.bfloat16 if want_bf16 else None,
+                                        attn_implementation)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     tok.padding_side = "right"
@@ -393,6 +432,8 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
     if val_file and val_file.exists():
         enc_val = [encode(tok, r["messages"], max_length, chat_template_kwargs) for r in read_jsonl(val_file)]
         val_rows = complete(enc_val)
+        if eval_batch_size:
+            val_rows.sort(key=lambda r: len(r["input_ids"]))  # less padding per eval batch
     lengths = [len(r["input_ids"]) for r in enc_train]
     truncation = {"train_rows_read": len(enc_train), "train_rows_dropped": len(enc_train) - len(train_rows),
                   "val_rows_dropped": len(enc_val) - len(val_rows), "max_length": max_length,
@@ -410,7 +451,7 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
         max_steps=max_steps,
         learning_rate=learning_rate,
         per_device_train_batch_size=batch_size,
-        per_device_eval_batch_size=batch_size,
+        per_device_eval_batch_size=eval_batch_size or batch_size,
         gradient_accumulation_steps=grad_accum,
         **_warmup_kwarg(0.03),
         logging_steps=5,
@@ -420,7 +461,8 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
         eval_strategy=("steps" if eval_steps else "epoch") if val_rows else "no",
         eval_steps=eval_steps,
         fp16=device == "cuda" and not cuda_bf16,
-        gradient_checkpointing=True,
+        gradient_checkpointing=gradient_checkpointing,
+        **_length_grouping_kwarg(group_by_length),
         bf16=cuda_bf16,
         report_to="none",
         seed=seed,
@@ -482,7 +524,7 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
             if device == "cuda":
                 torch.cuda.empty_cache()
             final_model = AutoModelForCausalLM.from_pretrained(
-                str(best_dir), attn_implementation="eager",
+                str(best_dir), attn_implementation=attn_implementation,
                 **({"dtype": torch.bfloat16} if want_bf16 else {}))
             final_model.to(device)
         scored_with = f"best val loss (model-best/, step {best.step})"
@@ -512,6 +554,8 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
         "best_model_dir": (str(model_dir if best_is_final else best_dir) if save_model else None),
         "scored_with": scored_with, "eval_steps": eval_steps, "precision_arg": precision,
         "save_steps": save_steps, "resumed_from": resumed_from,
+        "attn_implementation": attn_implementation, "gradient_checkpointing": gradient_checkpointing,
+        "eval_batch_size": eval_batch_size or batch_size, "group_by_length": group_by_length,
         "log_history": log,
     }
     (out_dir / "train_info.json").write_text(json.dumps(info, indent=1, default=str))
@@ -522,8 +566,30 @@ def train(train_file: Path, val_file: Path | None, out_dir: Path, model_id: str 
 CANDIDATES = [round(x / 10, 1) for x in range(10, 51)]
 
 
+READOUTS = ("per_candidate", "factored")
+
+
+def _summarise(lp) -> dict:
+    """The readout columns from the 41 candidates' log-probabilities."""
+    import numpy as np
+    lp = np.asarray(lp, dtype=float)
+    p = np.exp(lp - lp.max())
+    p /= p.sum()
+    top5 = np.argsort(-p)[:5]
+    c = np.array(CANDIDATES)
+    return {
+        "weighted": float((p * c).sum()),
+        "weighted5": float((p[top5] * c[top5]).sum() / p[top5].sum()),
+        "top": CANDIDATES[int(p.argmax())],
+        "confidence": float(p.max()),
+        "top5_mass": float(np.exp(lp[top5]).sum()),
+        "candidate_mass": float(np.exp(lp).sum()),
+    }
+
+
 def score_examples(model, tok, device: str, messages_list: list[list[dict]],
-                   batch_size: int = 41, chat_template_kwargs: dict | None = None):
+                   batch_size: int = 41, chat_template_kwargs: dict | None = None,
+                   readout: str = "per_candidate", batch_rows: int = 64):
     """Score each prompt over the 41 candidates "1.0" to "5.0" by teacher forcing. Returns a
     DataFrame with one row per prompt:
 
@@ -538,64 +604,164 @@ def score_examples(model, tok, device: str, messages_list: list[list[dict]],
     `messages_list` rows may end with the assistant's answer (it is dropped). Pass the
     `chat_template_kwargs` the model was trained with (`train()` records them in
     train_info.json), or the readout sees a different prompt. No truncation: prompts longer
-    than training's `max_length` are scored whole."""
-    import numpy as np
+    than training's `max_length` are scored whole.
+
+    `readout` picks how, with the same result:
+
+    - "per_candidate" (the default, and every run before 2026-12-17): one forward pass per
+      candidate, 41 per prompt, one prompt at a time.
+    - "factored": "I.T" is three tokens, so log P("I.T") = log P(I) + log P("." | I) +
+      log P(T | I "."). Five sequences per prompt (the prompt plus "1." ... "5.") hold every
+      one of those terms, and prompts are batched `batch_rows` at a time, sorted by length
+      and right-padded. About 8x fewer tokens, and full batches. A prompt whose candidates do
+      not tokenize as prompt + [digit, ".", digit] falls back to the per-candidate path."""
     import pandas as pd
     import torch
 
+    if readout not in READOUTS:
+        raise ValueError(f"readout must be one of {READOUTS}, not {readout!r}")
     model.eval()
     model.to(device)
     if device == "mps":
         torch.mps.empty_cache()
-    cand_text = [f"{c:.1f}" for c in CANDIDATES]
-    rows = []
+    prompts = []
     for msgs in messages_list:
         prompt_msgs = msgs[:-1] if msgs[-1]["role"] == "assistant" else msgs
-        prompt = tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True,
-                                         **(chat_template_kwargs or {}))
-        p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-        seqs, spans = [], []
+        prompts.append(tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True,
+                                               **(chat_template_kwargs or {})))
+    if readout == "factored":
+        logps = _factored_logps(model, tok, device, prompts, batch_rows)
+    else:
+        logps = [None] * len(prompts)
+    for i, lp in enumerate(logps):
+        if lp is None:
+            logps[i] = _per_candidate_logps(model, tok, device, prompts[i], batch_size)
+    return pd.DataFrame([_summarise(lp) for lp in logps])
+
+
+def _per_candidate_logps(model, tok, device: str, prompt: str, batch_size: int) -> list[float]:
+    """The 41 candidates' log-probabilities, one forward pass per candidate."""
+    import torch
+
+    cand_text = [f"{c:.1f}" for c in CANDIDATES]
+    p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+    seqs, spans = [], []
+    for ct in cand_text:
+        ids = tok(prompt + ct, add_special_tokens=False)["input_ids"]
+        # candidate tokens are everything after the shared prompt prefix
+        k = len(p_ids)
+        while k > 0 and ids[:k] != p_ids[:k]:
+            k -= 1
+        seqs.append(ids)
+        spans.append((k, len(ids)))
+    # Score candidates in groups of equal length: no padding, and only the logits for
+    # the candidate positions are materialised (Gemma's vocab is 262k, so full-sequence
+    # logits for 41 candidates would not fit in memory).
+    logps = [0.0] * len(seqs)
+    by_len: dict[int, list[int]] = {}
+    for i, s in enumerate(seqs):
+        by_len.setdefault(len(s), []).append(i)
+    for L, idxs in by_len.items():
+        for b in range(0, len(idxs), batch_size):
+            chunk = idxs[b:b + batch_size]
+            a = min(spans[i][0] for i in chunk)
+            keep = L - a + 1
+            inp = torch.tensor([seqs[i] for i in chunk], device=device)
+            with torch.no_grad():
+                logits = model(input_ids=inp, logits_to_keep=keep).logits.float()
+            lp = torch.log_softmax(logits, -1)  # [B, keep, V]; row q is position (L - keep + q)
+            for j, i in enumerate(chunk):
+                s_ids, (ai, e) = seqs[i], spans[i]
+                logps[i] = sum(lp[j, (t - 1) - (L - keep), s_ids[t]].item() for t in range(ai, e))
+            del logits, lp
+    return logps
+
+
+def _factored_batch(decoder, head, cap, chunk, p_ids, digits, dot, pad, device) -> dict:
+    """One right-padded batch of (prompt, I) sequences -> {(row, I): (log P(I), log P(. | I),
+    [log P(T | I .) for T = 0-9])}."""
+    import torch
+
+    L = max(len(p_ids[i]) for i, _ in chunk) + 2
+    inp = torch.full((len(chunk), L), pad, dtype=torch.long)
+    att = torch.zeros((len(chunk), L), dtype=torch.long)
+    pos = []
+    for j, (i, I) in enumerate(chunk):
+        ids = p_ids[i] + [digits[I], dot]
+        inp[j, :len(ids)] = torch.tensor(ids)
+        att[j, :len(ids)] = 1
+        n = len(p_ids[i])
+        pos.append([n - 1, n, n + 1])  # these predict I, ".", T
+    with torch.no_grad():
+        hidden = decoder(input_ids=inp.to(device), attention_mask=att.to(device)).last_hidden_state
+        rows = torch.arange(len(chunk), device=device)[:, None]
+        h = hidden[rows, torch.tensor(pos, device=device)]          # [B, 3, H]
+        del hidden
+        logits = head(h).float()
+        if cap:
+            logits = torch.tanh(logits / cap) * cap
+        lp = torch.log_softmax(logits, -1)
+        del logits
+        dig = torch.tensor(digits, device=device)
+        p_int = lp[:, 0, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
+        p_dot = lp[:, 1, dot].cpu()
+        p_dec = lp[:, 2, :].gather(1, dig[None, :].expand(len(chunk), -1)).cpu()
+        del lp
+    return {(i, I): (float(p_int[j, I]), float(p_dot[j]), p_dec[j].tolist())
+            for j, (i, I) in enumerate(chunk)}
+
+
+def _factored_logps(model, tok, device: str, prompts: list[str], batch_rows: int) -> list:
+    """The 41 candidates' log-probabilities from five sequences per prompt (see
+    `score_examples`), or None for a prompt that needs the per-candidate path."""
+    import torch
+
+    digits = [tok.convert_tokens_to_ids(str(i)) for i in range(10)]
+    dot = tok(".", add_special_tokens=False)["input_ids"]
+    if len(dot) != 1:
+        return [None] * len(prompts)
+    dot = dot[0]
+    cand_text = [f"{c:.1f}" for c in CANDIDATES]
+    expect = [[digits[int(ct[0])], dot, digits[int(ct[2])]] for ct in cand_text]
+    p_ids = tok(prompts, add_special_tokens=False)["input_ids"]
+    ok = []
+    for i, prompt in enumerate(prompts):  # the tokenizer must append the candidate unchanged
+        full = tok([prompt + ct for ct in cand_text], add_special_tokens=False)["input_ids"]
+        n = len(p_ids[i])
+        ok.append(all(f[:n] == p_ids[i] and f[n:] == e for f, e in zip(full, expect)))
+    seqs = [(i, I) for i in range(len(prompts)) if ok[i] for I in range(1, 6)]
+    seqs.sort(key=lambda x: len(p_ids[x[0]]))
+    pad = tok.pad_token_id if tok.pad_token_id is not None else 0
+    decoder, head, cap = model.get_decoder(), model.get_output_embeddings(), _softcap(model)
+    terms: dict = {}  # (row, I) -> (log P(I), log P("." | I), log P(T | I ".") for T = 0-9)
+    per_batch = 5 * max(1, batch_rows)
+    b = 0
+    while b < len(seqs):
+        chunk = seqs[b:b + per_batch]
+        try:
+            got = _factored_batch(decoder, head, cap, chunk, p_ids, digits, dot, pad, device)
+        except torch.OutOfMemoryError:
+            if per_batch <= 5:
+                raise
+            per_batch = max(5, per_batch // 2)  # a big model next to its optimizer state
+            if device == "cuda":
+                torch.cuda.empty_cache()
+            print(f"  [score] out of memory; {per_batch // 5} prompts per batch from here", flush=True)
+            continue
+        terms.update(got)
+        b += len(chunk)
+    out = []
+    for i in range(len(prompts)):
+        if not ok[i]:
+            out.append(None)
+            continue
+        lps = []
         for ct in cand_text:
-            ids = tok(prompt + ct, add_special_tokens=False)["input_ids"]
-            # candidate tokens are everything after the shared prompt prefix
-            k = len(p_ids)
-            while k > 0 and ids[:k] != p_ids[:k]:
-                k -= 1
-            seqs.append(ids)
-            spans.append((k, len(ids)))
-        # Score candidates in groups of equal length: no padding, and only the logits for
-        # the candidate positions are materialised (Gemma's vocab is 262k, so full-sequence
-        # logits for 41 candidates would not fit in memory).
-        logps = [0.0] * len(seqs)
-        by_len: dict[int, list[int]] = {}
-        for i, s in enumerate(seqs):
-            by_len.setdefault(len(s), []).append(i)
-        for L, idxs in by_len.items():
-            for b in range(0, len(idxs), batch_size):
-                chunk = idxs[b:b + batch_size]
-                a = min(spans[i][0] for i in chunk)
-                keep = L - a + 1
-                inp = torch.tensor([seqs[i] for i in chunk], device=device)
-                with torch.no_grad():
-                    logits = model(input_ids=inp, logits_to_keep=keep).logits.float()
-                lp = torch.log_softmax(logits, -1)  # [B, keep, V]; row q is position (L - keep + q)
-                for j, i in enumerate(chunk):
-                    s_ids, (ai, e) = seqs[i], spans[i]
-                    logps[i] = sum(lp[j, (t - 1) - (L - keep), s_ids[t]].item() for t in range(ai, e))
-                del logits, lp
-        lp = np.array(logps)
-        p = np.exp(lp - lp.max())
-        p /= p.sum()
-        top5 = np.argsort(-p)[:5]
-        rows.append({
-            "weighted": float((p * np.array(CANDIDATES)).sum()),
-            "weighted5": float((p[top5] * np.array(CANDIDATES)[top5]).sum() / p[top5].sum()),
-            "top": CANDIDATES[int(p.argmax())],
-            "confidence": float(p.max()),
-            "top5_mass": float(np.exp(lp[top5]).sum()),
-            "candidate_mass": float(np.exp(lp).sum()),
-        })
-    return pd.DataFrame(rows)
+            I, T = int(ct[0]), int(ct[2])
+            a, d, dec = terms[(i, I)]
+            lps.append(a + d + dec[T])
+        out.append(lps)
+    return out
 
 
 # ------------------------------------------------ restart-safe remote runs (no Modal import)
@@ -606,12 +772,18 @@ HEARTBEAT_STALE_S = 15 * 60  # `commit_callback` writes the heartbeat at least e
 # Fields like save_steps, eval_steps or the GPU may change between attempts.
 IDENTITY_KEYS = ("model", "method", "lora_r", "lora_alpha", "use_rslora", "loss", "epochs",
                  "seed", "max_train", "batch", "accum", "lr", "freeze", "dtype",
-                 "chat_template_kwargs")
+                 "chat_template_kwargs", "group_by_length")
+# Identity keys added later, with the value a job.json written before them implies. (The other
+# speed options, attention kernel, gradient checkpointing and eval batch, give the same
+# gradients, so they may change between attempts.)
+IDENTITY_DEFAULTS = {"group_by_length": False}
 
 
 def job_mismatch(saved: dict, new: dict, keys: tuple = IDENTITY_KEYS) -> list[str]:
-    """Identity fields that differ between the job saved with a checkpoint and a relaunch."""
-    return [k for k in keys if saved.get(k) != new.get(k)]
+    """Identity fields that differ between the job saved with a checkpoint and a relaunch.
+    A key missing from either side counts as its `IDENTITY_DEFAULTS` value, if it has one."""
+    d = IDENTITY_DEFAULTS
+    return [k for k in keys if saved.get(k, d.get(k)) != new.get(k, d.get(k))]
 
 
 def pending(jobs: list[dict], done: set[str], heartbeats: dict[str, float] | None = None,
