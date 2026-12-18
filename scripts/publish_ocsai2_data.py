@@ -10,14 +10,17 @@
 The data lives on OSF only (project czqgh). Without --node, `osf` creates a new private project.
 Files that already exist on OSF are skipped unless --overwrite, which uploads a new version of each one
 (OSF keeps the earlier versions as revisions). --extra uploads another folder under its own name, e.g.
-the archived code: --extra data/release/ocsai2-code-osf/code. Folders are one level deep.
+the archived code: --extra data/release/ocsai2-code-osf/code. Folders are one level deep. Files already on
+OSF with the same size and SHA-256 are skipped, and 5xx responses are retried up to 5 times with backoff.
 
 Auth: OSF_TOKEN in ocsai-py/.env (osf.io/settings/tokens, scope osf.full_write).
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -125,6 +128,39 @@ def write_finetune():
     print(f"finetune/silvia_label_changes.csv: {len(changes):,} changed lines")
 
 
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _request(method, url, tries=5, wait=15, path=None, **kw):
+    """requests call that retries 5xx responses and connection errors (wait 15, 30, 60, 120 s); a file
+    `path` is reopened for each try."""
+    import requests
+
+    for i in range(tries):
+        try:
+            if path is None:
+                r = requests.request(method, url, timeout=600, **kw)
+            else:
+                with open(path, "rb") as fh:
+                    r = requests.request(method, url, data=fh, timeout=600, **kw)
+            if r.status_code < 500:
+                return r
+            err = f"HTTP {r.status_code}"
+        except (requests.ConnectionError, requests.Timeout) as e:
+            err, r = repr(e), None
+        if i == tries - 1:
+            if r is None:
+                raise RuntimeError(f"{method} {url}: {err} after {tries} tries")
+            return r
+        print(f"  {method} {url.split('?')[0]}: {err}, retry {i + 1}/{tries - 1} in {wait * 2 ** i}s", flush=True)
+        time.sleep(wait * 2 ** i)
+
+
 def push_osf(node, overwrite=False, extra=()):
     import requests
 
@@ -147,7 +183,7 @@ def push_osf(node, overwrite=False, extra=()):
     base = f"https://files.osf.io/v1/resources/{node}/providers/osfstorage/"
 
     def listing(url):
-        r = requests.get(url, headers=auth)
+        r = _request("GET", url, headers=auth)
         r.raise_for_status()
         return {d["attributes"]["name"]: d for d in r.json()["data"]}
 
@@ -160,7 +196,7 @@ def push_osf(node, overwrite=False, extra=()):
                 link = root[name]["links"]["upload"].split("?")[0]
                 folders[name] = (link, listing(link))
             else:
-                r = requests.put(base, params={"kind": "folder", "name": name}, headers=auth)
+                r = _request("PUT", base, params={"kind": "folder", "name": name}, headers=auth)
                 r.raise_for_status()
                 folders[name] = (r.json()["data"]["links"]["upload"].split("?")[0], {})  # drop its ?kind=file
         return folders[name]
@@ -173,14 +209,18 @@ def push_osf(node, overwrite=False, extra=()):
     for path, rel in files:
         target, existing = (base, root) if len(rel.parts) == 1 else folder(rel.parts[0])
         if rel.name in existing:
+            meta = existing[rel.name]["attributes"]
+            osf_sha = (meta.get("extra") or {}).get("hashes", {}).get("sha256")
+            if meta["size"] == path.stat().st_size and osf_sha == _sha256(path):
+                print(f"skip (already current): {rel}")
+                continue
             if not overwrite:
                 print(f"skip (exists): {rel}")
                 continue
             url, params, action = existing[rel.name]["links"]["upload"].split("?")[0], {"kind": "file"}, "new version"
         else:
             url, params, action = target, {"kind": "file", "name": rel.name}, "uploaded"
-        with open(path, "rb") as fh:
-            r = requests.put(url, params=params, data=fh, headers=auth)
+        r = _request("PUT", url, path=path, params=params, headers=auth)
         r.raise_for_status()
         size = r.json()["data"]["attributes"].get("size")
         assert size in (None, path.stat().st_size), (rel, size, path.stat().st_size)
