@@ -24,3 +24,6 @@ data/training/ocsai2_v2/
 
 # Built dataset release and the OSF code copy (publish_ocsai2_data.py, paper/ocsai2/scripts/build_code_snapshot.py)
 data/release/
+
+# self-host env file (SELF_HOST_AGENT.md); holds tokens
+.ocsai2.env

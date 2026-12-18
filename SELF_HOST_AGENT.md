@@ -71,24 +71,35 @@ for fp8 weights (about 48 GB for bf16); then `pip install -e ".[serve]" "vllm>=0
    (status, wake, sleep). Keep them; they are not secret, but they belong to the person, so do
    not post them anywhere public.
 5. Proxy auth: both URLs require a Modal proxy-auth token. Ask the person to create one in the
-   Modal dashboard (Settings → Proxy Auth Tokens) and to set it themselves as
-   `OCSAI2_OPEN_KEY` (the token id) and `OCSAI2_OPEN_SECRET` (the secret), in their shell
-   profile or a `.env` file.
+   Modal dashboard (Settings → Proxy Auth Tokens) and to add it themselves, in an editor, to a
+   private env file such as `.ocsai2.env` (`chmod 600`, not committed):
+   `export OCSAI2_OPEN_KEY=<token id>` and `export OCSAI2_OPEN_SECRET=<token secret>`. Your
+   shell calls may not share environment variables, so source that file
+   (`. ./.ocsai2.env`) in every client command from here on.
 
 ## 3b. Own GPU: run the vLLM server
 
+Your shell calls may not share environment variables, so keep the token in a private env file
+that both the server and the client source. Create it once, without printing the token:
+
 ```bash
-export OCSAI2_SERVER_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
-python scripts/serving/ocsai2_vllm_server.py --model <path or hf id> --port 8000
+umask 077
+T=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
+printf 'export OCSAI2_SERVER_TOKEN=%s\nexport OCSAI2_OPEN_TOKEN=%s\nexport OCSAI2_OPEN_URL=http://127.0.0.1:8000\n' "$T" "$T" > .ocsai2.env
+chmod 600 .ocsai2.env; unset T
+. ./.ocsai2.env && python scripts/serving/ocsai2_vllm_server.py --model <path or hf id> --port 8000
 ```
 
-Generate the token yourself this way, without printing it, and have the client read it from the same
-environment (`export OCSAI2_OPEN_TOKEN="$OCSAI2_SERVER_TOKEN"`). The server binds to 127.0.0.1;
+Source `.ocsai2.env` again before every client command (step 4 onward), and tell the person it
+holds the token and must not be committed (this repo's `.gitignore` already lists it). The server binds to 127.0.0.1;
 use `--host 0.0.0.0` only if the person needs remote access and has a firewall. A gated Hub repo
 needs `huggingface-cli login`, which the person runs themselves. Run the server in the
 background or a separate terminal; loading takes a minute or two.
 
 ## 4. Point the client at it
+
+Append these to `.ocsai2.env` (URLs and labels are not secret, so you may write them yourself)
+and source it before the smoke test:
 
 ```bash
 export OCSAI2_OPEN_URL=<scorer URL, or http://127.0.0.1:8000>
@@ -102,7 +113,7 @@ different models are never mixed in its cache.
 
 ## 5. Smoke test
 
-Tell the person the first call may take 2 minutes on Modal (cold start). Then:
+Tell the person the first call may take 2 minutes on Modal (cold start). Then, after `. ./.ocsai2.env`:
 
 ```python
 import pandas as pd
