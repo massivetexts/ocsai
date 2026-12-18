@@ -1,0 +1,152 @@
+"""The open Ocsai 2 readout on an inference engine (vLLM): the same 41-candidate weighted@5 as
+`ocsai.train.open_sft.score_examples`, which scored the paper's test set.
+
+Why not "top-5 logprobs": the open models write the score as "4.3", three tokens (integer, ".",
+tenth). Weighted@5 is the top five of the 41 candidates "1.0" ... "5.0", each scored by teacher
+forcing, not the top five of one generated token. (The GPT-4.1 Ocsai 2 models write one token,
+"10" to "50", so there the two are the same thing.)
+
+So each response becomes five engine requests, the prompt plus "1." ... "5.", as in
+`open_sft._factored_logps`:
+
+- log P(I) and log P("." | I) are the prompt-token log-probabilities of the last two tokens;
+- log P(T | I ".") for T = 0-9 are the log-probabilities of the ten digit tokens at the next
+  (generated) position, asked for by token id, so no top-k cut can drop one.
+
+log P("I.T") = log P(I) + log P("." | I) + log P(T | I "."), and `open_sft._summarise` turns the
+41 values into `weighted5` and the other columns. A prompt whose candidates do not tokenize as
+prompt + [digit, ".", digit] is scored per candidate: 41 requests, each the prompt plus the
+whole candidate, summing the candidate tokens' prompt log-probabilities.
+
+This module does not import vLLM. The engine is a callable taking a list of `Request`s and
+returning, for each, an object shaped like vLLM's `RequestOutput`: `.prompt_logprobs` (a list
+per prompt token of {token_id: Logprob-or-float} or None) and `.outputs[0].logprobs[0]` (a
+{token_id: Logprob-or-float} for the first generated position).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from ocsai.train.open_sft import CANDIDATES, _summarise
+
+CAND_TEXT = [f"{c:.1f}" for c in CANDIDATES]
+
+
+@dataclass
+class Request:
+    """One engine request: score `token_ids` as a prompt. `score_from` is the first prompt
+    position whose log-probability is needed (earlier ones may be skipped); `next_token_ids`
+    are the token ids whose log-probabilities are wanted at the first generated position
+    (empty: none needed)."""
+    token_ids: list[int]
+    score_from: int
+    next_token_ids: list[int] = field(default_factory=list)
+
+
+def _lp(x) -> float:
+    return float(getattr(x, "logprob", x))
+
+
+def render_prompts(tok, messages_list: list[list[dict]], chat_template_kwargs: dict | None = None) -> list[str]:
+    """The prompt strings `score_examples` builds: the chat template with the generation prompt,
+    without the assistant's answer if a row has one."""
+    out = []
+    for msgs in messages_list:
+        prompt_msgs = msgs[:-1] if msgs[-1]["role"] == "assistant" else msgs
+        out.append(tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True,
+                                           **(chat_template_kwargs or {})))
+    return out
+
+
+class Readout:
+    """Builds the engine requests for a batch of prompts and turns the outputs into scores."""
+
+    def __init__(self, tok):
+        self.tok = tok
+        self.digits = [tok.convert_tokens_to_ids(str(i)) for i in range(10)]
+        dot = tok(".", add_special_tokens=False)["input_ids"]
+        self.dot = dot[0] if len(dot) == 1 else None
+
+    def plan(self, prompts: list[str]) -> list[dict]:
+        """Per prompt: {"factored": bool, "p_ids": [...], ...} and its requests."""
+        tok, digits, dot = self.tok, self.digits, self.dot
+        p_ids = tok(prompts, add_special_tokens=False)["input_ids"]
+        plans = []
+        for i, prompt in enumerate(prompts):
+            n = len(p_ids[i])
+            full = tok([prompt + ct for ct in CAND_TEXT], add_special_tokens=False)["input_ids"]
+            ok = dot is not None and all(
+                f[:n] == p_ids[i] and f[n:] == [digits[int(ct[0])], dot, digits[int(ct[2])]]
+                for f, ct in zip(full, CAND_TEXT))
+            if ok:
+                reqs = [Request(p_ids[i] + [digits[d], dot], score_from=n, next_token_ids=list(digits))
+                        for d in range(1, 6)]
+                plans.append({"factored": True, "n": n, "requests": reqs})
+            else:
+                reqs, spans = [], []
+                for f in full:
+                    k = n
+                    while k > 0 and f[:k] != p_ids[i][:k]:
+                        k -= 1
+                    reqs.append(Request(f, score_from=k))
+                    spans.append(k)
+                plans.append({"factored": False, "n": n, "requests": reqs, "spans": spans})
+        return plans
+
+    def logps(self, plan: dict, outputs: list) -> list[float]:
+        """The 41 candidates' log-probabilities from one prompt's outputs (in request order)."""
+        if plan["factored"]:
+            n, terms = plan["n"], {}
+            for digit, (req, out) in enumerate(zip(plan["requests"], outputs), start=1):
+                pl = out.prompt_logprobs
+                a = _lp(pl[n][req.token_ids[n]])
+                d = _lp(pl[n + 1][req.token_ids[n + 1]])
+                nxt = out.outputs[0].logprobs[0]
+                terms[digit] = (a, d, [_lp(nxt[t]) for t in self.digits])
+            return [terms[int(ct[0])][0] + terms[int(ct[0])][1] + terms[int(ct[0])][2][int(ct[2])]
+                    for ct in CAND_TEXT]
+        lps = []
+        for req, out, k in zip(plan["requests"], outputs, plan["spans"]):
+            pl = out.prompt_logprobs
+            lps.append(sum(_lp(pl[t][req.token_ids[t]]) for t in range(k, len(req.token_ids))))
+        return lps
+
+    def score(self, engine, prompts: list[str]) -> list[dict]:
+        """Score prompt strings with `engine(list[Request]) -> outputs`; one dict per prompt
+        with `weighted5` (weighted@5), `weighted`, `top`, `confidence`, `top5_mass`,
+        `candidate_mass` (see `open_sft.score_examples`)."""
+        plans = self.plan(prompts)
+        flat = [r for p in plans for r in p["requests"]]
+        outs = engine(flat)
+        res, k = [], 0
+        for p in plans:
+            m = len(p["requests"])
+            row = _summarise(self.logps(p, outs[k:k + m]))
+            row["readout"] = "factored" if p["factored"] else "per_candidate"
+            res.append(row)
+            k += m
+        return res
+
+
+def vllm_engine(llm, sampling_params_cls):
+    """An engine callable over a vLLM `LLM`: prompt log-probabilities from `score_from - 1`
+    (row r predicts token r + 1) and the requested next-token ids. Reuses the prefix cache for
+    the shared prompt where the vLLM version allows it."""
+    from vllm.inputs import TokensPrompt
+
+    def run(reqs: list[Request]):
+        params = []
+        for r in reqs:
+            kw = dict(max_tokens=1, temperature=0.0, prompt_logprobs=0, detokenize=False)
+            if r.next_token_ids:
+                kw["logprob_token_ids"] = r.next_token_ids
+            try:
+                sp = sampling_params_cls(**kw, prompt_logprob_start=max(0, r.score_from - 1),
+                                         skip_reading_prefix_cache=False)
+            except TypeError:  # an older vLLM without prompt_logprob_start
+                sp = sampling_params_cls(**kw)
+            params.append(sp)
+        return llm.generate([TokensPrompt(prompt_token_ids=r.token_ids) for r in reqs], params,
+                            use_tqdm=False)
+    return run
