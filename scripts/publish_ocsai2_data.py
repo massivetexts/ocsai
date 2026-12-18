@@ -1,15 +1,18 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pandas", "pyarrow", "huggingface_hub>=0.25", "requests", "python-dotenv"]
+# dependencies = ["pandas", "pyarrow", "requests", "python-dotenv"]
 # ///
-"""Package the Ocsai 2 cross-lingual dataset and publish it to Hugging Face and/or OSF.
+"""Package the Ocsai 2 cross-lingual dataset and publish it to OSF.
 
     uv run scripts/publish_ocsai2_data.py build
-    uv run scripts/publish_ocsai2_data.py hf  [--repo massivetexts/ocsai2-crosslingual]  # private
-    uv run scripts/publish_ocsai2_data.py osf [--node <id>]                               # private
+    uv run scripts/publish_ocsai2_data.py osf --node czqgh [--overwrite] [--extra <folder> ...]
 
-Auth: `hf auth login` (or HF_TOKEN) for Hugging Face; OSF_TOKEN in ocsai-py/.env (osf.io/settings/tokens,
-scope osf.full_write) for OSF. Both destinations are created private.
+The data lives on OSF only (project czqgh). Without --node, `osf` creates a new private project.
+Files that already exist on OSF are skipped unless --overwrite, which uploads a new version of each one
+(OSF keeps the earlier versions as revisions). --extra uploads another folder under its own name, e.g.
+the archived code: --extra data/release/ocsai2-code-osf/code. Folders are one level deep.
+
+Auth: OSF_TOKEN in ocsai-py/.env (osf.io/settings/tokens, scope osf.full_write).
 """
 import argparse
 import json
@@ -51,24 +54,78 @@ def build():
     allr.to_parquet(OUT / "data" / "all_responses.parquet", index=False)
     print(f"all_responses: {len(allr):,} rows")
 
-    for f in sorted(SRC.glob("*.jsonl")):
-        shutil.copy2(f, OUT / "finetune" / f.name)
+    write_finetune()
 
     shutil.copy2(CARD, OUT / "README.md")
     print(f"Wrote {OUT}")
 
 
-def push_hf(repo):
-    from huggingface_hub import HfApi
+# The JSONL files in SRC are the exact files the models were fine-tuned on, so they keep the labels from
+# before the Silvia et al. (2008) duplicates were removed (2026-12-18; reviews/ocsai2
+# scripts/fix_silvia_duplicates.py). The release copies get corrected labels: only the assistant turn
+# changes, user turns stay byte-identical. Rows are mapped by replaying the notebook's shuffle
+# (trainOcsai2.ipynb: df[df[col] == split].sample(frac=1, random_state=42)) on the pre-fix CSVs, and
+# every line must match its row's response text and old label. finetune/silvia_label_changes.csv lists
+# each changed line, so the as-trained files can be rebuilt from the release.
+BACKUP = SRC / "backup-2026-12-18-pre-silvia-dedup"
+CONDITIONS = ["cluster_split", "cluster_notrans_split", "cluster_lang_fullmask_split", "cluster_lang_maskorig_split"]
 
-    api = HfApi()
-    api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
-    api.upload_folder(folder_path=OUT, repo_id=repo, repo_type="dataset",
-                      commit_message="Upload Ocsai 2 cross-lingual dataset")
-    print(f"https://huggingface.co/datasets/{repo}")
+
+def _label(target):
+    return f"{int(target * 10)}"  # Ocsai2_Prompter.craft_response
 
 
-def push_osf(node):
+def _finetune_plan(old, new):
+    """{jsonl name: (old rows, new rows)} in file line order."""
+    plan = {}
+    for size in ["sm", "lg"]:
+        o, n = old[size], new[size]
+        for col in CONDITIONS:
+            for split in ["train", "val", "test"]:
+                idx = o[o[col] == split].sample(frac=1, random_state=42).index
+                plan[f"{col}_{split}_{size}.jsonl"] = (o.loc[idx], n.loc[idx])
+    # Test-set variants with language names / no language line: line-aligned with cluster_split_test_lg
+    for v in ["fullnames", "nolang"]:
+        plan[f"cluster_split_test_lg_{v}.jsonl"] = plan["cluster_split_test_lg.jsonl"]
+    # Production file (train + val + test): one shuffle of the whole sample
+    idx = old["lg"].sample(frac=1, random_state=42).index
+    plan["cluster_split_all_lg.jsonl"] = (old["lg"].loc[idx], new["lg"].loc[idx])
+    return plan
+
+
+def write_finetune():
+    read = {"lg": "ocsai2_final_sample.csv", "sm": "training_model1_smalldata.csv"}
+    old = {k: pd.read_csv(BACKUP / f, low_memory=False) for k, f in read.items()}
+    new = {k: pd.read_csv(SRC / f, low_memory=False) for k, f in read.items()}
+    for k in read:
+        assert old[k].shape == new[k].shape and old[k].response.equals(new[k].response)
+    plan = _finetune_plan(old, new)
+    files = sorted(f.name for f in SRC.glob("*.jsonl"))
+    assert sorted(plan) == files, set(plan) ^ set(files)
+
+    changes = []
+    for name in files:
+        o, n = plan[name]
+        lines = (SRC / name).read_text(encoding="utf-8").splitlines(keepends=True)
+        assert len(lines) == len(o), (name, len(lines), len(o))
+        out = []
+        for i, (line, resp, t_old, t_new) in enumerate(zip(lines, o.response, o.target, n.target)):
+            old_l, new_l = _label(t_old), _label(t_new)
+            tail = f'"content": "{old_l}"}}]}}'
+            body = line.rstrip("\n")
+            assert body.endswith(tail), (name, i, body[-60:], old_l)
+            assert f"RESPONSE: `{resp}`" in json.loads(body)["messages"][1]["content"], (name, i)
+            if new_l != old_l:
+                body = body[: -len(tail)] + f'"content": "{new_l}"}}]}}'
+                changes.append({"file": name, "line": i + 1, "old_label": old_l, "new_label": new_l})
+            out.append(body + line[len(line.rstrip("\n")):])
+        (OUT / "finetune" / name).write_text("".join(out), encoding="utf-8")
+        print(f"finetune/{name}: {len(lines):,} lines, {sum(c['file'] == name for c in changes):,} labels corrected")
+    pd.DataFrame(changes).to_csv(OUT / "finetune" / "silvia_label_changes.csv", index=False)
+    print(f"finetune/silvia_label_changes.csv: {len(changes):,} changed lines")
+
+
+def push_osf(node, overwrite=False, extra=()):
     import requests
 
     token = os.environ["OSF_TOKEN"]
@@ -88,45 +145,58 @@ def push_osf(node):
         print(f"Created private OSF project {node}")
 
     base = f"https://files.osf.io/v1/resources/{node}/providers/osfstorage/"
-    folders = {}
 
-    def folder_link(name):
+    def listing(url):
+        r = requests.get(url, headers=auth)
+        r.raise_for_status()
+        return {d["attributes"]["name"]: d for d in r.json()["data"]}
+
+    root = listing(base)
+    folders = {}  # name -> (upload link, {child name: metadata})
+
+    def folder(name):
         if name not in folders:
-            r = requests.put(base, params={"kind": "folder", "name": name}, headers=auth)
-            if r.status_code == 409:  # exists: look up its upload link
-                listing = requests.get(base, headers=auth).json()["data"]
-                match = next(d for d in listing if d["attributes"]["name"] == name)
-                folders[name] = match["links"]["upload"].split("?")[0]
+            if name in root and root[name]["attributes"]["kind"] == "folder":
+                link = root[name]["links"]["upload"].split("?")[0]
+                folders[name] = (link, listing(link))
             else:
+                r = requests.put(base, params={"kind": "folder", "name": name}, headers=auth)
                 r.raise_for_status()
-                folders[name] = r.json()["data"]["links"]["upload"].split("?")[0]  # drop its ?kind=file
+                folders[name] = (r.json()["data"]["links"]["upload"].split("?")[0], {})  # drop its ?kind=file
         return folders[name]
 
-    for path in sorted(OUT.rglob("*")):
-        if path.is_dir():
-            continue
-        rel = path.relative_to(OUT)
-        target = base if len(rel.parts) == 1 else folder_link(rel.parts[0])
+    files = [(p, p.relative_to(OUT)) for p in sorted(OUT.rglob("*")) if p.is_file()]
+    for e in map(Path, extra):
+        files += [(p, Path(e.name) / p.relative_to(e)) for p in sorted(e.rglob("*")) if p.is_file()]
+    assert all(len(rel.parts) <= 2 for _, rel in files), "OSF upload handles one folder level"
+
+    for path, rel in files:
+        target, existing = (base, root) if len(rel.parts) == 1 else folder(rel.parts[0])
+        if rel.name in existing:
+            if not overwrite:
+                print(f"skip (exists): {rel}")
+                continue
+            url, params, action = existing[rel.name]["links"]["upload"].split("?")[0], {"kind": "file"}, "new version"
+        else:
+            url, params, action = target, {"kind": "file", "name": rel.name}, "uploaded"
         with open(path, "rb") as fh:
-            r = requests.put(target, params={"kind": "file", "name": path.name}, data=fh, headers=auth)
-        if r.status_code == 409:  # re-runs don't overwrite; delete on OSF first to replace a file
-            print(f"skip (exists): {rel}")
-            continue
+            r = requests.put(url, params=params, data=fh, headers=auth)
         r.raise_for_status()
-        print(f"uploaded {rel}")
+        size = r.json()["data"]["attributes"].get("size")
+        assert size in (None, path.stat().st_size), (rel, size, path.stat().st_size)
+        print(f"{action}: {rel} ({path.stat().st_size:,} bytes)")
     print(f"https://osf.io/{node}/")
     (OUT.parent / "osf_node.json").write_text(json.dumps({"node": node}))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["build", "hf", "osf"])
-    p.add_argument("--repo", default="massivetexts/ocsai2-crosslingual")
-    p.add_argument("--node", help="existing OSF node id (default: create a new private project)")
+    p.add_argument("command", choices=["build", "osf"])
+    p.add_argument("--node", help="existing OSF node id, e.g. czqgh (default: create a new private project)")
+    p.add_argument("--overwrite", action="store_true", help="upload a new version of files that already exist")
+    p.add_argument("--extra", action="append", default=[], help="another folder to upload under its own name")
     a = p.parse_args()
     if a.command == "build":
         build()
-    elif a.command == "hf":
-        push_hf(a.repo)
     else:
-        push_osf(a.node)
+        push_osf(a.node, a.overwrite, a.extra)
