@@ -5,10 +5,17 @@
 Routes (version 1 of the contract):
 
 - `POST /score` with `{"rows": [{"system": ..., "user": ...}, ...]}` (what `Ocsai2_Prompter`
-  builds) or `{"messages": [[{"role", "content"}, ...], ...]}`. Returns
-  `{"scores": [...], "variant": ..., "seconds": ...}`, one score per row in order. Each score has
-  `weighted5`, `top`, `confidence`, `top5_mass`, `weighted`, `candidate_mass`, `readout` and
-  `top5` (the five most likely candidates as `["4.3", log-probability]`, most likely first).
+  builds) or `{"messages": [[{"role", "content"}, ...], ...]}`, and optionally
+  `"all_candidates": true`. Returns `{"scores": [...], "variant": ..., "seconds": ...}`, one
+  score per row in order. Each score has (see `ocsai.serving.readout.score_row`):
+  - `score_5` / `confidence_5`: weighted@5 and the summed absolute probability of the five
+    candidates it averages, defined as in ocsai-py's GPT logprob scoring (also `weighted5`,
+    `top5_mass`);
+  - `top` / `top_confidence`: top-1 and its absolute probability;
+  - `top5`: the five most likely candidates as `["4.3", log-probability]`, most likely first;
+  - `weighted`, `confidence` (top-1 probability normalised over the 41), `candidate_mass`,
+    `readout`;
+  - with `all_candidates`: `candidates`, all 41 as `["1.0", log-probability]` ... `["5.0", ...]`.
 - `GET /ping`: cheap; `{"ok": true, "variant": ...}` once the model is loaded.
 
 Authentication is the host's job (Modal proxy auth), or a bearer token here (`token`). This
@@ -87,6 +94,9 @@ def build_app(score: Callable, ping: Callable,
         if not msgs:
             return {"scores": [], "api_version": API_VERSION}
         out = await run_in_threadpool(locked_score, msgs)
+        if not body.get("all_candidates"):  # 41 pairs per row: only when asked for
+            out = {**out, "scores": [{k: v for k, v in sc.items() if k != "candidates"}
+                                     for sc in out.get("scores", [])]}
         return {**out, "api_version": API_VERSION}
 
     @app.get("/ping", dependencies=[Depends(check_auth)])

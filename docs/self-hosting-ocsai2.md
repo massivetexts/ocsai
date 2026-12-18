@@ -64,3 +64,27 @@ scorer.originality_df(df, model="ocsai2-open", top_probs=5, score_name="original
 gives the most likely score. The first call after an idle period waits through the cold start.
 The `/status`, `/wake` and `/sleep` routes of the Modal control endpoint are described in
 `scripts/serving/ocsai2_vllm_modal.py`.
+
+## Weighted scores and confidence
+
+Weighted probabilistic scoring works as it does with the GPT-4.1 Ocsai 2 models, through the
+same code (`Base_Prompter.probability_scores`), and the definitions match:
+
+| | open server field | ocsai-py / OCS (GPT and open alike) |
+|---|---|---|
+| weighted@5: probability-weighted mean of the 5 most likely scores | `score_5` (= `weighted5`) | `top_probs=5`: `originality`; the n = 5 entry of `progressive_weighted=True` (the papers' `score_5`) |
+| its confidence: summed absolute probability of those 5 | `confidence_5` (= `top5_mass`) | `confidence`; the papers' `confidence_5` |
+| top-1 and its probability | `top`, `top_confidence` | `top_probs=0` (no confidence, as for GPT without logprobs) |
+
+`score(..., top_probs=5, progressive_weighted=True)` gives `score_n` / `confidence_n` for
+n = 2-5. The server's `confidence` field is different: the top score's probability normalised
+over the 41 candidates, kept because the paper's evaluation reports it.
+
+**The full distribution.** GPT's API returns at most the 20 most likely tokens. The open model
+scores every candidate from 1.0 to 5.0, so you can have all 41 log-probabilities per response:
+
+```python
+dist = scorer.candidate_distribution_df(df, model="ocsai2-open")   # lp_1.0 ... lp_5.0
+```
+
+Over HTTP, add `"all_candidates": true` to the `/score` body.

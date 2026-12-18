@@ -201,13 +201,14 @@ class OpenOcsai2Client:
         r.raise_for_status()
         return r.json()
 
-    def _post_batch(self, rows: list[dict]) -> list[dict]:
+    def _post_batch(self, rows: list[dict], all_candidates: bool = False) -> list[dict]:
         attempt = 0
+        payload = {"rows": rows, **({"all_candidates": True} if all_candidates else {})}
         while True:
             attempt += 1
             wait = self.backoff * 2 ** (attempt - 1)
             try:
-                r = self.http.post(f"{self.url}/score", json={"rows": rows}, headers=self.headers(),
+                r = self.http.post(f"{self.url}/score", json=payload, headers=self.headers(),
                                    timeout=httpx.Timeout(self.request_timeout, connect=15.0))
             except (httpx.TimeoutException, httpx.TransportError) as e:
                 err = f"{type(e).__name__}"
@@ -218,6 +219,9 @@ class OpenOcsai2Client:
                     scores = body.get("scores")
                     if not isinstance(scores, list) or len(scores) != len(rows):
                         raise OpenServerError("The server returned the wrong number of scores.")
+                    if all_candidates and any(not sc.get("candidates") for sc in scores):
+                        raise OpenServerError("The server did not return `candidates`; update it to "
+                                              "get all 41 candidate log-probabilities.")
                     self._set_state("ready")
                     return scores
                 if r.status_code in (401, 403):
@@ -236,8 +240,13 @@ class OpenOcsai2Client:
                                 f"({attempt}/{self.retries})")
             self.sleep(wait)
 
-    def score_rows(self, rows: Iterable[dict], fail_fast: bool = False) -> list[dict]:
-        """Score `{"system", "user"}` rows (what `Ocsai2_Prompter` builds), in order."""
+    def score_rows(self, rows: Iterable[dict], fail_fast: bool = False,
+                   all_candidates: bool = False) -> list[dict]:
+        """Score `{"system", "user"}` rows (what `Ocsai2_Prompter` builds), in order. Each score
+        has `score_5` / `confidence_5` (weighted@5 and its confidence, defined as for the GPT
+        models' logprob scoring), `top` / `top_confidence`, `top5` and the paper eval's columns
+        (`ocsai.serving.readout.score_row`). With `all_candidates`, also `candidates`: all 41
+        `["1.0", log-probability]` ... `["5.0", ...]`."""
         rows = list(rows)
         if not rows:
             return []
@@ -248,7 +257,7 @@ class OpenOcsai2Client:
                 self.wait_until_ready()
         out: list[dict] = []
         for b in range(0, len(rows), self.batch_size):
-            out.extend(self._post_batch(rows[b:b + self.batch_size]))
+            out.extend(self._post_batch(rows[b:b + self.batch_size], all_candidates))
         return out
 
     def ensure_ready_or_raise(self):

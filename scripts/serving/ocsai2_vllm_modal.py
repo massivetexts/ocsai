@@ -16,9 +16,16 @@ Run end to end on 2026-12-18 (results: reports/2026-12-18-ocsai2-open-serving.md
     OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 modal deploy $S
     # 5. measure (scripts/serving/bench_serving.py), then stop:  modal app stop ocsai2-serve
 
-Serving OCS (recommended on 2026-12-18; see the report, section 7):
+Serving OCS (recommended on 2026-12-18; see the report, section 7). Two apps, one per model,
+each scaling to zero on its own (separate state Dict and reconcile cron, shared volumes):
 
-    OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 OCSAI_SCALEDOWN_S=300 modal deploy $S
+    # `ocsai2`: the all-data fine-tune, once trained, merged and quantized (folder name assumed)
+    OCSAI_APP=ocsai2-serve OCSAI_VARIANT=gemma4_12b_all/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 \
+      OCSAI_SCALEDOWN_S=300 modal deploy $S
+    # `ocsai2-paper` and `ocsai2-paper-xs`: the split-only run appb-20261217 (train split, best
+    # step 9500), merged and fp8 on 2026-12-18 at /store/gemma4_12b/fp8 (rarely used: 1 container)
+    OCSAI_APP=ocsai2-serve-paper OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 \
+      OCSAI_SCALEDOWN_S=300 OCSAI_MAX_CONTAINERS=1 modal deploy $S
 
 Self-hosting a finished model from a path or a Hugging Face id (one command; see
 docs/self-hosting-ocsai2.md):
@@ -56,9 +63,11 @@ Deploy-time settings (environment variables read when the app is deployed; parse
 HTTPS interface (behind Modal proxy auth: `Modal-Key` / `Modal-Secret` headers):
 
 - `Scorer.web` (URL `https://<workspace>--<app>-scorer-web.modal.run`): `POST /score` with
-  `{"rows": [{"system", "user"}, ...]}` and `GET /ping`, as in `ocsai/serving/http_app.py`. Each
-  score has `weighted5` (weighted@5 on the 1.0-5.0 scale), `top`, `confidence`, `top5_mass`,
-  `weighted` and `top5` (the five candidates weighted@5 averages, with log-probabilities).
+  `{"rows": [{"system", "user"}, ...]}` (and optionally `"all_candidates": true`) and
+  `GET /ping`, as in `ocsai/serving/http_app.py`. Each score has `score_5` / `confidence_5`
+  (weighted@5 on the 1.0-5.0 scale and its confidence, defined as in ocsai-py's GPT logprob
+  scoring), `top` / `top_confidence`, `top5` (the five candidates weighted@5 averages, with
+  log-probabilities) and the paper eval's columns; with `all_candidates`, all 41 `candidates`.
   The first call after an idle window waits for a cold start (1.5-2 min on an L4).
 - `control` (URL `https://<workspace>--<app>-control.modal.run`, CPU only): `GET /status`
   (cold / warming / ready with an ETA, read from container heartbeats; never starts a GPU),

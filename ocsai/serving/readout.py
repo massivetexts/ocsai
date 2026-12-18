@@ -114,8 +114,8 @@ class Readout:
 
     def score(self, engine, prompts: list[str], chunk_rows: int = 0) -> list[dict]:
         """Score prompt strings with `engine(list[Request]) -> outputs`; one dict per prompt
-        with `weighted5` (weighted@5), `weighted`, `top`, `confidence`, `top5_mass`,
-        `candidate_mass` (see `open_sft.score_examples`) and `top5` (`top_candidates`). `chunk_rows` > 0 sends the requests
+        (`score_row`: weighted@5 as `weighted5` / `score_5`, its GPT-style confidence
+        `confidence_5`, top-1, `top5` and all 41 `candidates`). `chunk_rows` > 0 sends the requests
         of that many prompts per engine call (so a prefix warm-up stays in the KV cache)."""
         plans = self.plan(prompts)
         flat = [r for p in plans for r in p["requests"]]
@@ -129,12 +129,47 @@ class Readout:
         for p in plans:
             m = len(p["requests"])
             lps = self.logps(p, outs[k:k + m])
-            row = _summarise(lps)
-            row["top5"] = top_candidates(lps)
+            row = score_row(lps)
             row["readout"] = "factored" if p["factored"] else "per_candidate"
             res.append(row)
             k += m
         return res
+
+
+def score_row(lps: list[float]) -> dict:
+    """One response's scores from its 41 candidate log-probabilities (`CAND_TEXT` order).
+
+    The paper eval's columns (`open_sft._summarise`, unchanged):
+
+    - `weighted5`: weighted@5, the probability-weighted mean of the five most likely candidates;
+    - `weighted`: the probability-weighted mean of all 41;
+    - `top`: the most likely candidate (top-1);
+    - `confidence`: the top candidate's probability *normalised over the 41 candidates*. This is
+      not the GPT logprob `confidence` (see `confidence_5` and `top_confidence`);
+    - `top5_mass`, `candidate_mass`: the absolute probability of the top five, and of all 41.
+
+    The same quantities under the names and definitions of ocsai-py's GPT logprob scoring
+    (`Base_Prompter.probability_scores`, the `score_n` / `confidence_n` of the confidence
+    papers, OCS's `logprob_scoring`):
+
+    - `score_5`: weighted@5 (= `weighted5`);
+    - `confidence_5`: the summed *absolute* probability of the five candidates it averages
+      (= `top5_mass`), the confidence a GPT-4.1 Ocsai 2 call reports for weighted scoring;
+    - `top_confidence`: the top candidate's absolute probability, as a GPT call reports for top-1.
+
+    Plus `top5` (`top_candidates`), from which a GPT-style client rebuilds all of the above, and
+    `candidates`: all 41 as `[candidate, log-probability]` in order "1.0" ... "5.0", the full
+    distribution (GPT's API gives at most the top 20 tokens). The HTTP server drops `candidates`
+    unless the request asks for it (`"all_candidates": true`)."""
+    import math
+
+    row = _summarise(lps)
+    row["score_5"] = row["weighted5"]
+    row["confidence_5"] = row["top5_mass"]
+    row["top_confidence"] = float(math.exp(max(lps)))
+    row["top5"] = top_candidates(lps)
+    row["candidates"] = [[CAND_TEXT[i], float(lp)] for i, lp in enumerate(lps)]
+    return row
 
 
 def top_candidates(lps: list[float], k: int = 5) -> list[list]:
