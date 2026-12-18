@@ -115,7 +115,7 @@ class Readout:
     def score(self, engine, prompts: list[str], chunk_rows: int = 0) -> list[dict]:
         """Score prompt strings with `engine(list[Request]) -> outputs`; one dict per prompt
         with `weighted5` (weighted@5), `weighted`, `top`, `confidence`, `top5_mass`,
-        `candidate_mass` (see `open_sft.score_examples`). `chunk_rows` > 0 sends the requests
+        `candidate_mass` (see `open_sft.score_examples`) and `top5` (`top_candidates`). `chunk_rows` > 0 sends the requests
         of that many prompts per engine call (so a prefix warm-up stays in the KV cache)."""
         plans = self.plan(prompts)
         flat = [r for p in plans for r in p["requests"]]
@@ -128,11 +128,22 @@ class Readout:
         res, k = [], 0
         for p in plans:
             m = len(p["requests"])
-            row = _summarise(self.logps(p, outs[k:k + m]))
+            lps = self.logps(p, outs[k:k + m])
+            row = _summarise(lps)
+            row["top5"] = top_candidates(lps)
             row["readout"] = "factored" if p["factored"] else "per_candidate"
             res.append(row)
             k += m
         return res
+
+
+def top_candidates(lps: list[float], k: int = 5) -> list[list]:
+    """The `k` most likely candidates as [candidate text, log-probability], most likely first:
+    the same five that `_summarise` averages for `weighted5`. A client can rebuild weighted@5
+    (sum p c / sum p), top-1 and the top-5 mass from them, in the way OCS reads the GPT models'
+    top-5 token log-probabilities ("4.3" is the GPT models' token "43")."""
+    order = sorted(range(len(lps)), key=lambda i: -lps[i])[:k]
+    return [[CAND_TEXT[i], float(lps[i])] for i in order]
 
 
 def vllm_engine(llm, sampling_params_cls, warm_prefix: bool = False):

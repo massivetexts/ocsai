@@ -41,6 +41,14 @@ def test_engine_readout_matches_score_examples(tok, tiny):
     for col in ("weighted5", "weighted", "confidence", "top5_mass", "candidate_mass"):
         assert [g[col] for g in got] == pytest.approx(ref[col].tolist(), abs=1e-4)
     assert [g["top"] for g in got] == ref["top"].tolist()
+    for g in got:  # the five that weighted@5 averages, most likely first
+        cands = [float(c) for c, _ in g["top5"]]
+        lps = [lp for _, lp in g["top5"]]
+        assert lps == sorted(lps, reverse=True) and cands[0] == g["top"]
+        import math
+        p = [math.exp(x) for x in lps]
+        assert sum(pi * c for pi, c in zip(p, cands)) / sum(p) == pytest.approx(g["weighted5"], abs=1e-9)
+        assert sum(p) == pytest.approx(g["top5_mass"], rel=1e-9)
 
 
 def test_engine_readout_per_candidate_fallback(tok, tiny):

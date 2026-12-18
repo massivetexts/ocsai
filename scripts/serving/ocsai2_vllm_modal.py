@@ -16,9 +16,27 @@ Run end to end on 2026-12-18 (results: reports/2026-12-18-ocsai2-open-serving.md
     OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 modal deploy $S
     # 5. measure (scripts/serving/bench_serving.py), then stop:  modal app stop ocsai2-serve
 
-Deploy-time settings (environment variables read when the app is deployed):
+Serving OCS (recommended on 2026-12-18; see the report, section 7):
+
+    OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 OCSAI_SCALEDOWN_S=300 modal deploy $S
+
+Self-hosting a finished model from a path or a Hugging Face id (one command; see
+docs/self-hosting-ocsai2.md):
+
+    OCSAI_MODEL=<hf-org>/<model> modal deploy scripts/serving/ocsai2_vllm_modal.py
+
+Deploy-time settings (environment variables read when the app is deployed; parsed by
+`ocsai.serving.state.deploy_settings`):
 
 - `OCSAI_VARIANT` (default `gemma4_12b/fp8`): `<model>/<bf16|fp8|w4a16>`, a folder on the volume.
+  It is also the label the server reports, which OCS puts in its cache key.
+- `OCSAI_MODEL` (default empty): load from a path (`/store/...`) or a Hugging Face id instead of
+  the volume folder. Setting it also defaults `OCSAI_SERVE_ONLY=1` and `OCSAI_SNAPSHOT=0`, and the
+  variant label to the model's name. `OCSAI_MODEL_REVISION` pins a Hub revision;
+  `OCSAI_HF_SECRET` names a Modal secret holding `HF_TOKEN` for a gated or private repo;
+  `OCSAI_CHAT_TEMPLATE_KWARGS` (JSON) overrides `serving_info.json`'s chat template arguments.
+- `OCSAI_SERVE_ONLY` (default 0, or 1 with `OCSAI_MODEL`): leave out merge / quantize /
+  reference / profile_engine, which need Peter's training volume `ocsai2-open-ladder`.
 - `OCSAI_GPU` (default `L4`): any Modal GPU name. bf16 Gemma 12B needs 48 GB (L40S, A100).
 - `OCSAI_SCALEDOWN_S` (default 300): idle seconds before a container stops (Modal: 2 s to 1 h).
 - `OCSAI_SNAPSHOT` (default 1): CPU + GPU memory snapshots (GPU snapshots are alpha on Modal; on
@@ -26,21 +44,34 @@ Deploy-time settings (environment variables read when the app is deployed):
 - `OCSAI_MEMORY_MB` (default 0 = 32 GiB with snapshots, 48 GiB for bf16, 16 GiB without).
 - `OCSAI_WARM_CRON` (default empty = off): e.g. `0 8 * * 1-5|0 18 * * 1-5` holds one warm
   container from the first cron to the second (timezone `OCSAI_WARM_TZ`, default America/Denver).
+  Do not combine it with /wake windows: the reconcile cron would end the pool when a window ends.
 - `OCSAI_APP` (default `ocsai2-serve`): the app name, so a no-snapshot copy can sit beside it.
 - `OCSAI_MAX_CONTAINERS` (default 2): a ceiling on parallel GPU containers (a spend guard).
+- `OCSAI_EXPECTED_COLD_S` (default 120): the cold start /status counts down from.
+- `OCSAI_MAX_WAKE_MINUTES` (default and ceiling 180): the longest /wake window.
+- `OCSAI_STORE_VOLUME` / `OCSAI_CACHE_VOLUME` (defaults `ocsai2-serving` / `ocsai2-serving-cache`).
+- `OCSAI_PROXY_AUTH` (default 1): Modal proxy auth on both web endpoints. `0` is for a
+  short-lived test with synthetic rows only; never deploy with it.
 
-Interface (all behind Modal proxy auth: `Modal-Key` / `Modal-Secret` headers):
+HTTPS interface (behind Modal proxy auth: `Modal-Key` / `Modal-Secret` headers):
 
-- `Scorer.score(messages_list)`: a list of chat rows (system + user, as in the test JSONL; an
-  assistant turn at the end is ignored) -> a list of dicts with `weighted5` (weighted@5 on the
-  1.0-5.0 scale, x10 for Ocsai 2's 10-50), `top`, `confidence`, `top5_mass`, `weighted`.
-- `Scorer.ping()`: a cheap call that starts a container (OCS can send it when a user opens the
-  scoring page, to hide the cold start) and reports whether this container was already warm.
-- `Scorer.web_score` / `Scorer.web_ping`: the same over HTTPS (POST JSON / GET).
+- `Scorer.web` (URL `https://<workspace>--<app>-scorer-web.modal.run`): `POST /score` with
+  `{"rows": [{"system", "user"}, ...]}` and `GET /ping`, as in `ocsai/serving/http_app.py`. Each
+  score has `weighted5` (weighted@5 on the 1.0-5.0 scale), `top`, `confidence`, `top5_mass`,
+  `weighted` and `top5` (the five candidates weighted@5 averages, with log-probabilities).
+  The first call after an idle window waits for a cold start (1.5-2 min on an L4).
+- `control` (URL `https://<workspace>--<app>-control.modal.run`, CPU only): `GET /status`
+  (cold / warming / ready with an ETA, read from container heartbeats; never starts a GPU),
+  `POST /wake {"minutes": 0-180}`, `POST /sleep`, `POST /reconcile`.
+- `reconcile` (cron, every 5 min): ends passed wake windows; with none open, keeps
+  `min_containers` at 0, so every path returns to scale-to-zero.
+
+Modal-client interface: `Scorer.score(messages_list)` and `Scorer.ping()`, as before.
 """
 
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -48,15 +79,23 @@ import modal
 
 _HERE = Path(__file__).resolve()
 ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/root")  # in the container: /root
-APP_NAME = os.environ.get("OCSAI_APP", "ocsai2-serve")
-VARIANT = os.environ.get("OCSAI_VARIANT", "gemma4_12b/fp8")
-GPU = os.environ.get("OCSAI_GPU", "L4")
-SCALEDOWN_S = int(os.environ.get("OCSAI_SCALEDOWN_S", "300"))
-SNAPSHOT = os.environ.get("OCSAI_SNAPSHOT", "1") == "1"
-WARM_CRON = os.environ.get("OCSAI_WARM_CRON", "")
-WARM_TZ = os.environ.get("OCSAI_WARM_TZ", "America/Denver")
-MAX_CONTAINERS = int(os.environ.get("OCSAI_MAX_CONTAINERS", "2"))
-MEMORY_MB = int(os.environ.get("OCSAI_MEMORY_MB", "0"))  # 0: the defaults below
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from ocsai.serving.state import deploy_settings  # noqa: E402  (pure; no Modal or vLLM import)
+
+S = deploy_settings(os.environ)
+APP_NAME = S["app"]
+VARIANT = S["variant"]
+MODEL_SOURCE = S["model"]
+GPU = S["gpu"]
+SCALEDOWN_S = S["scaledown_s"]
+SNAPSHOT = S["snapshot"]
+WARM_CRON = S["warm_cron"]
+WARM_TZ = S["warm_tz"]
+MAX_CONTAINERS = S["max_containers"]
+MEMORY_MB = S["memory_mb"]  # 0: the defaults below
+PROXY_AUTH = S["proxy_auth"]  # on unless OCSAI_PROXY_AUTH=0 (test-only)
+SERVE_ONLY = S["serve_only"]
 
 MODELS = {
     "gemma4_12b": {"base": "google/gemma-4-12B-it", "adapter": "/appb-20261217/gemma4_12b_lora64/out/model-best",
@@ -70,23 +109,34 @@ QUANT_IGNORE = ["lm_head", "re:.*(vision|audio|visual|multi_modal_projector|embe
                 "re:.*in_proj_a$", "re:.*in_proj_b$"]
 
 # The container re-imports this file without the deploy shell's environment: pass the settings in.
-SETTINGS_ENV = {"OCSAI_APP": APP_NAME, "OCSAI_VARIANT": VARIANT, "OCSAI_GPU": GPU,
-                "OCSAI_SCALEDOWN_S": str(SCALEDOWN_S), "OCSAI_SNAPSHOT": "1" if SNAPSHOT else "0",
-                "OCSAI_WARM_CRON": WARM_CRON, "OCSAI_WARM_TZ": WARM_TZ, "OCSAI_MAX_CONTAINERS": str(MAX_CONTAINERS),
-                "OCSAI_MEMORY_MB": str(MEMORY_MB)}
+SETTINGS_ENV = {k: v for k, v in os.environ.items() if k.startswith("OCSAI_")}
+SETTINGS_ENV.update({"OCSAI_APP": APP_NAME, "OCSAI_VARIANT": VARIANT, "OCSAI_GPU": GPU,
+                     "OCSAI_SCALEDOWN_S": str(SCALEDOWN_S), "OCSAI_SNAPSHOT": "1" if SNAPSHOT else "0",
+                     "OCSAI_MAX_CONTAINERS": str(MAX_CONTAINERS), "OCSAI_PROXY_AUTH": "1" if PROXY_AUTH else "0"})
 
 app = modal.App(APP_NAME)
-ladder = modal.Volume.from_name("ocsai2-open-ladder")                       # adapters + data (read)
-store = modal.Volume.from_name("ocsai2-serving", create_if_missing=True)  # merged / quantized
-cache = modal.Volume.from_name("ocsai2-serving-cache", create_if_missing=True)  # HF + vLLM caches
-hf_secret = modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"])
+store = modal.Volume.from_name(S["store_volume"], create_if_missing=True)  # merged / quantized
+cache = modal.Volume.from_name(S["cache_volume"], create_if_missing=True)  # HF + vLLM caches
+# heartbeats of the Scorer containers and the wake window (see ocsai/serving/state.py)
+state = modal.Dict.from_name(f"{APP_NAME}-state", create_if_missing=True)
+if not SERVE_ONLY:
+    ladder = modal.Volume.from_name("ocsai2-open-ladder")                   # adapters + data (read)
+    hf_secret = modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"])
+    _tool = app.function
+else:  # a serve-only deploy leaves out the build tools (they need Peter's training volume)
+    ladder = hf_secret = None
+
+    def _tool(**_kw):
+        return lambda f: f
+_serve_secrets = [modal.Secret.from_name(S["hf_secret"])] if S["hf_secret"] else []
 
 _OCSAI_FILES = ["__init__.py", "train/__init__.py", "train/splits.py", "train/open_sft.py",
-                "serving/__init__.py", "serving/readout.py"]
+                "serving/__init__.py", "serving/readout.py", "serving/http_app.py", "serving/state.py"]
+_CONTROL_FILES = ["__init__.py", "serving/__init__.py", "serving/state.py"]
 
 
-def _with_ocsai(image: modal.Image) -> modal.Image:
-    for f in _OCSAI_FILES:
+def _with_ocsai(image: modal.Image, files=_OCSAI_FILES) -> modal.Image:
+    for f in files:
         image = image.add_local_file(str(ROOT / "ocsai" / f), f"/root/ocsai/{f}")
     return image
 
@@ -113,18 +163,26 @@ vllm_image = _with_ocsai(
           # on every fresh container; any other FlashInfer JIT output is cached on the volume
           "VLLM_USE_FLASHINFER_SAMPLER": "0", "FLASHINFER_WORKSPACE_BASE": "/cache/flashinfer"}))
 
+# the control endpoint and the reconcile cron: CPU only, never a GPU
+control_image = _with_ocsai(modal.Image.debian_slim(python_version="3.12").uv_pip_install("fastapi[standard]"),
+                            _CONTROL_FILES)
+
 
 def _read_json(p: str | Path) -> dict:
     return json.loads(Path(p).read_text())
 
 
 # ------------------------------------------------------------------ 1. merge (CPU)
-@app.function(image=train_image, cpu=8, memory=65536, timeout=3600, volumes={"/ladder": ladder, "/store": store,
+@_tool(image=train_image, cpu=8, memory=65536, timeout=3600, volumes={"/ladder": ladder, "/store": store,
               "/cache": cache}, secrets=[hf_secret])
-def merge(model: str = "gemma4_12b") -> dict:
+def merge(model: str = "gemma4_12b", adapter: str = "", train_info: str = "", base: str = "") -> dict:
     """Merge the LoRA adapter into its base in bf16, exactly as training loaded the base
     (`open_sft.load_model`), and write /store/<model>/bf16 with the adapter's tokenizer and chat
-    template, the base's processor files, and serving_info.json."""
+    template, the base's processor files, and serving_info.json.
+
+    A model not in MODELS (e.g. the all-data run) needs no code change: pass its paths on the
+    ladder volume, e.g. `--model gemma4_12b_all --adapter /<run>/out/model-best
+    --train-info /<run>/out/train_info.json --base google/gemma-4-12B-it`."""
     import shutil
 
     import torch
@@ -133,7 +191,11 @@ def merge(model: str = "gemma4_12b") -> dict:
 
     from ocsai.train.open_sft import load_model
 
-    spec = MODELS[model]
+    spec = dict(MODELS.get(model, {}))
+    spec.update({k: v for k, v in (("adapter", adapter), ("train_info", train_info), ("base", base)) if v})
+    missing = [k for k in ("base", "adapter", "train_info") if not spec.get(k)]
+    if missing:
+        raise ValueError(f"{model} is not in MODELS: pass --{' --'.join(m.replace('_', '-') for m in missing)}")
     adapter = Path("/ladder" + spec["adapter"])
     info = _read_json("/ladder" + spec["train_info"])
     out = Path(f"/store/{model}/bf16")
@@ -160,7 +222,7 @@ def merge(model: str = "gemma4_12b") -> dict:
 
 
 # ------------------------------------------------------------------ 2. quantize (GPU)
-@app.function(image=quant_image, gpu="A100-80GB", memory=98304, timeout=3 * 3600,
+@_tool(image=quant_image, gpu="A100-80GB", memory=98304, timeout=3 * 3600,
               volumes={"/ladder": ladder, "/store": store, "/cache": cache})
 def quantize(model: str = "gemma4_12b", scheme: str = "fp8", n_calib: int = 512) -> dict:
     """fp8: FP8_DYNAMIC (8-bit weights, per-channel; activations per token at run time), no data;
@@ -209,7 +271,7 @@ def quantize(model: str = "gemma4_12b", scheme: str = "fp8", n_calib: int = 512)
 
 
 # ------------------------------------------------------------------ 3. reference readout
-@app.function(image=train_image, gpu="A100-80GB", timeout=3600, volumes={"/ladder": ladder, "/store": store,
+@_tool(image=train_image, gpu="A100-80GB", timeout=3600, volumes={"/ladder": ladder, "/store": store,
               "/cache": cache})
 def reference(model: str = "gemma4_12b", n: int = 500, seed: int = 0) -> list[dict]:
     """The eval's own readout (`open_sft.score_examples`, factored, sdpa, bf16) on the merged
@@ -254,14 +316,48 @@ _cls_kw = dict(image=vllm_image, gpu=GPU, volumes={"/store": store, "/cache": ca
                scaledown_window=SCALEDOWN_S, max_containers=MAX_CONTAINERS, min_containers=0,
                # a snapshot holds the slept weights in host memory: bf16 Gemma 12B is ~24 GB
                memory=MEMORY_MB or ((49152 if VARIANT.endswith("bf16") else 32768) if SNAPSHOT else 16384), cpu=2,
-               env=SETTINGS_ENV)
+               env=SETTINGS_ENV, secrets=_serve_secrets)
 if SNAPSHOT:
     _cls_kw.update(enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True})
+
+
+def _model_path(variant: str) -> Path:
+    """Where the Scorer loads the model from: the volume folder /store/<variant> (the default),
+    a path (OCSAI_MODEL=/store/...), or a Hugging Face id (OCSAI_MODEL=org/name, downloaded
+    once into the cache volume). The folder needs the merged (or quantized) weights, the
+    tokenizer with its chat template, and ideally serving_info.json (written by `merge`)."""
+    if not MODEL_SOURCE:
+        return Path("/store") / variant
+    if MODEL_SOURCE.startswith("/"):
+        return Path(MODEL_SOURCE)
+    from huggingface_hub import snapshot_download
+    path = Path(snapshot_download(MODEL_SOURCE, revision=os.environ.get("OCSAI_MODEL_REVISION") or None))
+    cache.commit()
+    return path
+
+
+def _serving_info(path: Path) -> dict:
+    p = path / "serving_info.json"
+    info = _read_json(p) if p.exists() else {}
+    if os.environ.get("OCSAI_CHAT_TEMPLATE_KWARGS"):
+        info["chat_template_kwargs"] = json.loads(os.environ["OCSAI_CHAT_TEMPLATE_KWARGS"])
+    info.setdefault("chat_template_kwargs", {})
+    return info
 
 
 @app.cls(**_cls_kw)
 class Scorer:
     variant: str = modal.parameter(default=VARIANT)
+
+    def _beat(self, phase: str | None = None, **extra):
+        """Heartbeat in the state Dict, read by the control endpoint's /status. Never fails a call."""
+        try:
+            if phase:
+                self._hb = {"phase": phase, "variant": self.variant, **extra}
+            self._hb["last_active"] = time.time()
+            state[f"c:{self.cid}"] = self._hb
+        except Exception as e:  # noqa: BLE001
+            print(f"heartbeat failed: {e!r}", flush=True)
 
     def _load(self, snapshot: bool):
         from transformers import AutoTokenizer
@@ -270,8 +366,10 @@ class Scorer:
         from ocsai.serving.readout import Readout, vllm_engine
 
         t0 = time.time()
-        path = Path("/store") / self.variant
-        self.serving = _read_json(path / "serving_info.json")
+        self.cid = os.environ.get("MODAL_TASK_ID", "local")
+        self._beat("loading", since=t0)
+        path = _model_path(self.variant)
+        self.serving = _serving_info(path)
         self.tok = AutoTokenizer.from_pretrained(path)
         self.readout = Readout(self.tok)
         self.llm = LLM(**_engine_kwargs(path, snapshot))
@@ -291,6 +389,8 @@ class Scorer:
         self.started = time.time()
         self.start_seconds = time.time() - t0
         self.calls = 0
+        self.cid = os.environ.get("MODAL_TASK_ID", "local")
+        self._beat("ready", ready_at=self.started, start_seconds=self.start_seconds)
 
     if SNAPSHOT:
         @modal.enter(snap=True)
@@ -310,16 +410,24 @@ class Scorer:
             self._load(snapshot=False)
             self._started(t0, restored=False)
 
-    @modal.method()
-    def score(self, messages_list: list[list[dict]], warm_prefix: bool = False) -> dict:
+    @modal.exit()
+    def stop(self):
+        try:
+            state.pop(f"c:{self.cid}", None)
+        except Exception as e:  # noqa: BLE001
+            print(f"heartbeat cleanup failed: {e!r}", flush=True)
+
+    def _score_call(self, messages_list, warm_prefix: bool = False) -> dict:
         t0 = time.time()
         self.calls += 1
+        self._beat()
         rows = self._score(messages_list, warm_prefix)
+        self._beat()
         return {"scores": rows, "variant": self.variant, "seconds": time.time() - t0,
                 "container_calls": self.calls, "start_seconds": self.start_seconds}
 
-    @modal.method()
-    def ping(self) -> dict:
+    def _ping_call(self) -> dict:
+        self._beat()
         return {"ok": True, "variant": self.variant, "warm_for_s": time.time() - self.started,
                 # seconds since the engine was loaded: much more than warm_for_s means this
                 # container was restored from an older snapshot rather than loaded fresh
@@ -327,20 +435,126 @@ class Scorer:
                 "container_calls": self.calls, "start_seconds": self.start_seconds,
                 "from_snapshot": self.restored}
 
-    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-    def web_score(self, body: dict) -> dict:
-        """POST {"messages": [[{role, content}, ...], ...]} or {"rows": [{"system", "user"}]}."""
-        msgs = body.get("messages") or [[{"role": "system", "content": r["system"]},
-                                         {"role": "user", "content": r["user"]}] for r in body["rows"]]
-        return self.score.local(msgs)
+    @modal.method()
+    def score(self, messages_list: list[list[dict]], warm_prefix: bool = False) -> dict:
+        return self._score_call(messages_list, warm_prefix)
 
-    @modal.fastapi_endpoint(method="GET", requires_proxy_auth=True)
-    def web_ping(self) -> dict:
-        return self.ping.local()
+    @modal.method()
+    def ping(self) -> dict:
+        return self._ping_call()
+
+    @modal.asgi_app(requires_proxy_auth=PROXY_AUTH)
+    def web(self):
+        """HTTPS: POST /score and GET /ping (ocsai/serving/http_app.py), behind Modal proxy
+        auth (`Modal-Key` / `Modal-Secret` headers). One URL for both routes."""
+        from ocsai.serving.http_app import build_app
+        return build_app(self._score_call, self._ping_call, title=f"Ocsai 2 open scorer ({self.variant})")
+
+
+# ------------------------------------------------------------------ 4b. control (CPU only)
+def _state_items() -> dict:
+    try:
+        return dict(state.items())
+    except Exception as e:  # noqa: BLE001
+        print(f"state read failed: {e!r}", flush=True)
+        return {}
+
+
+def _status(items: dict | None = None) -> dict:
+    from ocsai.serving.state import server_status
+    items = _state_items() if items is None else items
+    now = time.time()
+    containers = [v for k, v in items.items() if str(k).startswith("c:") and isinstance(v, dict)]
+    warm_until = items.get("warm_until")
+    st = server_status(now, containers, warm_until, items.get("requested_at"), SCALEDOWN_S,
+                       S["expected_cold_s"])
+    st.update(variant=VARIANT, warm_until=warm_until if warm_until and warm_until > now else None,
+              scaledown_s=SCALEDOWN_S, expected_cold_start_s=S["expected_cold_s"],
+              max_wake_minutes=S["max_wake_minutes"], now=now)
+    return st
+
+
+def _set_min_containers(n: int):
+    Scorer().update_autoscaler(min_containers=n)
+
+
+def _reconcile() -> str:
+    """Return to scale-to-zero once a wake window has passed (and as a failsafe when none is open)."""
+    from ocsai.serving.state import reconcile_action
+    items = _state_items()
+    action = reconcile_action(time.time(), items.get("warm_until"), WARM_CRON)
+    if action == "reset":
+        _set_min_containers(0)
+        state.pop("warm_until", None)
+    # drop heartbeats of containers that died without their exit hook (older than a day)
+    for k, v in items.items():
+        if str(k).startswith("c:") and isinstance(v, dict) and time.time() - float(v.get("last_active", 0)) > 86400:
+            state.pop(k, None)
+    return action
+
+
+@app.function(image=control_image, cpu=0.25, memory=512, timeout=60, scaledown_window=120, max_containers=1,
+              env=SETTINGS_ENV)
+@modal.concurrent(max_inputs=32)
+@modal.asgi_app(requires_proxy_auth=PROXY_AUTH)
+def control():
+    """HTTPS, CPU only (never starts or bills a GPU by itself):
+
+    - `GET /status`: {"state": "cold" | "warming" | "ready", "eta_seconds", "warm_until", ...}
+    - `POST /wake` with {"minutes": 0-180}: 0 starts the model with the normal idle window; more
+      keeps one container up until then (min_containers=1, reset by `reconcile`).
+    - `POST /sleep`: close any wake window now (min_containers back to 0).
+    - `POST /reconcile`: what the cron does, on demand."""
+    from fastapi import Body, FastAPI
+
+    from ocsai.serving.state import plan_wake
+
+    api = FastAPI(title="Ocsai 2 open scorer control", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @api.get("/status")
+    def status_route():
+        return _status()
+
+    @api.post("/wake")
+    def wake_route(body: dict = Body(default={})):
+        now = time.time()
+        items = _state_items()
+        plan = plan_wake(now, (body or {}).get("minutes", 0), items.get("warm_until"), S["max_wake_minutes"])
+        if plan["set_min_containers"]:
+            state["warm_until"] = plan["warm_until"]  # stored first, so the cron always sees the window
+            _set_min_containers(1)  # Modal starts the container itself
+            items["warm_until"] = plan["warm_until"]
+        st = _status(items)
+        if st["state"] == "cold":
+            state["requested_at"] = now
+            items["requested_at"] = now
+            if not plan["set_min_containers"]:
+                Scorer().ping.spawn()  # starts a container; the normal idle window applies
+            st = _status(items)
+        return {**st, "minutes": plan["minutes"], "added_seconds": plan["added_s"]}
+
+    @api.post("/sleep")
+    def sleep_route():
+        state.pop("warm_until", None)
+        _set_min_containers(0)
+        return _status()
+
+    @api.post("/reconcile")
+    def reconcile_route():
+        return {"action": _reconcile(), **_status()}
+
+    return api
+
+
+@app.function(image=control_image, schedule=modal.Period(minutes=5), timeout=60, cpu=0.25, memory=512,
+              env=SETTINGS_ENV)
+def reconcile():
+    """Every 5 minutes: end a passed wake window; with no window open, make sure min_containers is 0."""
+    print(f"reconcile: {_reconcile()}", flush=True)
 
 
 # ------------------------------------------------------------------ diagnostics
-@app.function(image=vllm_image, gpu="L4", cpu=8, memory=32768, timeout=1800, volumes={"/store": store, "/cache": cache})
+@_tool(image=vllm_image, gpu="L4", cpu=8, memory=32768, timeout=1800, volumes={"/store": store, "/cache": cache})
 def profile_engine(variant: str = "gemma4_12b/fp8", n: int = 1000) -> dict:
     """Where the scoring time goes: the full readout, the same requests without prompt
     log-probabilities, and plain one-token prompts (n test rows each), on 8 CPU cores."""
