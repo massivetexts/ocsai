@@ -112,13 +112,19 @@ class Readout:
             lps.append(sum(_lp(pl[t][req.token_ids[t]]) for t in range(k, len(req.token_ids))))
         return lps
 
-    def score(self, engine, prompts: list[str]) -> list[dict]:
+    def score(self, engine, prompts: list[str], chunk_rows: int = 0) -> list[dict]:
         """Score prompt strings with `engine(list[Request]) -> outputs`; one dict per prompt
         with `weighted5` (weighted@5), `weighted`, `top`, `confidence`, `top5_mass`,
-        `candidate_mass` (see `open_sft.score_examples`)."""
+        `candidate_mass` (see `open_sft.score_examples`). `chunk_rows` > 0 sends the requests
+        of that many prompts per engine call (so a prefix warm-up stays in the KV cache)."""
         plans = self.plan(prompts)
         flat = [r for p in plans for r in p["requests"]]
-        outs = engine(flat)
+        if chunk_rows > 0:
+            outs = []
+            for b in range(0, len(plans), chunk_rows):
+                outs.extend(engine([r for p in plans[b:b + chunk_rows] for r in p["requests"]]))
+        else:
+            outs = engine(flat)
         res, k = [], 0
         for p in plans:
             m = len(p["requests"])
@@ -129,13 +135,23 @@ class Readout:
         return res
 
 
-def vllm_engine(llm, sampling_params_cls):
+def vllm_engine(llm, sampling_params_cls, warm_prefix: bool = False):
     """An engine callable over a vLLM `LLM`: prompt log-probabilities from `score_from - 1`
-    (row r predicts token r + 1) and the requested next-token ids. Reuses the prefix cache for
-    the shared prompt where the vLLM version allows it."""
+    (row r predicts token r + 1) and the requested next-token ids.
+
+    `warm_prefix`: first run each distinct shared prompt once (one token, no log-probabilities),
+    so the five requests of a response read its prefix from the cache instead of all five
+    computing it in the same step. Off by default: on Gemma 4 12B fp8 / L4 (2026-12-18) it was
+    slower, 5.5 against 6.4 rows/s."""
     from vllm.inputs import TokensPrompt
 
     def run(reqs: list[Request]):
+        if warm_prefix:
+            prefixes = list(dict.fromkeys(tuple(r.token_ids[:r.score_from]) for r in reqs if r.score_from > 1))
+            if prefixes:
+                llm.generate([TokensPrompt(prompt_token_ids=list(p)) for p in prefixes],
+                             sampling_params_cls(max_tokens=1, temperature=0.0, detokenize=False),
+                             use_tqdm=False)
         params = []
         for r in reqs:
             kw = dict(max_tokens=1, temperature=0.0, prompt_logprobs=0, detokenize=False)

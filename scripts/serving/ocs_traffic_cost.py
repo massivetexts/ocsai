@@ -42,8 +42,8 @@ FITS = {
 }
 
 
-def hourly(gpu: str) -> float:
-    return 3600 * (GPU_PER_S[gpu] + CPU_CORES * CPU_CORE_PER_S + MEM_GIB * MEM_GIB_PER_S)
+def hourly(gpu: str, mem_gib: float = MEM_GIB) -> float:
+    return 3600 * (GPU_PER_S[gpu] + CPU_CORES * CPU_CORE_PER_S + mem_gib * MEM_GIB_PER_S)
 
 
 def load_cache(root: str):
@@ -93,7 +93,8 @@ def main() -> None:
     ap.add_argument("--work-end", type=int, default=18)
     ap.add_argument("--boot-s", type=float, default=60.0, help="billed seconds per cold start")
     ap.add_argument("--rows-per-s", action="append", default=[],
-                    help="variant@GPU=rows_per_second (measured); default: estimates")
+                    help="variant@GPU=rows_per_second (measured); replaces the default estimates")
+    ap.add_argument("--mem-gib", type=float, default=MEM_GIB, help="container memory reserved next to the GPU")
     args = ap.parse_args()
 
     df = load_cache(args.cache_root)
@@ -125,6 +126,8 @@ def main() -> None:
            "gemma4_12b_fp8@L4": 10.0, "gemma4_12b_fp8@A10": 8.0, "gemma4_12b_w4a16@L4": 10.0,
            "qwen35_9b_bf16@L4": 10.0, "qwen35_9b_fp8@L4": 12.0}
     measured = set()
+    if args.rows_per_s:
+        rps = {}
     for s in args.rows_per_s:
         k, v = s.split("=")
         rps[k] = float(v)
@@ -136,7 +139,7 @@ def main() -> None:
     table = []
     for key, r in rps.items():
         gpu = key.split("@")[1]
-        h = hourly(gpu)
+        h = hourly(gpu, args.mem_gib)
         busy_h = month_rows / r / 3600
         row = {"variant@gpu": key, "rows_per_s": r, "rows_per_s_measured": key in measured,
                "container_$_per_h": round(h, 3),
@@ -152,7 +155,7 @@ def main() -> None:
                 * h, 1)
         table.append(row)
     out["cost_table"] = table
-    out["assumptions"] = {"gpu_per_s": GPU_PER_S, "cpu_cores": CPU_CORES, "mem_gib": MEM_GIB,
+    out["assumptions"] = {"gpu_per_s": GPU_PER_S, "cpu_cores": CPU_CORES, "mem_gib": args.mem_gib,
                           "cpu_core_per_s": CPU_CORE_PER_S, "mem_gib_per_s": MEM_GIB_PER_S,
                           "boot_s_billed_per_cold_start": args.boot_s,
                           "prices_read": "https://modal.com/pricing on 2026-12-18"}

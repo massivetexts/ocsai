@@ -47,6 +47,7 @@ def main() -> None:
     ap.add_argument("--throughput-rows", type=int, default=1000)
     ap.add_argument("--cold-starts", type=int, default=3)
     ap.add_argument("--idle-s", type=float, default=40.0, help="wait > scaledown window + margin")
+    ap.add_argument("--cold-only", action="store_true", help="measure cold starts only")
     ap.add_argument("--reference", default="", help="JSON from ::reference (optional)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -72,8 +73,13 @@ def main() -> None:
             t0 = time.time()
             p = s.ping.remote()
             colds.append({"wall_s": time.time() - t0, "start_seconds": p["start_seconds"],
-                          "from_snapshot": p["from_snapshot"], "warm_for_s": p["warm_for_s"]})
+                          "from_snapshot": p["from_snapshot"], "warm_for_s": p["warm_for_s"],
+                          "engine_age_s": p.get("engine_age_s"), "load_seconds": p.get("load_seconds")})
         res["cold_start"] = colds
+        print(json.dumps(colds, indent=1), flush=True)
+        if args.cold_only:
+            result["variants"][v] = res
+            continue
         # warm: one response, ten times
         lat = []
         for i in range(10):

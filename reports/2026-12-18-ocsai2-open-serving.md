@@ -1,6 +1,6 @@
 # Serving the open Ocsai 2 replacement in OCS at low cost (item 57, 2026-12-18)
 
-Status: Step 1 (merge) and Step 2 (serving prototype, cost model, provider check) are done. **Step 3 (measurements on Modal) has not run.** It waits for Peter's Modal cap, so every throughput and cold-start number below is an estimate until then. Nothing was spent on Modal: only the free volume listing and small file downloads.
+Status: all three steps are done. Step 3 ran on Modal on 2026-12-18 under Peter's cap ($25, later raised to $40); spend is in section 6. Every app started for it is stopped. The cost table in section 4 uses the measured throughput and cold starts.
 
 ## 1. Merge
 
@@ -98,7 +98,14 @@ Bursts drive the scale-to-zero cost. The table below joins request times within 
   - CPU + **GPU memory snapshots** (`enable_memory_snapshot`, `experimental_options={"enable_gpu_snapshot": True}`, which Modal labels alpha). It loads and warms vLLM, then calls `llm.sleep(level=1)` before the snapshot and `wake_up()` after restore, as in Modal's vLLM snapshot example. `OCSAI_SNAPSHOT=0` deploys a copy without snapshots for the comparison;
   - methods `score`, `ping` (the cheap warm-up), and HTTPS `web_score`/`web_ping` behind Modal proxy auth.
 - **Warm pool:** `OCSAI_WARM_CRON="0 8 * * 1-5|0 18 * * 1-5"` adds two cron functions that call `update_autoscaler(min_containers=1/0)`. The timezone is `OCSAI_WARM_TZ`, default America/Denver.
-- **Offline check:** the app imports and registers its functions with and without snapshots and with the warm crons. None of it has run on Modal.
+- **Fixes made during Step 3:**
+  - the script now finds its repo path only when run locally;
+  - deploy settings reach the container through `env`, because the container re-imports the script without the deploy shell's variables;
+  - FlashInfer's sampler is off (`VLLM_USE_FLASHINFER_SAMPLER=0`): its JIT build cost minutes on every fresh container, and a temperature-0, one-token readout does not need it;
+  - GPTQ gets the tokenizer as `processor`;
+  - `ping` reports `engine_age_s`, which shows whether a container was restored from a snapshot or loaded fresh;
+  - `OCSAI_MEMORY_MB` sets the container memory;
+  - `profile_engine` is a diagnostic.
 
 ## 4. Cost model (Modal list prices, modal.com/pricing, read 2026-12-18)
 
@@ -111,27 +118,26 @@ Bursts drive the scale-to-zero cost. The table below joins request times within 
 - free monthly credit ($30 Starter / $100 Team);
 - multipliers of 1.15–1.75× for region pinning and 3× for non-preemptible. The server does not pin a region and is preemptible.
 
-**Throughput:** the rows/s are **assumptions until Step 3** (the speedup report's transformers readout did ~17 rows/s for Gemma 12B on an H100). Because traffic is small, compute is a minor part of every scenario: 213 k rows/month at 10 rows/s is 6 GPU-hours.
+**Throughput and cold starts are measured** (section 6). Each cold start is billed at 110 s, the typical fresh load. The container is billed for 2 cores and 16 GiB: the recommended deploy has no snapshot, and a snapshot deploy adds $0.13/h for 32 GiB. Traffic is small, so compute stays a minor part of every scenario: 213 k rows/month at 6.85 rows/s is 8.6 GPU-hours.
 
-| variant @ GPU | assumed rows/s | $/h (GPU + 2 cores + 16 GiB) | compute $ per 1,000 rows | always on $/mo | Mon–Fri 08–18 warm, scale-to-zero (5 min) outside, $/mo | scale-to-zero, 5 min idle, $/mo | scale-to-zero, 15 min idle, $/mo |
+| variant @ GPU | measured rows/s | $/h (GPU + 2 cores + 16 GiB) | compute $ per 1,000 rows | always on $/mo | Mon–Fri 08–18 warm, scale-to-zero (5 min) outside, $/mo | scale-to-zero, 5 min idle, $/mo | scale-to-zero, 15 min idle, $/mo |
 |---|---|---|---|---|---|---|---|
-| Gemma 12B bf16 @ H100 | 60 | 4.51 | 0.021 | 3,295 | 1,215 | 354 | 534 |
-| Gemma 12B bf16 @ L40S | 20 | 2.21 | 0.031 | 1,615 | 599 | 178 | 266 |
-| **Gemma 12B fp8 @ L4** | 10 | **0.96** | 0.027 | 704 | 263 | **80** | 119 |
-| Gemma 12B fp8 @ A10 | 8 | 1.21 | 0.042 | 885 | 332 | 103 | 151 |
-| Gemma 12B w4a16 @ L4 | 10 | 0.96 | 0.027 | 704 | 263 | 80 | 119 |
-| Qwen 9B bf16 @ L4 (tight: ~19 GB weights) | 10 | 0.96 | 0.027 | 704 | 263 | 80 | 119 |
-| Qwen 9B fp8 @ L4 | 12 | 0.96 | 0.022 | 704 | 262 | 79 | 118 |
+| **Gemma 12B fp8 @ L4** | 6.85 | **0.96** | 0.039 | 704 | 268 | **88** | 124 |
+| Gemma 12B w4a16 @ L4 | 4.70 | 0.96 | 0.057 | 704 | 270 | 91 | 128 |
+| Gemma 12B bf16 @ L40S | 18.3 | 2.21 | 0.034 | 1,615 | 606 | 189 | 273 |
+| Qwen 9B fp8 @ L4 | 8.79 | 0.96 | 0.030 | 704 | 266 | 86 | 122 |
+
+Scale-to-zero on the 2025 request times: a 60 s idle window gives 66 billed hours and 924 cold starts a month; 5 min gives 82 h and 353; 15 min gives 120 h and 204; 30 min gives 163 h and 153. Data: `reports/serving/ocs_traffic_cost_2025_measured.json`; the first estimate, made before Step 3, is in `ocs_traffic_cost_2025.json`.
 
 **How each column is computed:**
-- Scale-to-zero = billed warm hours from the 2025 request times for that idle window, plus 60 s billed per cold start, plus busy time.
+- Scale-to-zero = billed warm hours from the 2025 request times for that idle window, plus 110 s billed per cold start, plus busy time.
 - The working-hours column is 217 warm hours a month, plus scale-to-zero for the 67% of rows that fall outside them.
 - The months vary from 61 k to 631 k rows, but the scale-to-zero cost follows the number of bursts more than the number of rows.
 
 **Readings:**
-- Scale-to-zero on an L4 with an 8-bit model costs about **$80/month at a 5-minute idle window**, or $50–60 at 60 s. The catch is ~350 cold starts a month (~900 at 60 s), and each one makes the first chunk of a user's upload wait.
+- Scale-to-zero on an L4 with the 8-bit Gemma costs about **$88/month at a 5-minute idle window**, plus about 4 cents per 1,000 responses. The catch is ~350 cold starts a month, each about 2 minutes (section 6), which the first chunk of a user's upload waits for.
 - A weekday working-hours warm pool costs 3× more and still leaves two thirds of the traffic on cold starts. OCS users are spread across time zones and weekends.
-- The cheaper way to hide cold starts is to have OCS call `ping` when someone opens the LLM scoring page, and to keep the snapshot restore fast.
+- Bf16 on an L40S is 2.7× faster and agrees best with the eval, at 2.1× the monthly cost.
 
 ## 5. Serverless per-token LoRA hosting
 
@@ -147,30 +153,85 @@ Checked 2026-12-18; no accounts were created. **No provider serves a custom LoRA
 
 Even where serverless LoRA exists, OpenAI-style APIs return at most top-20 logprobs at generated positions and usually no prompt logprobs. That is not enough for the 41-candidate readout. It would need five calls per response, each with `echo` prompt logprobs plus logprobs for the ten digit tokens (≈ 100 tokens × 5 per response). Self-hosting on Modal is the only route found with no idle cost beyond the scale-to-zero window.
 
-## 6. Step 3 plan and estimate
+## 6. Step 3 measurements (Modal, 2026-12-18)
 
-| step | GPU | est. |
+Raw results are in `reports/serving/`: `bench_*.json` (per-row scores, cold starts, latencies), `reference_*_n500.json` (the transformers reference) and `profile_engine_gemma4_fp8_L4.jsonl`.
+
+**Agreement.** On the same 500 test rows (seed 0), weighted@5 on the 1–5 scale was compared three ways:
+- against the saved paper eval CSV;
+- against a bf16 transformers reference, the eval's own code on the merged weights (`::reference`);
+- against the human targets.
+
+| | vs saved eval: r / RMSE / max abs | top-1 = saved | vs bf16 transformers reference: r / RMSE | vs human targets: r / RMSE (saved eval on the same rows) |
+|---|---|---|---|---|
+| Gemma merged, transformers bf16 (`::reference`) | .9998 / .016 / .17 | 97.6% | – | .842 / .455 (.842 / .455) |
+| Gemma bf16, vLLM, L40S | .9986 / .037 / .24 | 93.6% | .9989 / .034 | .842 / .455 |
+| **Gemma fp8, vLLM, L4** | **.9977 / .048 / .44** | 90.6% | .9977 / .048 | **.843 / .453** |
+| Gemma w4a16, vLLM, L4 | .9963 / .061 / .33 | 86.4% | .9963 / .061 | .842 / .454 |
+| Qwen merged, transformers bf16 (`::reference`) | .9988 / .034 / .24 | 96.4% | – | – |
+| Qwen fp8, vLLM, L4 | .9983 / .039 / .29 | 93.6% | .9986 / .037 | .825 / .472 (.826 / .471) |
+
+- **The merge is exact:** the transformers reference reproduces the paper's scores at r .9998.
+- **Neither vLLM nor quantization changes accuracy against the human scores.** Every served variant is within ±.001 r of the saved eval on the same rows.
+- **Row-level drift is the expected size.** It is the near-tie flip described in the speedup report, section 4: a candidate moving in or out of the top five.
+- **Batch composition alone moves single rows too:** up to .27 in weighted@5 for the same fp8 model on the same rows.
+- **Readout path:** all 500 rows took the factored readout.
+
+**Speed** (1,000 test rows, seed 1):
+
+| | warm, one response (median of 10) | 1,000 rows in one call | 1,000 rows as OCS sends them (50 × 20, sequential) |
+|---|---|---|---|
+| Gemma fp8, L4 | 0.37 s | 146 s (6.85 rows/s) | 156 s |
+| Gemma w4a16, L4 | 0.38 s | 213 s (4.70 rows/s) | 223 s |
+| Gemma bf16, L40S | 0.19 s | 55 s (18.3 rows/s) | 62 s |
+| Qwen fp8, L4 | 0.29 s | 114 s (8.79 rows/s) | 121 s |
+
+**Where the time goes** (`profile_engine`, Gemma fp8, L4, 1,000 rows):
+- the full readout took 152 s;
+- the same 5,000 requests without prompt logprobs took 129 s;
+- 1,000 plain one-token prompts took 25 s.
+
+So the cost is prefill: each response's five requests recompute the ~80-token prompt. The prefix cache did not help in vLLM 0.35. Running each prompt once first ("warm prefix"), globally or in chunks of 64 or 128 rows, was slower: 180–184 s against 153–158 s. That is why it is off. 8 CPU cores instead of 2 changed nothing. A readout that prefilled each prompt once would be up to ~5× faster; that is the next optimisation, if large files matter.
+
+**Cold starts.** These are end-to-end ping times after the container had scaled to zero: Modal scheduling plus load plus restore.
+
+| | cold starts (s) | of which restored from a GPU snapshot |
 |---|---|---|
-| image builds (vLLM, llm-compressor, trainer pins) | CPU | ~$0.5 |
-| `merge` Gemma + Qwen | CPU 8c/64 GiB, ~20 min each | ~$0.6 |
-| `quantize` fp8 + w4a16 for Gemma (and fp8 for Qwen) | A100-80GB, ~1.5 h total | ~$5 |
-| `reference` 500 rows, both models | A100-80GB, ~10 min each | ~$1 |
-| deploy + bench: Gemma fp8 and w4a16 on L4 (snapshot and no-snapshot), Gemma bf16 on L40S, Qwen fp8 on L4 | ~3 h container time | ~$4 |
-| retries / debugging margin (first runs of llm-compressor on Gemma 4 and of vLLM GPU snapshots are the risks) | | ~$8 |
-| **total** | | **~$20; suggested cap $25** |
+| Gemma fp8, L4, snapshot deploy (2 deploys, 11 cold starts) | 14.7, 22.5; the others 105–196, median 114 | 2 of 11 |
+| Gemma fp8, L4, snapshot deploy with 64 GiB | 103–136, median 106 | 0 of 8 (all loaded fresh: `engine_age_s` ≈ 5.5) |
+| Gemma fp8, L4, **no snapshot** | 225 (first: compile caches empty), 127, 93 | – |
+| Gemma w4a16, L4, snapshot | 220, 15.1, 156, 104, 103 | 1 of 5 |
+| Gemma bf16, L40S, snapshot (48 GiB) | 144, 89, 95, 69, 55 | 0 of 5 |
+| Qwen fp8, L4, snapshot | 284, 242, 13.0, 271, 246 | 1 of 5 |
 
-Measurements to fill in:
-- cold start with and without snapshot (3 each);
-- warm latency for one response;
-- 1,000 rows in one call and as OCS sends them (50 × 20);
-- agreement on 500 rows, quantized vs bf16 vs the saved CSV (r, RMSE, top-1).
+- **GPU snapshot restores are fast but rare.** Modal's GPU snapshots (alpha) restored in **13–23 s**, but only 4 times in 34 cold starts on snapshot deploys. Every other start loaded vLLM from the volume (~70 s of engine load) on top of scheduling.
+- **The restore failures:** one restore failed with exit code 137 and Modal fell back to "no snapshots". Raising memory to 64 GiB did not help; that run created new snapshots on every start and restored none.
+- **Without snapshots**, a Gemma fp8 cold start settles at about **1.5–2 minutes** once the torch-compile cache on the volume is warm. The very first start of a new image is longer.
+- **Qwen 3.5's fresh starts are about 4 minutes.**
+- **Before the FlashInfer fix**, the first container took 373 s.
 
-All apps are stopped afterwards (`modal app stop ocsai2-serve` and `ocsai2-serve-nosnap`).
+**Spend** (Modal billing for apps named `ocsai2-serve*`, 2026-12-18): **about $5.2**: $4.37 billed through 16:00 UTC, plus about $0.8 estimated for the last run (the 64 GiB cold-start test, 15:55–16:16 UTC), which had not posted yet. The cap was $25. Each app started for Step 3 was stopped afterwards: `ocsai2-serve`, `-nosnap`, `-l40s`, `-mem64`, and the ephemeral merge, quantize, reference and profile runs. The volumes `ocsai2-serving` (merged and quantized weights, ~78 GB: about $7/month at $0.09/GiB, or nothing if the 1 TiB/month free allowance on the pricing page applies; unverified) and `ocsai2-serving-cache` (HF and compile caches) remain. `ocsai2-open-ladder` was only read.
 
-## 7. Recommendation (provisional, pending Step 3)
+## 7. Recommendation
 
-1. **Serve Gemma 4 12B, 8-bit (fp8), on one L4, scaled to zero with a 5-minute idle window and GPU snapshots:** about $80/month at 2025 volumes, plus ~$0.03 per 1,000 responses of compute. Add a `ping` from OCS's scoring page, so most users never see a cold start. Keep the w4a16 copy if fp8 does not fit with the snapshot memory, or if Step 3 shows L4 throughput is short.
-2. **Keep Qwen 3.5 9B as the fallback**: r .802 vs Gemma's .816. It fits an L4 even in bf16.
-3. **Before switching OCS's default `ocsai2`, train the all-data open model**: the current adapters reproduce `ocsai2-paper`, not production's all-data `ocsai2`. It must be served by 2027-01-14.
-4. **Skip the working-hours warm pool** unless cold starts measure badly. It triples the bill and covers only a third of the traffic.
-5. **Integration (not done; OCS was read only):** add an ocsai-py interface that POSTs `{"rows": [{"system", "user"}]}` (the `Ocsai2_Prompter` output) to `web_score`, and maps `weighted5 × 10` / `top × 10` to Ocsai 2's 10–50 scale. OCS's existing cache then stops repeats from reaching the GPU.
+1. **Serve Gemma 4 12B fp8 on one L4, scaled to zero, without GPU snapshots for now:**
+   - deploy with `OCSAI_VARIANT=gemma4_12b/fp8 OCSAI_GPU=L4 OCSAI_SNAPSHOT=0 OCSAI_SCALEDOWN_S=300`;
+   - cost: about **$88/month** at 2025 volumes, plus ~4 cents per 1,000 responses;
+   - quality: same as the paper eval against human scores (r .843 vs .842 on 500 rows);
+   - why no snapshots: restores worked 4 times in 34, so they mostly add memory cost. Turn them on again (`OCSAI_SNAPSHOT=1`) once Modal's GPU snapshots leave alpha; a restore is 13–23 s.
+2. **Hide the ~2-minute cold start.**
+   - OCS should call `web_ping` when someone opens the LLM scoring page or picks the model. By the time a file is chosen and parsed, the container is usually up.
+   - A 15-minute idle window instead of 5 costs ~$36/month more and cuts cold starts from ~350 to ~200 a month.
+   - Skip the working-hours warm pool: it triples the bill and covers only a third of the traffic.
+3. **If large files feel slow, use bf16 on an L40S instead.** It is 2.7× faster (1,000 rows in about a minute instead of 2.5), agrees best with the eval, and costs about $189/month.
+   - The cheaper fix is a one-prefill readout (section 6), which should bring the L4 close to that speed.
+   - w4a16 saves nothing on an L4 and is slower and slightly less faithful, so skip it.
+4. **Keep Qwen 3.5 9B fp8 as the fallback:** pooled r .802 against Gemma's .816. It is slightly faster on an L4, but its fresh starts are ~4 minutes.
+5. **Before switching OCS's default `ocsai2`, serve the all-data Gemma run.**
+   - The current adapters reproduce `ocsai2-paper`, not production's all-data `ocsai2`.
+   - The all-data run started in parallel on its own volume path. When it finishes: `modal run scripts/serving/ocsai2_vllm_modal.py::merge` and `::quantize --scheme fp8` with a new `MODELS` entry for its adapter path, then deploy.
+   - It must be live before 2027-01-14.
+6. **Integration (not done; OCS was read only):**
+   - add an ocsai-py interface that POSTs `{"rows": [{"system", "user"}]}` (the `Ocsai2_Prompter` output) to `web_score`, with Modal proxy-auth headers;
+   - map `weighted5 × 10` / `top × 10` to Ocsai 2's 10–50 scale;
+   - OCS's existing cache then stops repeats from reaching the GPU.

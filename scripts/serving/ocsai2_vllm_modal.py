@@ -1,7 +1,7 @@
 """Serve the open Ocsai 2 models (Gemma 4 12B and Qwen 3.5 9B, LoRA r64, run appb-20261217) on
 Modal with vLLM, scaled to zero, with the paper eval's weighted@5 readout.
 
-Nothing here has been run yet (written 2026-12-18; Modal spend needs Peter's cap). The steps:
+Run end to end on 2026-12-18 (results: reports/2026-12-18-ocsai2-open-serving.md). The steps:
 
     S=scripts/serving/ocsai2_vllm_modal.py
     # 1. merge each LoRA adapter into its base (CPU container; writes /models/<model>/bf16)
@@ -21,7 +21,9 @@ Deploy-time settings (environment variables read when the app is deployed):
 - `OCSAI_VARIANT` (default `gemma4_12b/fp8`): `<model>/<bf16|fp8|w4a16>`, a folder on the volume.
 - `OCSAI_GPU` (default `L4`): any Modal GPU name. bf16 Gemma 12B needs 48 GB (L40S, A100).
 - `OCSAI_SCALEDOWN_S` (default 300): idle seconds before a container stops (Modal: 2 s to 1 h).
-- `OCSAI_SNAPSHOT` (default 1): CPU + GPU memory snapshots (GPU snapshots are alpha on Modal).
+- `OCSAI_SNAPSHOT` (default 1): CPU + GPU memory snapshots (GPU snapshots are alpha on Modal; on
+  2026-12-18 they restored in 13-23 s but only on 4 of 34 cold starts, so deploy with 0 for now).
+- `OCSAI_MEMORY_MB` (default 0 = 32 GiB with snapshots, 48 GiB for bf16, 16 GiB without).
 - `OCSAI_WARM_CRON` (default empty = off): e.g. `0 8 * * 1-5|0 18 * * 1-5` holds one warm
   container from the first cron to the second (timezone `OCSAI_WARM_TZ`, default America/Denver).
 - `OCSAI_APP` (default `ocsai2-serve`): the app name, so a no-snapshot copy can sit beside it.
@@ -44,7 +46,8 @@ from pathlib import Path
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[2]
+_HERE = Path(__file__).resolve()
+ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/root")  # in the container: /root
 APP_NAME = os.environ.get("OCSAI_APP", "ocsai2-serve")
 VARIANT = os.environ.get("OCSAI_VARIANT", "gemma4_12b/fp8")
 GPU = os.environ.get("OCSAI_GPU", "L4")
@@ -53,6 +56,7 @@ SNAPSHOT = os.environ.get("OCSAI_SNAPSHOT", "1") == "1"
 WARM_CRON = os.environ.get("OCSAI_WARM_CRON", "")
 WARM_TZ = os.environ.get("OCSAI_WARM_TZ", "America/Denver")
 MAX_CONTAINERS = int(os.environ.get("OCSAI_MAX_CONTAINERS", "2"))
+MEMORY_MB = int(os.environ.get("OCSAI_MEMORY_MB", "0"))  # 0: the defaults below
 
 MODELS = {
     "gemma4_12b": {"base": "google/gemma-4-12B-it", "adapter": "/appb-20261217/gemma4_12b_lora64/out/model-best",
@@ -64,6 +68,12 @@ MODELS = {
 # Qwen 3.5's tiny linear-attention gate projections (32 outputs; too narrow for the 4-bit kernels).
 QUANT_IGNORE = ["lm_head", "re:.*(vision|audio|visual|multi_modal_projector|embed_vision|embed_audio).*",
                 "re:.*in_proj_a$", "re:.*in_proj_b$"]
+
+# The container re-imports this file without the deploy shell's environment: pass the settings in.
+SETTINGS_ENV = {"OCSAI_APP": APP_NAME, "OCSAI_VARIANT": VARIANT, "OCSAI_GPU": GPU,
+                "OCSAI_SCALEDOWN_S": str(SCALEDOWN_S), "OCSAI_SNAPSHOT": "1" if SNAPSHOT else "0",
+                "OCSAI_WARM_CRON": WARM_CRON, "OCSAI_WARM_TZ": WARM_TZ, "OCSAI_MAX_CONTAINERS": str(MAX_CONTAINERS),
+                "OCSAI_MEMORY_MB": str(MEMORY_MB)}
 
 app = modal.App(APP_NAME)
 ladder = modal.Volume.from_name("ocsai2-open-ladder")                       # adapters + data (read)
@@ -98,7 +108,10 @@ vllm_image = _with_ocsai(
     .entrypoint([])
     .uv_pip_install("vllm==0.35.0", "pandas>=2.2", "fastapi[standard]")
     .env({"HF_HOME": "/cache/hf", "VLLM_CACHE_ROOT": "/cache/vllm", "TORCHINDUCTOR_COMPILE_THREADS": "1",
-          "VLLM_SERVER_DEV_MODE": "1"}))
+          "VLLM_SERVER_DEV_MODE": "1",
+          # temperature 0, one token: no need for FlashInfer's sampler, whose JIT build took minutes
+          # on every fresh container; any other FlashInfer JIT output is cached on the volume
+          "VLLM_USE_FLASHINFER_SAMPLER": "0", "FLASHINFER_WORKSPACE_BASE": "/cache/flashinfer"}))
 
 
 def _read_json(p: str | Path) -> dict:
@@ -177,8 +190,9 @@ def quantize(model: str = "gemma4_12b", scheme: str = "fp8", n_calib: int = 512)
                                          **serving["chat_template_kwargs"]) + target_text(r["messages"][-1]["content"])
                  for r in rows[:n_calib]]
         ds = Dataset.from_dict(tok(texts, add_special_tokens=False))
-        oneshot(model=m, dataset=ds, recipe=GPTQModifier(targets="Linear", scheme="W4A16", ignore=QUANT_IGNORE),
-                max_seq_length=384, num_calibration_samples=len(texts))
+        recipe = GPTQModifier(targets="Linear", scheme="W4A16", ignore=QUANT_IGNORE)
+        oneshot(model=m, processor=tok, dataset=ds, recipe=recipe, max_seq_length=384,
+                num_calibration_samples=len(texts))
     else:
         raise ValueError(scheme)
     out.mkdir(parents=True, exist_ok=True)
@@ -215,7 +229,10 @@ def reference(model: str = "gemma4_12b", n: int = 500, seed: int = 0) -> list[di
     df = score_examples(m, tok, "cuda", [rows[i]["messages"] for i in idx],
                         chat_template_kwargs=serving["chat_template_kwargs"], readout="factored", batch_rows=64)
     df.insert(0, "row", idx)
-    return df.to_dict(orient="records")
+    recs = df.to_dict(orient="records")
+    (src.parent / f"reference_n{n}_seed{seed}.json").write_text(json.dumps(recs))
+    store.commit()
+    return recs
 
 
 # ------------------------------------------------------------------ 4. the server (vLLM)
@@ -235,7 +252,9 @@ _WARM = [[{"role": "system", "content": "You are a creativity judge, scoring tes
 
 _cls_kw = dict(image=vllm_image, gpu=GPU, volumes={"/store": store, "/cache": cache}, timeout=900,
                scaledown_window=SCALEDOWN_S, max_containers=MAX_CONTAINERS, min_containers=0,
-               memory=32768 if SNAPSHOT else 16384, cpu=2)
+               # a snapshot holds the slept weights in host memory: bf16 Gemma 12B is ~24 GB
+               memory=MEMORY_MB or ((49152 if VARIANT.endswith("bf16") else 32768) if SNAPSHOT else 16384), cpu=2,
+               env=SETTINGS_ENV)
 if SNAPSHOT:
     _cls_kw.update(enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True})
 
@@ -256,14 +275,16 @@ class Scorer:
         self.tok = AutoTokenizer.from_pretrained(path)
         self.readout = Readout(self.tok)
         self.llm = LLM(**_engine_kwargs(path, snapshot))
-        self.engine = vllm_engine(self.llm, SamplingParams)
+        self.engines = {True: vllm_engine(self.llm, SamplingParams, warm_prefix=True),
+                        False: vllm_engine(self.llm, SamplingParams, warm_prefix=False)}
         self._score(_WARM)  # compile / capture graphs on real shapes before any snapshot
         self.load_seconds = time.time() - t0
+        self.loaded_at = time.time()
 
-    def _score(self, messages_list):
+    def _score(self, messages_list, warm_prefix: bool = False):
         from ocsai.serving.readout import render_prompts
         prompts = render_prompts(self.tok, messages_list, self.serving["chat_template_kwargs"])
-        return self.readout.score(self.engine, prompts)
+        return self.readout.score(self.engines[warm_prefix], prompts)
 
     def _started(self, t0: float, restored: bool):
         self.restored = restored
@@ -290,16 +311,19 @@ class Scorer:
             self._started(t0, restored=False)
 
     @modal.method()
-    def score(self, messages_list: list[list[dict]]) -> dict:
+    def score(self, messages_list: list[list[dict]], warm_prefix: bool = False) -> dict:
         t0 = time.time()
         self.calls += 1
-        rows = self._score(messages_list)
+        rows = self._score(messages_list, warm_prefix)
         return {"scores": rows, "variant": self.variant, "seconds": time.time() - t0,
                 "container_calls": self.calls, "start_seconds": self.start_seconds}
 
     @modal.method()
     def ping(self) -> dict:
         return {"ok": True, "variant": self.variant, "warm_for_s": time.time() - self.started,
+                # seconds since the engine was loaded: much more than warm_for_s means this
+                # container was restored from an older snapshot rather than loaded fresh
+                "engine_age_s": time.time() - self.loaded_at, "load_seconds": self.load_seconds,
                 "container_calls": self.calls, "start_seconds": self.start_seconds,
                 "from_snapshot": self.restored}
 
@@ -315,15 +339,61 @@ class Scorer:
         return self.ping.local()
 
 
+# ------------------------------------------------------------------ diagnostics
+@app.function(image=vllm_image, gpu="L4", cpu=8, memory=32768, timeout=1800, volumes={"/store": store, "/cache": cache})
+def profile_engine(variant: str = "gemma4_12b/fp8", n: int = 1000) -> dict:
+    """Where the scoring time goes: the full readout, the same requests without prompt
+    log-probabilities, and plain one-token prompts (n test rows each), on 8 CPU cores."""
+    import random
+
+    from transformers import AutoTokenizer
+    from vllm import LLM, SamplingParams
+    from vllm.inputs import TokensPrompt
+
+    from ocsai.serving.readout import Readout, render_prompts, vllm_engine
+
+    path = Path("/store") / variant
+    serving = _read_json(path / "serving_info.json")
+    tok = AutoTokenizer.from_pretrained(path)
+    llm = LLM(**_engine_kwargs(path, False))
+    rows = [json.loads(x) for x in open("/store/test_rows.jsonl")]
+    msgs = [rows[i]["messages"][:-1] for i in random.Random(1).sample(range(len(rows)), n)]
+    prompts = render_prompts(tok, msgs, serving["chat_template_kwargs"])
+    ro = Readout(tok)
+    ro.score(vllm_engine(llm, SamplingParams), prompts[:8])  # warm up
+    out, ref = {}, None
+    for name, warm, chunk in (("full_readout", False, 0), ("warm_prefix_chunk64", True, 64),
+                              ("warm_prefix_chunk128", True, 128), ("chunk128_no_warm", False, 128)):
+        t0 = time.time()
+        got = ro.score(vllm_engine(llm, SamplingParams, warm_prefix=warm), prompts, chunk_rows=chunk)
+        out[name + "_s"] = time.time() - t0
+        w5 = [g["weighted5"] for g in got]
+        ref = ref or w5
+        out[name + "_max_abs_vs_full"] = max(abs(x - y) for x, y in zip(w5, ref))
+    reqs = [r for p in ro.plan(prompts) for r in p["requests"]]
+    t0 = time.time()
+    llm.generate([TokensPrompt(prompt_token_ids=r.token_ids) for r in reqs],
+                 SamplingParams(max_tokens=1, temperature=0.0, detokenize=False, logprob_token_ids=ro.digits),
+                 use_tqdm=False)
+    out["5x_requests_no_prompt_logprobs_s"] = time.time() - t0
+    t0 = time.time()
+    llm.generate([TokensPrompt(prompt_token_ids=tok(p, add_special_tokens=False)["input_ids"]) for p in prompts],
+                 SamplingParams(max_tokens=1, temperature=0.0, detokenize=False), use_tqdm=False)
+    out["1x_plain_prompts_s"] = time.time() - t0
+    out["n"] = n
+    print("PROFILE " + json.dumps(out), flush=True)
+    return out
+
+
 # ------------------------------------------------------------------ 5. working-hours warm pool
 if WARM_CRON:
     _on, _off = WARM_CRON.split("|")
 
-    @app.function(schedule=modal.Cron(_on, timezone=WARM_TZ), timeout=60)
+    @app.function(schedule=modal.Cron(_on, timezone=WARM_TZ), timeout=60, env=SETTINGS_ENV)
     def warm_on():
         modal.Cls.from_name(APP_NAME, "Scorer")(variant=VARIANT).update_autoscaler(min_containers=1)
 
-    @app.function(schedule=modal.Cron(_off, timezone=WARM_TZ), timeout=60)
+    @app.function(schedule=modal.Cron(_off, timezone=WARM_TZ), timeout=60, env=SETTINGS_ENV)
     def warm_off():
         modal.Cls.from_name(APP_NAME, "Scorer")(variant=VARIANT).update_autoscaler(min_containers=0)
 
