@@ -542,8 +542,25 @@ def _status(items: dict | None = None) -> dict:
     return st
 
 
-def _set_min_containers(n: int):
-    Scorer().update_autoscaler(min_containers=n)
+def _autoscale_min(cls, n: int, **params) -> int:
+    """Set min_containers on a Scorer instance and return the value Modal reports back.
+
+    Modal deprecated `Function.update_autoscaler()` for `Function.autoscaler.update()`, but a Cls
+    instance has no `.autoscaler` yet, and its own `update_autoscaler()` still calls the deprecated
+    method (modal 1.7.0 to 1.7.2.dev3). So this goes through the instance's service function, the
+    same function the old call changed. Only min_containers is passed: in the new API an explicit
+    None for another field clears it rather than leaving it alone."""
+    cls.hydrate()
+    obj = cls(**params)
+    try:
+        fn = obj._cached_service_function()
+    except AttributeError:  # a later client without the private accessor: the public call still works
+        return obj.update_autoscaler(min_containers=n).min_containers
+    return fn.autoscaler.update(min_containers=n).min_containers
+
+
+def _set_min_containers(n: int) -> int:
+    return _autoscale_min(Scorer, n)
 
 
 def _reconcile() -> str:
@@ -552,7 +569,7 @@ def _reconcile() -> str:
     items = _state_items()
     action = reconcile_action(time.time(), items.get("warm_until"), WARM_CRON)
     if action == "reset":
-        _set_min_containers(0)
+        print(f"reconcile: min_containers={_set_min_containers(0)}", flush=True)
         state.pop("warm_until", None)
     # drop heartbeats of containers that died without their exit hook (older than a day)
     for k, v in items.items():
@@ -673,11 +690,11 @@ if WARM_CRON:
 
     @app.function(schedule=modal.Cron(_on, timezone=WARM_TZ), timeout=60, env=SETTINGS_ENV)
     def warm_on():
-        modal.Cls.from_name(APP_NAME, "Scorer")(variant=VARIANT).update_autoscaler(min_containers=1)
+        _autoscale_min(modal.Cls.from_name(APP_NAME, "Scorer"), 1, variant=VARIANT)
 
     @app.function(schedule=modal.Cron(_off, timezone=WARM_TZ), timeout=60, env=SETTINGS_ENV)
     def warm_off():
-        modal.Cls.from_name(APP_NAME, "Scorer")(variant=VARIANT).update_autoscaler(min_containers=0)
+        _autoscale_min(modal.Cls.from_name(APP_NAME, "Scorer"), 0, variant=VARIANT)
 
 
 @app.local_entrypoint()
