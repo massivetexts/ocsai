@@ -26,6 +26,20 @@ Ask one question: **Modal (cloud GPU, pay per second, nothing to install on a GP
 their own NVIDIA GPU?** If they are unsure, recommend Modal. Also ask which weights to serve:
 a Hugging Face repo id they can read, or a local folder. Note whether the repo is gated or private.
 
+Then which model. "Ocsai 2" is the training method; the models are named for it and their base
+model's size:
+
+- `ocsai2-12B` (Gemma 4 12B, fp8 about 15 GB): runs on a 24 GB GPU. The same model
+  openscoring.du.edu serves. Recommend it unless they ask for the larger one.
+- `ocsai2-31B` (Gemma 4 31B, fp8 about 33 GB): needs a 48 GB or larger GPU (L40S 48 GB, A100 80 GB,
+  H100). openscoring.du.edu does not serve it. Speed is an estimate, not measured: very roughly 7
+  to 10 rows/s on an L40S, 20 to 30 on an H100, with 3 to 4 minute cold starts on Modal.
+
+**The weights are not published yet (link pending).** If the person has no weights, tell them so
+plainly and stop: there is nothing to serve until the release. Once it is out, its Hugging Face
+repo id goes where these steps say `<hf id>`. Use the model's name as the variant label
+throughout (`OCSAI_VARIANT`, `--variant`, `OCSAI2_OPEN_VARIANT`).
+
 ## 2. Check prerequisites
 
 ```bash
@@ -42,7 +56,9 @@ pip install -e .
 ```
 
 Modal path: `pip install modal`. Own-GPU path: `nvidia-smi` must show a GPU with 24 GB or more
-for fp8 weights (about 48 GB for bf16); then `pip install -e ".[serve]" "vllm>=0.35"`.
+for `ocsai2-12B` in fp8 (about 48 GB for bf16), or 48 GB or more for `ocsai2-31B` in fp8 (80 GB for
+bf16); then `pip install -e ".[serve]" "vllm>=0.35"`. If their GPU is too small for the 31B, say so
+and offer the 12B.
 
 ## 3a. Modal: account, login, deploy
 
@@ -60,11 +76,17 @@ for fp8 weights (about 48 GB for bf16); then `pip install -e ".[serve]" "vllm>=0
    modal.com/pricing). It starts on the first request (1.5-2 minutes), and stops after 5 idle
    minutes. A few test calls cost a few cents." Ask whether they want a different GPU or idle
    window (`OCSAI_GPU`, `OCSAI_SCALEDOWN_S`). Deploy only after they agree.
+   For `ocsai2-31B` the numbers differ: an L40S is about $2.20 an hour with CPU and memory, each
+   cold start takes 3 to 4 minutes, and the first one also downloads 33 GB of weights. Say that
+   instead.
 4. Deploy:
 
    ```bash
-   OCSAI_MODEL=<hf id or /store/path> [OCSAI_HF_SECRET=ocsai-hf] \
+   OCSAI_MODEL=<hf id or /store/path> OCSAI_VARIANT=ocsai2-12B [OCSAI_HF_SECRET=ocsai-hf] \
      modal deploy scripts/serving/ocsai2_vllm_modal.py
+   # ocsai2-31B: a 48 GB GPU and more host memory for loading
+   OCSAI_MODEL=<hf id or /store/path> OCSAI_VARIANT=ocsai2-31B OCSAI_GPU=L40S OCSAI_MEMORY_MB=65536 \
+     [OCSAI_HF_SECRET=ocsai-hf] modal deploy scripts/serving/ocsai2_vllm_modal.py
    ```
 
    The output lists two URLs: `...-scorer-web.modal.run` (scoring) and `...-control.modal.run`
@@ -87,8 +109,10 @@ umask 077
 T=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
 printf 'export OCSAI2_SERVER_TOKEN=%s\nexport OCSAI2_OPEN_TOKEN=%s\nexport OCSAI2_OPEN_URL=http://127.0.0.1:8000\n' "$T" "$T" > .ocsai2.env
 chmod 600 .ocsai2.env; unset T
-. ./.ocsai2.env && python scripts/serving/ocsai2_vllm_server.py --model <path or hf id> --port 8000
+. ./.ocsai2.env && python scripts/serving/ocsai2_vllm_server.py --model <path or hf id> --variant ocsai2-12B --port 8000
 ```
+
+For the 31B, use `--variant ocsai2-31B` (on a 48 GB or larger GPU).
 
 Source `.ocsai2.env` again before every client command (step 4 onward), and tell the person it
 holds the token and must not be committed (this repo's `.gitignore` already lists it). The server binds to 127.0.0.1;
@@ -104,11 +128,11 @@ and source it before the smoke test:
 ```bash
 export OCSAI2_OPEN_URL=<scorer URL, or http://127.0.0.1:8000>
 export OCSAI2_OPEN_CONTROL_URL=<control URL>    # Modal only; optional
-export OCSAI2_OPEN_VARIANT=<label>              # what GET /ping reports as "variant"
+export OCSAI2_OPEN_VARIANT=<label>              # what GET /ping reports, e.g. ocsai2-12B or ocsai2-31B
 ```
 
-The variant label is the last part of the model id or folder name unless `OCSAI_VARIANT` was
-set at deploy time. The client refuses a server that reports a different label, so scores from
+The variant label is what `OCSAI_VARIANT` (Modal) or `--variant` (own GPU) set; without it, the
+last part of the model id or folder name. The client refuses a server that reports a different label, so scores from
 different models are never mixed in its cache.
 
 ## 5. Smoke test
