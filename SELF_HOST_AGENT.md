@@ -13,12 +13,14 @@ could run.
   terminal or a `.env` file you do not read back (for example `read -s` in their shell, or an
   editor). Check that a variable is set with `test -n "$VAR" && echo set`, never by echoing it.
 - **Explain the cost and get a yes before anything that bills** (a Modal deploy, a first scoring
-  call, a `/wake`).
+  call, a `/wake`, a warm schedule).
 - Ask the person only for what you cannot do: signing up, logging in through a browser, adding
   a payment method, choosing a GPU or budget, and supplying model weights they have access to.
-- This repo does not include or publish model weights. Do not upload weights anywhere public.
+- This repo does not include model weights; they are on Hugging Face (step 1). Do not upload
+  weights anywhere.
 - Leave the server scaled to zero when you finish (Modal does this on its own after the idle
-  window; do not start polling loops or keep-warm jobs).
+  window). Do not start polling loops. Keep it warm only when the person asks for real-time scoring
+  and has agreed to the hourly cost, and only with the settings in step 7.
 
 ## 1. Choose where it runs
 
@@ -29,16 +31,25 @@ a Hugging Face repo id they can read, or a local folder. Note whether the repo i
 Then which model. "Ocsai 2" is the training method; the models are named for it and their base
 model's size:
 
-- `ocsai2-12B` (Gemma 4 12B, fp8 about 15 GB): runs on a 24 GB GPU. The same model
-  openscoring.du.edu serves. Recommend it unless they ask for the larger one.
-- `ocsai2-31B` (Gemma 4 31B, fp8 about 33 GB): needs a 48 GB or larger GPU (L40S 48 GB, A100 80 GB,
-  H100). openscoring.du.edu does not serve it. Speed is an estimate, not measured: very roughly 7
-  to 10 rows/s on an L40S, 20 to 30 on an H100, with 3 to 4 minute cold starts on Modal.
+- `ocsai2-12B` (Gemma 4 12B, fp8 15 GB, Hugging Face id `massivetexts/ocsai2-12B`): runs on a
+  24 GB GPU. The same model openscoring.du.edu serves. Recommend it unless they ask for another.
+- `ocsai2-12B-paper` (`massivetexts/ocsai2-12B-paper`): the same base trained on the paper's
+  training split only. Only for reproducing the paper's held-out results.
+- `ocsai2-31B` (Gemma 4 31B, fp8 36 GB, `massivetexts/ocsai2-31B`): needs a 48 GB or larger GPU
+  (L40S 48 GB, A100 80 GB, H100). openscoring.du.edu does not serve it. Measured in bulk scoring:
+  10.0 rows/s in fp8 on one L40S with vLLM. An H100 (20 to 30 rows/s) and the 3 to 4 minute cold
+  start on Modal are estimates.
 
-**The weights are not published yet (link pending).** If the person has no weights, tell them so
-plainly and stop: there is nothing to serve until the release. Once it is out, its Hugging Face
-repo id goes where these steps say `<hf id>`. Use the model's name as the variant label
-throughout (`OCSAI_VARIANT`, `--variant`, `OCSAI2_OPEN_VARIANT`).
+**The Hugging Face repositories are private until the release.** Check access before anything
+else: `hf auth whoami` (the person logs in themselves if needed), then
+`hf models info massivetexts/ocsai2-12B`. If that fails with "not found" or "401", the weights are
+not available to this person yet: say so plainly and stop, unless they have a local copy. Use the
+model's name as the variant label throughout (`OCSAI_VARIANT`, `--variant`,
+`OCSAI2_OPEN_VARIANT`).
+
+Ask early whether **someone will be waiting on each score** (a live study, feedback to a
+participant). If so, the default scale-to-zero setup is wrong for them: finish the setup, then do
+step 7.
 
 ## 2. Check prerequisites
 
@@ -71,13 +82,15 @@ and offer the 12B.
    `OCSAI_HF_SECRET=ocsai-hf`.
    Local weights instead: `modal volume create ocsai2-serving` (if it does not exist) and
    `modal volume put ocsai2-serving <folder> /mymodel`; then use `OCSAI_MODEL=/store/mymodel`.
-3. **Explain the cost before deploying**, in these words or similar: "Deploying costs nothing by
-   itself. You pay only while a GPU container runs: about $0.80 an hour on an L4 (check
-   modal.com/pricing). It starts on the first request (1.5-2 minutes), and stops after 5 idle
+3. **Explain the cost before deploying**, in these words or similar: "Deploying costs almost
+   nothing by itself: a small housekeeping job runs every 5 minutes and comes to about $0.15 a day
+   until you stop the app. You pay for the GPU only while a GPU container runs: about $0.96 an
+   hour on an L4 with its CPU and memory (check modal.com/pricing). It starts on the first request (1.5-2 minutes), and stops after 5 idle
    minutes. A few test calls cost a few cents." Ask whether they want a different GPU or idle
    window (`OCSAI_GPU`, `OCSAI_SCALEDOWN_S`). Deploy only after they agree.
-   For `ocsai2-31B` the numbers differ: an L40S is about $2.20 an hour with CPU and memory, each
-   cold start takes 3 to 4 minutes, and the first one also downloads 33 GB of weights. Say that
+   For `ocsai2-31B` the numbers differ: an L40S is about $2.60 an hour with CPU and 64 GiB of
+   memory, each cold start takes an estimated 3 to 4 minutes, and the first one also downloads
+   36 GB of weights. Say that
    instead.
 4. Deploy:
 
@@ -166,7 +179,44 @@ Tell the person, briefly:
 - Where the credentials live (their shell profile or `.env`), and that they should not commit them.
 - How to use it: `top_probs=5` gives weighted@5 with a confidence (as openscoring.du.edu reports);
   `top_probs=0` gives the most likely score.
-- Modal: it scales to zero by itself. To stop it entirely, run `modal app stop ocsai2-serve`.
-  To keep it warm for a session, run `POST $OCSAI2_OPEN_CONTROL_URL/wake` with
-  `{"minutes": 60}` (it bills for that hour and then returns to zero on its own).
+- Modal: the GPU scales to zero by itself. A deployed app still costs about $0.15 a day for its
+  housekeeping job; `modal app stop ocsai2-serve` ends that too (deploy again to bring it back).
 - Own GPU: stop the server process when done.
+
+## 7. Real-time scoring (only if someone waits on each score)
+
+The human guide's section "Real-time scoring without the power-up wait" has the full table. Walk
+the person through this choice:
+
+1. **How often, and for how long?** One session at a known time, fixed lab hours, or any hour of
+   any day.
+2. **State the cost for their case and get a yes.** Per warm hour: about $0.96 for `ocsai2-12B`
+   on an L4, about $2.60 for `ocsai2-31B` on an L40S (Modal list prices of 2026-12-24; check
+   modal.com/pricing). A 3-hour session is about $2.90 or $7.80. Weekdays 08:00-18:00 is about
+   $210 or $565 a month. Always on is about $705 or $1,895 a month.
+3. **Set it up:**
+   - One session: a few minutes before it starts, with `.ocsai2.env` sourced,
+     `curl -s -X POST -H "Modal-Key: $OCSAI2_OPEN_KEY" -H "Modal-Secret: $OCSAI2_OPEN_SECRET" -H 'Content-Type: application/json' -d '{"minutes": 120}' "$OCSAI2_OPEN_CONTROL_URL/wake"`.
+     At most 180 minutes a call; call again to extend. It returns to zero by itself; `POST /sleep`
+     ends it early. Then poll `GET /status` until `"state": "ready"` (do not loop for longer than
+     10 minutes) and run the smoke test once so the first participant does not pay the load.
+   - Fixed hours: redeploy with `OCSAI_WARM_CRON="0 8 * * 1-5|0 18 * * 1-5"` (their hours;
+     `OCSAI_WARM_TZ` for the timezone). Do not also use `/wake` on that app.
+   - Gaps between participants: redeploy with `OCSAI_SCALEDOWN_S=3600`.
+   - Any hour: `OCSAI_WARM_CRON="0 0 * * *|55 23 * * *"`, with the caveats in the human guide.
+     At that cost, ask whether a GPU of their own would be cheaper.
+   - Own GPU: nothing to do. The server is warm while the process runs.
+4. **Several participants at once:** one container scores one request at a time. Raise
+   `OCSAI_MAX_CONTAINERS` if they expect overlap, and say that the extra containers start cold.
+5. **Tell them how to turn it off,** and check it is off when the study ends: `/status` shows
+   `"warm_until": null`, or the warm schedule is removed by a redeploy without `OCSAI_WARM_CRON`.
+
+Two alternatives to mention when they fit:
+
+- An occasional session on openscoring.du.edu itself: an API-key holder can call
+  `POST https://openscoring.du.edu/llm/wake` with `minutes` (default 15, at most 180) a few minutes
+  ahead. The site caps wake windows at 8 hours a day across all users, so it is not for long
+  studies. A request that arrives while the model starts gets a 503 with `"status": "powering_up"`
+  and a `Retry-After` header: wait and retry.
+- English Alternate Uses only: <https://openscoring.du.edu/ocsai/local> scores in the browser at
+  once with small Ocsai 1 models. A different, smaller model; do not mix its scores with Ocsai 2.
