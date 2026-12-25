@@ -7,7 +7,7 @@ self-hosting guide in pull request 5, with a section for people who need real-ti
 
 - Eight private repositories under `massivetexts`: an adapter repository and a merged fp8
   repository for each of the 31B, the two 12B models and Qwen 3.5 9B. Nothing is public.
-  Upload status is in section 2.
+  All uploads finished and were verified by hash (section 2).
 - Every artifact was matched to the run behind its saved scores (section 1). The collapsed
   all-data checkpoint was found and left alone; it was not uploaded.
 - Licences: Gemma 4 and Qwen 3.5 are both Apache 2.0. Nothing extra is required of an adapter or
@@ -25,7 +25,7 @@ Volumes are Modal volumes. Sizes are the weight files. "Scores" are in ocsai-py 
 |---|---|---|---|---|
 | **Gemma 4 31B, paper split** (the paper's headline model) | `/appb-g31-20261218/gemma4_31b_lora64/out/model-best`, step 9,500, 1.96 GB | `fc0c463a031b1c664d1720a386ec80655352ca9c105a6e7b9505e0654c1acf46` | `/gemma4_31b/fp8` (36.1 GB, two files), `/gemma4_31b/bf16` (62 GB) | `ocsai2_lg_gemma4_31b_lora64_eval_weighted5.csv` (+ `_dual_`, `_fullnames_`, `_nolang_`); `open-ladder/appb-g31-20261218/gemma4_31b_lora64/` including `score-only/` |
 | **Gemma 4 12B, paper split** (site: `ocsai2-12B-paper`) | `/appb-20261217/gemma4_12b_lora64/out/model-best`, step 9,500, 1.05 GB | `6ba9159e3475ff2c07e3c17779500add8d1de2dab7ea59f6fb38b488a6f71931` | `/gemma4_12b/fp8` (15.0 GB), `/bf16` (23.9 GB), `/w4a16` (9.8 GB) | `ocsai2_lg_gemma4_12b_lora64_eval_weighted5.csv` (+ `_dual_`); `open-ladder/appb-20261217/gemma4_12b_lora64/` |
-| **Gemma 4 12B, all data** (site: `ocsai2-12B`), lr 3e-5 | `/all-g12b-lr3e5-20261218/gemma4_12b_lora64_all/out/model`, final step 10,674, 1.05 GB. Local copy: `~/workprojects/ml-runs/ocsai2-open-ladder/all-g12b-lr3e5-20261218/` | `52b0ec270026c35de6faa7ff527c6e8595e26f5ffc7607f9d8ac866fc009ad09` | `/gemma4_12b_all/fp8` (15.0 GB), `/bf16` (23.9 GB) | `ocsai2_lg_gemma4_12b_lora64_all_insample_eval_weighted5.csv` (in-sample only); `open-ladder/all-g12b-lr3e5-20261218/`; `g12_vs_production_gpt_20261221.json` |
+| **Gemma 4 12B, all data** (site: `ocsai2-12B`), lr 3e-5 | `/all-g12b-lr3e5-20261218/gemma4_12b_lora64_all/out/model`, final step 10,674, 1.05 GB (plus a local copy on the Mac Mini) | `52b0ec270026c35de6faa7ff527c6e8595e26f5ffc7607f9d8ac866fc009ad09` | `/gemma4_12b_all/fp8` (15.0 GB), `/bf16` (23.9 GB) | `ocsai2_lg_gemma4_12b_lora64_all_insample_eval_weighted5.csv` (in-sample only); `open-ladder/all-g12b-lr3e5-20261218/`; `g12_vs_production_gpt_20261221.json` |
 | **Qwen 3.5 9B, paper split** | `/appb-20261217/qwen35_9b_lora64/out/model-best`, step 8,000, 0.69 GB | `b0b81810b4c2173e5394b7cafa4f607914d91d092a53f213d3e68f640b8c5a9a` | `/qwen35_9b/fp8` (11.0 GB), `/bf16` (17.9 GB) | `ocsai2_lg_qwen35_9b_lora64_eval_weighted5.csv` (+ `_dual_`); `open-ladder/appb-20261217/qwen35_9b_lora64/` |
 
 **How each artifact was matched to its scores**
@@ -119,9 +119,16 @@ These match the paper's `figures/open_models_metrics.csv`. Per-language figures 
 from the paper's `figures/rmse_audit_by_language.csv`. The all-data 12B card cites its paper-split
 twin and says so, and notes that the twin used learning rate 5e-5 where the all-data run used 3e-5.
 
-**Not run.** The code examples in the cards follow the evaluation and serving code paths, but no
-GPU was used today, so they have not been executed against the Hub copies. A first load from the
-Hub (a few cents on an L4) is the one check left before the release.
+**Checked without a GPU.** The card's example prompt was rendered with each uploaded tokenizer and
+chat template and `enable_thinking=False`: all four end with the `prompt_tail` that training
+recorded, and the candidates `1.0`, `4.3` and `5.0` are three tokens each, as the readout assumes.
+
+**Not run.** No GPU was used today, so the code examples have not loaded the weights from the Hub.
+A first load from the Hub (a few cents on an L4) is the one check left before the release.
+
+**Qwen cards.** The two Qwen 3.5 9B cards are on Hugging Face (private) but are left out of
+`docs/model-cards/` in this public repository until it is decided whether that model is released.
+The generator still has its entry.
 
 ## 3. What is still missing for a public release
 
@@ -222,7 +229,7 @@ named `ocs-online`, which is a different repository). Docs only, no code.
 - `SELF_HOST_AGENT.md`: the model list with ids, an access check for the private repositories, the
   corrected costs, and a new step 7 that walks someone through a real-time setup. The rule
   against keep-warm jobs now allows them when the person asks and agrees to the cost.
-- `docs/model-cards/`: the eight cards and their generator.
+- `docs/model-cards/`: the six Gemma cards and the generator.
 - This report.
 
 Costs of a warm container, from today's list prices (GPU + 2 cores + memory):
@@ -247,7 +254,8 @@ deploy. Say if you want it.
   (`scripts/serving/ocsai2_vllm_modal.py`, `schedule=modal.Period(minutes=5)`, 0.25 core, 512 MiB).
   The app logs show `reconcile: reset` every 5 minutes. Sampling `modal container list` showed one
   container per app starting on each 5-minute mark and living about 120 seconds, although the
-  function finishes in under a second.
+  function finishes in under a second. The logs of one such container, read while it was alive,
+  contain only `reconcile:` lines, so it is this function and not `control`.
 - **The arithmetic matches the bill.** 288 runs a day at 120 s is 40% of the day: 0.25 core at
   $0.0000131 is $0.113 and 0.5 GiB at $0.00000222 is $0.038, $0.15 together. Yesterday's bill for
   `ocsai2-serve`: CPU $0.114, memory $0.039.
@@ -256,9 +264,11 @@ deploy. Say if you want it.
   window and what resets `min_containers` if a `/wake` call fails half way, so removing it risks a
   GPU left on. It does not take part in waking: `/wake`, `/warm` and a scoring request start the
   model by themselves, so the wake path would not slow down. Cheaper options, none tested:
-  - give `reconcile` a short `scaledown_window` (Modal allows 2 s). The container would live a
-    few seconds per run in place of two minutes, which should cut the cost by most of an order of
-    magnitude, to a cent or two a day. This is the one I would try first;
+  - give `reconcile` a short `scaledown_window` (Modal allows 2 s). If the two minutes are idle
+    time after the call, as they appear to be, the container would live a few seconds per run and
+    the cost would fall to a cent or two a day. I could not confirm where the 120 seconds come
+    from: `reconcile` sets no idle window and Modal's default is 60 seconds, so try this on a test
+    app and watch the container before relying on it;
   - run it every 15 minutes: a third of the cost, and a wake window can then overrun by up to 15
     minutes of GPU time (about $0.24 on an L4);
   - true zero: drop the cron and reconcile from the `control` endpoint when it is called, plus a
@@ -294,13 +304,11 @@ Read from `ocs-online-js` (`origin/main` at 018a641, 2026-12-22) and the live si
   pricing page lists egress at $0.04 per GiB with a plan allowance, and yesterday's bill shows a
   "Network Egress" line on an app. If volume downloads are billed in full that is at most about
   **$3.40**. Modal's billing report for 2026-12-24 (UTC), the day of the downloads, shows no egress line and no charge other than the two serving apps' usual $0.15 each, so nothing was billed as far as the report shows.
-- The home uplink (about 37 Mbps) was busy from about 11:20 to 17:35 MST while the uploads ran.
 
-## 10. Housekeeping
+## 10. Notes
 
-- Staging files are under `/tmp/ocsai_hf` and `/tmp/ocsai_inv` on the Mini (outside the synced
-  folders). The large weight files were removed after each verified upload; the adapters (7.4 GB)
-  remain there and can be deleted.
-- A worktree for this branch is at `ocsai-py/_worktrees/ocsai-py/ocsai2-hf-release`.
 - The Hugging Face token was used in place through the existing login. It was not printed, copied
   or sent to Modal.
+- Temporary copies of the adapters (7.4 GB) are in a temporary folder on the Mac Mini, outside
+  the synced folders, and can be deleted. The large merged files were removed after each verified
+  upload.

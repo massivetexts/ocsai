@@ -43,7 +43,8 @@ person waiting on single requests:
 | the same run | H200 | 39,258 longer prompts (mean 160 tokens) | 5.9 rows/s; model load took 1.6 minutes in this run and 3.9 in a shorter one before it |
 
 On the L40S that is 1,000 responses in about 1 minute 40 seconds, and about $0.075 per 1,000
-responses at Modal's price for that container. Speed falls as prompts get longer: the second run
+responses on the container that run used (an L40S with 4 CPU cores and 64 GiB, $2.70 an hour; the
+deploy in section A asks for 2 cores, $2.60 an hour). Speed falls as prompts get longer: the second run
 shows it halving when prompts double. For comparison, `ocsai2-12B` measured 6.85 rows/s in fp8 on
 an L4 and 18.3 rows/s in bf16 on an L40S.
 
@@ -76,8 +77,7 @@ OCSAI_MODEL=<hf-org>/<model> modal deploy scripts/serving/ocsai2_vllm_modal.py
 - **Idle cost: about $0.15 a day, not zero.** A deployed app runs a small CPU-only housekeeping
   job (`reconcile`) every 5 minutes, which ends keep-warm windows and makes sure the GPU is
   released. Each run keeps a quarter-core container alive for about 2 minutes, which comes to
-  about $0.15 a day or $4.50 a month per app at list prices. Modal's monthly free credit
-  covers it on most plans. To pay nothing at all between studies, stop the app
+  about $0.15 a day or $4.50 a month per app at list prices. To pay nothing at all between studies, stop the app
   (`modal app stop ocsai2-serve`) and deploy it again when you need it.
 - **Auth:** both endpoints require Modal proxy auth. Create a token in the Modal dashboard
   (Settings → Proxy Auth Tokens) and give it to the client as `OCSAI2_OPEN_KEY` /
@@ -150,7 +150,7 @@ well under a second (measured for `ocsai2-12B`: 0.37 s on an L4).
 | Warm for one session | `POST <control URL>/wake` with `{"minutes": 120}` (at most 180; call again to extend), a few minutes before the session. It returns to zero by itself. `POST /sleep` ends it early. | a study session at a known time |
 | Warm on a schedule | deploy with `OCSAI_WARM_CRON="0 8 * * 1-5|0 18 * * 1-5"` (start and stop times as cron lines; timezone in `OCSAI_WARM_TZ`, default America/Denver) | lab hours every weekday |
 | Longer idle window | deploy with `OCSAI_SCALEDOWN_S=3600` (one hour, Modal's maximum) | sessions with gaps between participants: it stays up as long as requests come at least hourly |
-| Always on | `OCSAI_WARM_CRON="0 0 * * *|55 23 * * *"` holds one container all day. There is no single always-on switch: the warm period starts at the next midnight after you deploy (send one `/wake` to cover the first day), and between 23:55 and midnight the container can stop if idle and start again. The schedule mechanism was tested by hand for a short period, not for a full day. | a service that must answer at any hour |
+| Always on | `OCSAI_WARM_CRON="0 0 * * *|55 23 * * *"` holds one container all day. There is no single always-on switch: the warm period starts at the next midnight after you deploy (until then the app scales to zero as usual; `/wake` covers at most 180 minutes a call), and between 23:55 and midnight the container can stop if idle and start again. The schedule mechanism was tested by hand for a short period, not for a full day. | a service that must answer at any hour |
 
 Do not mix a warm schedule with `/wake` calls on the same app: the housekeeping job would end the
 schedule's warm period when the wake window ends.
