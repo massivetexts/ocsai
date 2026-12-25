@@ -24,7 +24,7 @@ the prompt format, the score readout and the results. The LoRA adapter alone is 
 repository with `-lora` added to the name (for example `massivetexts/ocsai2-31B-lora`).
 
 **The repositories are public and not gated**, under Apache 2.0: no Hugging Face account or token
-is needed to download them. Each model card's example code was run as written from the Hub on
+is needed to download them. The example code on each merged model's card was run as written from the Hub on
 2026-12-25 (vLLM 0.36.0; the scores matched the saved vLLM 0.35.0 scores at r = .999 or better on
 500 test rows for every model).
 Where a command says `<hf-org>/<model>`, put one of these ids.

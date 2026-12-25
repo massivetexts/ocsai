@@ -1,0 +1,158 @@
+{
+ "date": "2026-12-25",
+ "pass_rule": "card code runs as written; r >= .995 against the saved reference scores, 500 rows",
+ "runs": [
+  {
+   "model": "ocsai2-qwen-9B-paper",
+   "anonymous": false,
+   "gpu": "NVIDIA L4, 23034 MiB",
+   "versions": [
+    "torch==2.14.0",
+    "transformers==5.27.1",
+    "vllm==0.36.0",
+    "90e559b"
+   ],
+   "card_server_line": "python scripts/serving/ocsai2_vllm_server.py --model massivetexts/ocsai2-qwen-9B-paper --variant ocsai2-qwen-9B-paper --port 8000",
+   "ping": {
+    "ok": true,
+    "variant": "ocsai2-qwen-9B-paper",
+    "warm_for_s": 0.15942692756652832,
+    "load_seconds": 446.83455896377563,
+    "container_calls": 0,
+    "api_version": 1
+   },
+   "ready_s": 449.2,
+   "card_python_rc": 0,
+   "card_python_stdout": "     response  originality  confidence\n0  a doorstop         1.32        0.74\n",
+   "score_s": 55.9,
+   "n": 500,
+   "variant": "ocsai2-qwen-9B-paper",
+   "r": 0.9995071344806505,
+   "rmse": 0.021660172873703004,
+   "max_abs": 0.20312969173629636,
+   "mean_diff": 0.001433633850596833,
+   "ok": true,
+   "total_s": 515.9
+  },
+  {
+   "model": "ocsai2-12B-paper",
+   "anonymous": false,
+   "gpu": "NVIDIA L4, 23034 MiB",
+   "versions": [
+    "torch==2.14.0",
+    "transformers==5.27.1",
+    "vllm==0.36.0",
+    "90e559b"
+   ],
+   "card_server_line": "python scripts/serving/ocsai2_vllm_server.py --model massivetexts/ocsai2-12B-paper --variant ocsai2-12B-paper --port 8000",
+   "ping": {
+    "ok": true,
+    "variant": "ocsai2-12B-paper",
+    "warm_for_s": 0.6576840877532959,
+    "load_seconds": 464.3298316001892,
+    "container_calls": 0,
+    "api_version": 1
+   },
+   "ready_s": 467.3,
+   "card_python_rc": 0,
+   "card_python_stdout": "     response  originality  confidence\n0  a doorstop          1.2        0.95\n",
+   "score_s": 75.7,
+   "n": 500,
+   "variant": "ocsai2-12B-paper",
+   "r": 0.9999714595621471,
+   "rmse": 0.005378551086026667,
+   "max_abs": 0.12024385691442419,
+   "mean_diff": -0.00024449514493540646,
+   "ok": true,
+   "total_s": 553.9
+  },
+  {
+   "model": "ocsai2-12B",
+   "anonymous": false,
+   "gpu": "NVIDIA L4, 23034 MiB",
+   "versions": [
+    "torch==2.14.0",
+    "transformers==5.27.1",
+    "vllm==0.36.0",
+    "90e559b"
+   ],
+   "card_server_line": "python scripts/serving/ocsai2_vllm_server.py --model massivetexts/ocsai2-12B --variant ocsai2-12B --port 8000",
+   "ping": {
+    "ok": true,
+    "variant": "ocsai2-12B",
+    "warm_for_s": 2.065065860748291,
+    "load_seconds": 471.9347548484802,
+    "container_calls": 0,
+    "api_version": 1
+   },
+   "ready_s": 476.4,
+   "card_python_rc": 0,
+   "card_python_stdout": "     response  originality  confidence\n0  a doorstop         1.37        0.86\n",
+   "score_s": 77.3,
+   "n": 500,
+   "variant": "ocsai2-12B",
+   "r": 0.999998992940039,
+   "rmse": 0.001035857258025425,
+   "max_abs": 0.00968562115574434,
+   "mean_diff": 5.5745227827074916e-05,
+   "ok": true,
+   "total_s": 564.7
+  },
+  {
+   "model": "ocsai2-31B",
+   "anonymous": false,
+   "gpu": "NVIDIA L40S, 46068 MiB",
+   "versions": [
+    "torch==2.14.0",
+    "transformers==5.27.1",
+    "vllm==0.36.0",
+    "90e559b"
+   ],
+   "card_server_line": "python scripts/serving/ocsai2_vllm_server.py --model massivetexts/ocsai2-31B --variant ocsai2-31B --port 8000",
+   "ping": {
+    "ok": true,
+    "variant": "ocsai2-31B",
+    "warm_for_s": 2.3861517906188965,
+    "load_seconds": 261.54121375083923,
+    "container_calls": 0,
+    "api_version": 1
+   },
+   "ready_s": 265.4,
+   "card_python_rc": 0,
+   "card_python_stdout": "     response  originality  confidence\n0  a doorstop         1.23        0.96\n",
+   "score_s": 43.4,
+   "n": 500,
+   "variant": "ocsai2-31B",
+   "r": 0.9990371427226321,
+   "rmse": 0.030920813596462513,
+   "max_abs": 0.202382950748333,
+   "mean_diff": -0.001698194195920718,
+   "ok": true,
+   "total_s": 314.2
+  },
+  {
+   "model": "ocsai2-12B-paper-lora",
+   "token": false,
+   "versions": [
+    "peft==0.22.0",
+    "torch==2.16.0",
+    "transformers==5.27.1"
+   ],
+   "card_out": [
+    {
+     "weighted5": 1.174,
+     "top5_mass": 0.95,
+     "top": 1.2
+    }
+   ],
+   "card_s": 120.7,
+   "score_s": 77.2,
+   "n": 500,
+   "r": 0.9995020930995289,
+   "rmse": 0.022426271294486662,
+   "max_abs": 0.23679498240327268,
+   "ok": true,
+   "total_s": 199.5
+  }
+ ]
+}

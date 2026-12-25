@@ -31,14 +31,14 @@ a Hugging Face repo id they can read, or a local folder. Note whether the repo i
 Then which model. "Ocsai 2" is the training method; the models are named for it and their base
 model's size:
 
-- `ocsai2-12B` (Gemma 4 12B, fp8 15 GB, Hugging Face id `massivetexts/ocsai2-12B`): runs on a
+- `ocsai2-12B` (Gemma 4 12B, fp8 15 GB, Hugging Face id [`massivetexts/ocsai2-12B`](https://huggingface.co/massivetexts/ocsai2-12B)): runs on a
   24 GB GPU. The same model openscoring.du.edu serves. Recommend it unless they ask for another.
-- `ocsai2-12B-paper` (`massivetexts/ocsai2-12B-paper`): the same base trained on the paper's
+- `ocsai2-12B-paper` ([`massivetexts/ocsai2-12B-paper`](https://huggingface.co/massivetexts/ocsai2-12B-paper)): the same base trained on the paper's
   training split only. Only for reproducing the paper's held-out results.
-- `ocsai2-qwen-9B-paper` (Qwen 3.5 9B, fp8 11 GB, `massivetexts/ocsai2-qwen-9B-paper`): a smaller
+- `ocsai2-qwen-9B-paper` (Qwen 3.5 9B, fp8 11 GB, [`massivetexts/ocsai2-qwen-9B-paper`](https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper)): a smaller
   model on a different base, trained on the paper's training split; runs on a 24 GB GPU and scores
   a little lower than the 12B. openscoring.du.edu does not serve it.
-- `ocsai2-31B` (Gemma 4 31B, fp8 36 GB, `massivetexts/ocsai2-31B`): needs a 48 GB or larger GPU
+- `ocsai2-31B` (Gemma 4 31B, fp8 36 GB, [`massivetexts/ocsai2-31B`](https://huggingface.co/massivetexts/ocsai2-31B)): needs a 48 GB or larger GPU
   (L40S 48 GB, A100 80 GB, H100). openscoring.du.edu does not serve it. Measured in bulk scoring:
   10.0 rows/s in fp8 on one L40S with vLLM. An H100 (20 to 30 rows/s) and the 3 to 4 minute cold
   start on Modal are estimates.

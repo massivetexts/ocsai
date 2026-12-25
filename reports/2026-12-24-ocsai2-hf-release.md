@@ -419,7 +419,9 @@ From Modal's billing report for 2026-12-25, app `ocsai2-loadtest`, GPU, CPU, mem
 
 Every run was an ephemeral app that ended with the run; all seven show as stopped. Nothing was
 deployed, and the two serving apps were not touched. Volumes were mounted read-only and nothing
-on them was changed or deleted.
+on them was changed or deleted. The same day's bill also lists apps named `ocsai2-score-12b-smoke`,
+`ocsai2-score-12b-paper` and `ocsai2-score-12b-all`; they are not from this task and were left
+alone. The result of each passing run is saved in `reports/2026-12-25-ocsai2-loadtest-results.json`.
 
 ### Not done, and why
 
@@ -438,10 +440,11 @@ In `src/content/selfHost.ts`, replace the section "## Getting the model" with:
 The model weights are on Hugging Face, public and under the Apache 2.0 licence. No account is
 needed to download them.
 
-- [massivetexts/ocsai2-12B](https://huggingface.co/massivetexts/ocsai2-12B): the model this site
-  serves, trained on all the data. It runs on a 24 GB GPU.
+- [massivetexts/ocsai2-12B](https://huggingface.co/massivetexts/ocsai2-12B): the model to use
+  for scoring, trained on all the data. This site serves it. It runs on a 24 GB GPU.
 - [massivetexts/ocsai2-12B-paper](https://huggingface.co/massivetexts/ocsai2-12B-paper): the same
   base trained on the paper's training split only, for checking the paper's held-out results.
+  This site serves it too.
 - [massivetexts/ocsai2-31B](https://huggingface.co/massivetexts/ocsai2-31B): the paper's main
   model. It needs a 48 GB GPU, and this site does not serve it.
 - [massivetexts/ocsai2-qwen-9B-paper](https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper):
