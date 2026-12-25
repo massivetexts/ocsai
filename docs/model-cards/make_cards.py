@@ -110,7 +110,7 @@ print(out[["weighted5", "top5_mass", "top"]])   # weighted@5, its confidence, to
 def code_fp8(name, m):
     return f'''```bash
 git clone {REPO} && cd ocsai
-pip install -e ".[serve]" "vllm>=0.35"
+pip install -e ".[serve]" "vllm>=0.35" redis
 export OCSAI2_SERVER_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
 python scripts/serving/ocsai2_vllm_server.py --model {ORG}/{name} --variant {name} --port 8000
 ```

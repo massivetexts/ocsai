@@ -41,7 +41,7 @@ Because the score is three tokens, the five most likely next tokens are not the 
 
 ```bash
 git clone https://github.com/massivetexts/ocsai && cd ocsai
-pip install -e ".[serve]" "vllm>=0.35"
+pip install -e ".[serve]" "vllm>=0.35" redis
 export OCSAI2_SERVER_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
 python scripts/serving/ocsai2_vllm_server.py --model massivetexts/ocsai2-12B --variant ocsai2-12B --port 8000
 ```

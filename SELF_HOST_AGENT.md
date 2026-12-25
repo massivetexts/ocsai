@@ -71,7 +71,7 @@ pip install -e .
 
 Modal path: `pip install modal`. Own-GPU path: `nvidia-smi` must show a GPU with 24 GB or more
 for `ocsai2-12B` in fp8 (about 48 GB for bf16), or 48 GB or more for `ocsai2-31B` in fp8 (80 GB for
-bf16); then `pip install -e ".[serve]" "vllm>=0.35"`. If their GPU is too small for the 31B, say so
+bf16); then `pip install -e ".[serve]" "vllm>=0.35" redis`. If their GPU is too small for the 31B, say so
 and offer the 12B.
 
 ## 3a. Modal: account, login, deploy

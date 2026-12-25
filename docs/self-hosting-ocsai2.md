@@ -101,7 +101,7 @@ weights need about 48 GB. `ocsai2-31B` needs 48 GB or more for fp8 (L40S 48 GB, 
 and an 80 GB GPU for bf16. Only the fp8 weights are published.
 
 ```bash
-pip install -e ".[serve]" "vllm>=0.35"
+pip install -e ".[serve]" "vllm>=0.35" redis
 export OCSAI2_SERVER_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
 python scripts/serving/ocsai2_vllm_server.py --model <path or hf id> --variant ocsai2-12B --port 8000
 # or the 31B, on a 48 GB+ GPU:
