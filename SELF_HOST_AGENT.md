@@ -35,6 +35,9 @@ model's size:
   24 GB GPU. The same model openscoring.du.edu serves. Recommend it unless they ask for another.
 - `ocsai2-12B-paper` (`massivetexts/ocsai2-12B-paper`): the same base trained on the paper's
   training split only. Only for reproducing the paper's held-out results.
+- `ocsai2-qwen-9B-paper` (Qwen 3.5 9B, fp8 11 GB, `massivetexts/ocsai2-qwen-9B-paper`): a smaller
+  model on a different base, trained on the paper's training split; runs on a 24 GB GPU and scores
+  a little lower than the 12B. openscoring.du.edu does not serve it.
 - `ocsai2-31B` (Gemma 4 31B, fp8 36 GB, `massivetexts/ocsai2-31B`): needs a 48 GB or larger GPU
   (L40S 48 GB, A100 80 GB, H100). openscoring.du.edu does not serve it. Measured in bulk scoring:
   10.0 rows/s in fp8 on one L40S with vLLM. An H100 (20 to 30 rows/s) and the 3 to 4 minute cold
@@ -83,7 +86,7 @@ and offer the 12B.
    Local weights instead: `modal volume create ocsai2-serving` (if it does not exist) and
    `modal volume put ocsai2-serving <folder> /mymodel`; then use `OCSAI_MODEL=/store/mymodel`.
 3. **Explain the cost before deploying**, in these words or similar: "Deploying costs almost
-   nothing by itself: a small housekeeping job runs every 5 minutes and comes to about $0.15 a day
+   nothing by itself: a small housekeeping job runs every 5 minutes and comes to about $0.05 a day
    until you stop the app. You pay for the GPU only while a GPU container runs: about $0.96 an
    hour on an L4 with its CPU and memory (check modal.com/pricing). It starts on the first request (1.5-2 minutes), and stops after 5 idle
    minutes. A few test calls cost a few cents." Ask whether they want a different GPU or idle
@@ -179,7 +182,7 @@ Tell the person, briefly:
 - Where the credentials live (their shell profile or `.env`), and that they should not commit them.
 - How to use it: `top_probs=5` gives weighted@5 with a confidence (as openscoring.du.edu reports);
   `top_probs=0` gives the most likely score.
-- Modal: the GPU scales to zero by itself. A deployed app still costs about $0.15 a day for its
+- Modal: the GPU scales to zero by itself. A deployed app still costs about $0.05 a day for its
   housekeeping job; `modal app stop ocsai2-serve` ends that too (deploy again to bring it back).
 - Own GPU: stop the server process when done.
 

@@ -14,7 +14,8 @@ self-hosting guide in pull request 5, with a section for people who need real-ti
   a merged copy beyond the licence text, attribution and a statement of changes (section 4).
 - Pull request 5 now has the repository ids, measured 31B speed, the real-time section, corrected
   prices and the idle cost (section 6).
-- The $0.15 a day per serving app is the `reconcile` cron (section 7).
+- The $0.15 a day per serving app is the `reconcile` cron (section 7) A 2-second idle window on it
+  was tested on a separate app and cuts that to about $0.05; the live apps are not redeployed.
 - Paid compute: none. Possible Modal egress for the volume downloads: see section 9.
 
 ## 1. Inventory
@@ -126,14 +127,13 @@ recorded, and the candidates `1.0`, `4.3` and `5.0` are three tokens each, as th
 **Not run.** No GPU was used today, so the code examples have not loaded the weights from the Hub.
 A first load from the Hub (a few cents on an L4) is the one check left before the release.
 
-**Qwen cards.** The two Qwen 3.5 9B cards are on Hugging Face (private) but are left out of
-`docs/model-cards/` in this public repository until it is decided whether that model is released.
-The generator still has its entry.
+**Qwen 3.5 9B is included** (decided by Peter, 2026-12-24): its two cards are in `docs/model-cards/`
+and the guide lists it.
 
 ## 3. What is still missing for a public release
 
-- **Peter's decisions:** the model list (is Qwen 3.5 9B released?), the names (section 5), and the
-  licence for the fine-tunes. The cards say Apache 2.0, the same as the `ocsai-1-*` repositories;
+- **Peter's decisions:** the model list and names are settled (Qwen 3.5 9B is in; the 31B keeps
+  the short name). Still open: making the repositories public, and the licence for the fine-tunes. The cards say Apache 2.0, the same as the `ocsai-1-*` repositories;
   change it before going public if you want something else.
 - **A load test from the Hub** for each merged repository (not run; needs a GPU, a few cents each
   for the 12B, under a dollar for the 31B).
@@ -194,13 +194,9 @@ Recommendations:
    data) then either replaces `main` under a new tag or, if both must stay servable, takes a
    suffix that says what changed. A version number in the name would also have to change the
    site's model names and cache keys.
-2. **One inconsistency to settle.** `-paper` marks the split-trained 12B, but the 31B is also
-   split-trained and has no suffix. Today that is harmless because there is only one 31B. If an
-   all-data 31B is ever trained, it would want the plain name. Either rename the 31B now to
-   `ocsai2-31B-paper` (the docs, the site's runbook and the variant label already say
-   `ocsai2-31B`, so that is a wider change), or keep `ocsai2-31B` and accept that an all-data
-   31B would need a different name. I would keep `ocsai2-31B`: the paper's headline model
-   should have the short name, and its card states the split.
+2. **The 31B keeps the short name (decided by Peter, 2026-12-24).** `-paper` marks the
+   split-trained 12B and Qwen, but the 31B, also split-trained, stays `ocsai2-31B`. If an all-data
+   31B is trained later it takes `-all` (`ocsai2-31B-all`).
 3. **Non-Gemma bases name the family:** `ocsai2-qwen-9B-paper`. The Gemma models keep the bare
    size because the site already uses those names.
 4. House style differs slightly from `ocsai-1-*` (`ocsai2` with no hyphen). I followed the site.
@@ -208,7 +204,7 @@ Recommendations:
 ## 6. What changed in pull request 5
 
 Branch `organisciak/ocsai2-31b-self-host` in `massivetexts/ocsai` (local `ocsai-py`; the task
-named `ocs-online`, which is a different repository). Docs only, no code.
+named `ocs-online`, which is a different repository). Docs, plus one line of code.
 
 - `docs/self-hosting-ocsai2.md`
   - The model table gives the Hugging Face ids, marked private until the release, and adds
@@ -229,7 +225,8 @@ named `ocs-online`, which is a different repository). Docs only, no code.
 - `SELF_HOST_AGENT.md`: the model list with ids, an access check for the private repositories, the
   corrected costs, and a new step 7 that walks someone through a real-time setup. The rule
   against keep-warm jobs now allows them when the person asks and agrees to the cost.
-- `docs/model-cards/`: the six Gemma cards and the generator.
+- `docs/model-cards/`: the eight cards and the generator.
+- `scripts/serving/ocsai2_vllm_modal.py`: one setting, `scaledown_window=2` on `reconcile` (section 7).
 - This report.
 
 Costs of a warm container, from today's list prices (GPU + 2 cores + memory):
@@ -273,8 +270,15 @@ deploy. Say if you want it.
     minutes of GPU time (about $0.24 on an L4);
   - true zero: drop the cron and reconcile from the `control` endpoint when it is called, plus a
     one-off timer at the end of each wake window. That loses the failsafe when nobody calls.
+- **Tested 2026-12-24 (evening), on Peter's go.** I added `scaledown_window=2` to `reconcile` and
+  deployed the script as a separate app, `ocsai2-serve-idletest` (CPU only; no GPU started). Over
+  three runs its container lived 36 to 38 seconds, against 120 on the two live apps sampled at the
+  same time. That is about $0.05 a day per app in place of $0.15. It does not reach 2 seconds: the
+  rest is the container starting and stopping. The test app is stopped; it cost under a cent. The
+  change is in this pull request. **The two live apps still run the old setting** and pick the
+  change up at their next deploy.
 - **Nothing was changed on the deployed apps.** The guide now tells self-hosters to expect about
-  $0.15 a day per deployed app, and that `modal app stop` ends it.
+  $0.05 a day per deployed app (with the change), and that `modal app stop` ends it.
 - For scale: two apps are $0.30 a day, about $9 a month.
 
 ## 8. Where the site points to this guide
@@ -297,7 +301,8 @@ Read from `ocs-online-js` (`origin/main` at 018a641, 2026-12-22) and the live si
 
 ## 9. Paid items
 
-- **Compute: none.** No GPU, no training, no merge or quantize job, no deploy.
+- **Compute: under one cent.** No GPU, no training, no merge or quantize job. One CPU-only test
+  app ran its housekeeping job for about 20 minutes (section 7).
 - **Hugging Face:** private storage in the `massivetexts` org, about 82 GB. No charge was shown;
   whether the org's plan has a private-storage limit was not checked.
 - **Modal egress, possibly.** About 85 GB was downloaded from Modal volumes to this Mac. Modal's

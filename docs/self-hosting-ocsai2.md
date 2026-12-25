@@ -17,6 +17,7 @@ your own GPU (section B). If someone will be waiting on each score, read
 | `ocsai2-12B` | Gemma 4 12B | all data | [`massivetexts/ocsai2-12B`](https://huggingface.co/massivetexts/ocsai2-12B), 15 GB | 24 GB or more (L4, A10, RTX 3090/4090) | yes |
 | `ocsai2-12B-paper` | Gemma 4 12B | the paper's training split | [`massivetexts/ocsai2-12B-paper`](https://huggingface.co/massivetexts/ocsai2-12B-paper), 15 GB | 24 GB or more | yes |
 | `ocsai2-31B` | Gemma 4 31B | the paper's training split | [`massivetexts/ocsai2-31B`](https://huggingface.co/massivetexts/ocsai2-31B), 36 GB | 48 GB or more (L40S 48 GB, A100 80 GB, H100) | no: run it yourself |
+| `ocsai2-qwen-9B-paper` | Qwen 3.5 9B | the paper's training split | [`massivetexts/ocsai2-qwen-9B-paper`](https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper), 11 GB | 24 GB or more | no: run it yourself |
 
 Each repository holds the merged model in 8-bit (fp8), ready for vLLM, with a model card that gives
 the prompt format, the score readout and the results. The LoRA adapter alone is in a second
@@ -27,8 +28,11 @@ unless your Hugging Face account has been given access, and you can only serve w
 have. The ids will not change at release, so the commands below work as written from that day.
 Where a command says `<hf-org>/<model>`, put one of these ids.
 
-`ocsai2-12B` is the one to use for scoring. `ocsai2-12B-paper` exists so the paper's held-out
+A model trained on the paper's training split only has `-paper` in its name, except `ocsai2-31B`,
+which is the paper's main model and keeps the short name. `ocsai2-12B` is the one to use for scoring. `ocsai2-12B-paper` exists so the paper's held-out
 results can be reproduced: it never saw the test set, and `ocsai2-12B` did.
+`ocsai2-qwen-9B-paper` is the smallest and scores a little lower than the 12B (the model cards give
+the numbers); it measured 8.79 rows/s in fp8 on an L4.
 
 Use the model's name as its variant label (`OCSAI_VARIANT` on Modal, `--variant` on your own GPU,
 and `OCSAI2_OPEN_VARIANT` in the client), so scores from the two models are never mixed in a cache.
@@ -74,11 +78,12 @@ OCSAI_MODEL=<hf-org>/<model> modal deploy scripts/serving/ocsai2_vllm_modal.py
   with its 2 CPU cores and 16 GiB of memory ($0.74 for the GPU alone; prices read from
   [modal.com/pricing](https://modal.com/pricing) on 2026-12-24, so check them). Each start after an
   idle period takes 1.5-2 minutes, which is billed.
-- **Idle cost: about $0.15 a day, not zero.** A deployed app runs a small CPU-only housekeeping
+- **Idle cost: about $0.05 a day, not zero.** A deployed app runs a small CPU-only housekeeping
   job (`reconcile`) every 5 minutes, which ends keep-warm windows and makes sure the GPU is
-  released. Each run keeps a quarter-core container alive for about 2 minutes, which comes to
-  about $0.15 a day or $4.50 a month per app at list prices. To pay nothing at all between studies, stop the app
-  (`modal app stop ocsai2-serve`) and deploy it again when you need it.
+  released. Each run keeps a quarter-core container alive for about 37 seconds (measured), which
+  comes to about $0.05 a day or $1.40 a month per app at list prices. To pay nothing at all
+  between studies, stop the app (`modal app stop ocsai2-serve`) and deploy it again when you need
+  it.
 - **Auth:** both endpoints require Modal proxy auth. Create a token in the Modal dashboard
   (Settings → Proxy Auth Tokens) and give it to the client as `OCSAI2_OPEN_KEY` /
   `OCSAI2_OPEN_SECRET`.
