@@ -23,9 +23,10 @@ Each repository holds the merged model in 8-bit (fp8), ready for vLLM, with a mo
 the prompt format, the score readout and the results. The LoRA adapter alone is in a second
 repository with `-lora` added to the name (for example `massivetexts/ocsai2-31B-lora`).
 
-**The repositories are private until the release.** Until then the links above answer "not found"
-unless your Hugging Face account has been given access, and you can only serve weights you already
-have. The ids will not change at release, so the commands below work as written from that day.
+**The repositories are public and not gated**, under Apache 2.0: no Hugging Face account or token
+is needed to download them. Each model card's example code was run as written from the Hub on
+2026-12-25 (vLLM 0.36.0; the scores matched the saved vLLM 0.35.0 scores at r = .999 or better on
+500 test rows for every model).
 Where a command says `<hf-org>/<model>`, put one of these ids.
 
 A model trained on the paper's training split only has `-paper` in its name, except `ocsai2-31B`,

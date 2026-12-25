@@ -43,10 +43,10 @@ model's size:
   10.0 rows/s in fp8 on one L40S with vLLM. An H100 (20 to 30 rows/s) and the 3 to 4 minute cold
   start on Modal are estimates.
 
-**The Hugging Face repositories are private until the release.** Check access before anything
-else: `hf auth whoami` (the person logs in themselves if needed), then
-`hf models info massivetexts/ocsai2-12B`. If that fails with "not found" or "401", the weights are
-not available to this person yet: say so plainly and stop, unless they have a local copy. Use the
+**The Hugging Face repositories are public and not gated** (Apache 2.0, since 2026-12-25), so no
+Hugging Face login or token is needed. Check that this machine can reach them before anything
+else: `hf models info massivetexts/ocsai2-12B`. If that fails, it is a network problem, not an
+access problem: say so plainly. Use the
 model's name as the variant label throughout (`OCSAI_VARIANT`, `--variant`,
 `OCSAI2_OPEN_VARIANT`).
 

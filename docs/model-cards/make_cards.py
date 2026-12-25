@@ -1,4 +1,4 @@
-"""Write the model cards and NOTICE files for the private Ocsai 2 Hugging Face repos.
+"""Write the model cards and NOTICE files for the Ocsai 2 Hugging Face repos.
 Numbers: r and RMSE recomputed from ocsai-py data/results/ocsai2_lg_<run>_eval_weighted5.csv
 (corrected Silvia targets); per-language from the paper repo's figures/rmse_audit_by_language.csv."""
 import sys
@@ -107,6 +107,10 @@ out = score_examples(model, tok, "cuda", msgs, readout="factored",
 print(out[["weighted5", "top5_mass", "top"]])   # weighted@5, its confidence, top-1
 ```'''
 
+# The load test of 2026-12-25: GPU, r and RMSE against the saved fp8 scores (500 rows).
+LOADTEST = {"ocsai2-12B": ("L4 (24 GB)", ".999999", "0.001"), "ocsai2-12B-paper": ("L4 (24 GB)", ".99997", "0.005"),
+            "ocsai2-qwen-9B-paper": ("L4 (24 GB)", ".9995", "0.022"), "ocsai2-31B": ("L40S (48 GB)", ".9990", "0.031")}
+
 def code_fp8(name, m):
     return f'''```bash
 git clone {REPO} && cd ocsai
@@ -126,7 +130,9 @@ out = Open_Ocsai2_Scorer().originality_df(df, model="ocsai2-open", top_probs=5, 
 print(out[["response", "originality", "confidence"]])   # weighted@5 and its confidence
 ```
 
-The server reads `serving_info.json` in this repository for the chat template setting. Over plain HTTP, `POST /score` with `{{"rows": [{{"system": ..., "user": ...}}]}}` returns `score_5`, `confidence_5`, `top` and the five candidates behind them.'''
+The server reads `serving_info.json` in this repository for the chat template setting. Over plain HTTP, `POST /score` with `{{"rows": [{{"system": ..., "user": ...}}]}}` returns `score_5`, `confidence_5`, `top` and the five candidates behind them.
+
+**Tested versions.** The reference scores for this repository were made with vLLM 0.35.0. On 2026-12-25 the code above was run as written from this repository with vLLM 0.36.0 (torch 2.14.0, transformers 5.27.1) on one {LOADTEST[name][0]}: over 500 test rows its weighted@5 scores matched the saved vLLM 0.35.0 scores at r = {LOADTEST[name][1]}, RMSE = {LOADTEST[name][2]}.'''
 
 def licence(m, kind):
     if m["owner"] == "Google DeepMind":

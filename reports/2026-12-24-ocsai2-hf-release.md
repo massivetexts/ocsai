@@ -1,5 +1,9 @@
 # Ocsai 2 open models: private Hugging Face release and the self-host kit (2026-12-24)
 
+> **Update, 2026-12-25: the eight repositories are now public** (not gated, Apache 2.0), after a
+> load test that all four merged models passed. See section 11. Sections 1 to 10 are the report
+> as written on 2026-12-24, when everything was private.
+
 Task: put every reported open Ocsai 2 model on Hugging Face (private first), and finish the
 self-hosting guide in pull request 5, with a section for people who need real-time scoring.
 
@@ -317,3 +321,138 @@ Read from `ocs-online-js` (`origin/main` at 018a641, 2026-12-22) and the live si
 - Temporary copies of the adapters (7.4 GB) are in a temporary folder on the Mac Mini, outside
   the synced folders, and can be deleted. The large merged files were removed after each verified
   upload.
+
+## 11. Load test and public release (2026-12-25)
+
+Peter approved all four models as named, under Apache 2.0, to go public once a load test passed.
+The pass rule was fixed beforehand: the card's example code runs without edits, and the scores
+correlate at r of at least .995 with the saved fp8 scores for that model.
+
+### Checks before the test (no cost)
+
+- **Commit history, all eight repositories:** two to four commits each, and no file was ever
+  uploaded and then removed. No history rewrite was needed.
+- **Small files, all eight:** no local paths, account or user names, e-mail addresses, tokens or
+  participant responses. Left in, judged harmless: training run names in the cards and NOTICE
+  files (for example `appb-20261217/gemma4_12b_lora64`), and in each merged repository's
+  `serving_info.json` the adapter's volume path and the training file name
+  (`/runs/data/cluster_split_train_lg.jsonl` or `cluster_split_all_lg.jsonl`).
+- **Cards:** each Hub README was byte-identical to the card in `docs/model-cards/`, and none said
+  "private".
+- **Adapters:** each `adapter_config.json` names the right base (`google/gemma-4-31B-it`,
+  `google/gemma-4-12B-it` twice, `Qwen/Qwen3.5-9B`), and every stored weight hash still equals
+  section 1 and section 2.
+
+### A fault the test found, and the fix
+
+The first GPU run (Qwen 3.5 9B) loaded the model and answered, then the card's Python example
+failed: `ModuleNotFoundError: No module named 'redis'`. On `main`, `ocsai.inference` imports the
+Redis cache, and `redis` is only in the `dev` extra, so the card's `pip install -e ".[serve]"`
+did not install it. By the rule this was a fail, so the test stopped with everything private and
+the coordinator was asked. The decision was to fix and rerun from the start:
+
+- the four merged cards and both guides now install `redis` on the same line
+  (`pip install -e ".[serve]" "vllm>=0.35" redis`);
+- pull request 5 makes the import lazy (`ocsai/cache/ocsai_redis_cache.py`), so after the merge
+  the scorers import without `redis`. The cards keep `redis` on the install line because `main`
+  does not have that fix until the merge.
+
+The adapter cards were not affected.
+
+### Results
+
+Each run used the Modal secret `huggingface-secret` attached by name (its token reads the private
+repositories; the value was never read out), and loaded the model **from the Hub by repository
+id** with the card's own lines: the `git clone` and `pip install` at image build, then the card's
+server line and Python example as written. The install resolved to vLLM 0.36.0 (torch 2.14.0,
+transformers 5.27.1); the reference scores were made with vLLM 0.35.0. Then 500 test rows were
+scored through the server and compared with the saved fp8 weighted@5 scores for the same rows.
+
+| Model | GPU | Card code as written | r vs saved fp8 | RMSE vs saved fp8 | Largest difference | Result |
+|---|---|---|---:|---:|---:|---|
+| `ocsai2-qwen-9B-paper` | L4 | ran | .9995 | 0.022 | 0.20 | pass |
+| `ocsai2-12B-paper` | L4 | ran | .99997 | 0.005 | 0.12 | pass |
+| `ocsai2-12B` | L4 | ran | .999999 | 0.001 | 0.01 | pass |
+| `ocsai2-31B` | L40S | ran | .9990 | 0.031 | 0.20 | pass |
+
+- Rows: for the two 12B models and Qwen, the 500 rows of the test split drawn with seed 0 (the
+  rows of the earlier parity and benchmark runs). For the 31B, the 500 rows of its 2026-12-19
+  parity check, against the fp8 scores saved in that check.
+- Reference files: `parity_gemma4_12b_all_fp8_n500_seed0.json`,
+  `bench_gemma4_fp8_L4_snapshot.json`, `bench_qwen35_fp8_L4_snapshot.json` (in
+  `reports/serving/` on the serving branch) and `ensemble/scores_g31/parity.json` on the
+  `ocsai2-serving` volume.
+- Time from container start to a ready server: 449 to 476 s on the L4 (Qwen and the 12B models),
+  265 s on the L40S (31B). That includes the download and vLLM's first start with nothing cached,
+  so it is the first-ever start a self-hoster sees, not the cold start of a deployed app.
+- **Extra, after the release:** the adapter card's code for `ocsai2-12B-paper-lora` was run as
+  written with **no token** on an L40S (peft 0.22.0, torch 2.16.0, transformers 5.27.1), base
+  and adapter both from the Hub. Against the saved bf16 transformers reference for the same 500
+  rows: r = .9995, RMSE = 0.022. The other three adapters were not loaded on a GPU.
+
+### Public release
+
+All eight repositories were set public and not gated on 2026-12-25, after the four passes.
+Checked without a login: every repository page answers 200, every `config.json` or
+`adapter_config.json` answers 200, the licence tag is `apache-2.0`, and every stored weight hash
+equals sections 1 and 2. Each merged card now has a "Tested versions" line with the result above.
+
+- https://huggingface.co/massivetexts/ocsai2-12B and https://huggingface.co/massivetexts/ocsai2-12B-lora
+- https://huggingface.co/massivetexts/ocsai2-12B-paper and https://huggingface.co/massivetexts/ocsai2-12B-paper-lora
+- https://huggingface.co/massivetexts/ocsai2-31B and https://huggingface.co/massivetexts/ocsai2-31B-lora
+- https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper and https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper-lora
+
+### Modal spend (cap $2.00)
+
+From Modal's billing report for 2026-12-25, app `ocsai2-loadtest`, GPU, CPU, memory and egress:
+
+| Run | GPU | Cost |
+|---|---|---:|
+| Access check of the secret, with a timed 11 GB download | none | $0.02 |
+| Qwen 9B, first run (found the `redis` fault) | L4 | $0.17 |
+| Qwen 9B, rerun | L4 | $0.20 |
+| 12B paper | L4 | $0.20 |
+| 12B all-data | L4 | $0.20 |
+| 31B | L40S | $0.25 |
+| Adapter check, 12B paper, no token | L40S | $0.20 |
+| **Total** | | **$1.24** |
+
+Every run was an ephemeral app that ended with the run; all seven show as stopped. Nothing was
+deployed, and the two serving apps were not touched. Volumes were mounted read-only and nothing
+on them was changed or deleted.
+
+### Not done, and why
+
+- **Site:** not changed, as instructed. Replacement text is below.
+- **Three of the four adapters on a GPU:** not required; one was loaded as the extra.
+- **Redeploying the two serving apps with the shorter idle window:** still waiting for a go.
+- **Pinning vLLM:** the cards keep `vllm>=0.35` and state the two tested versions.
+
+### Replacement text for the site page `/ocsai/self-host` (for the cutover)
+
+In `src/content/selfHost.ts`, replace the section "## Getting the model" with:
+
+```markdown
+## Getting the model
+
+The model weights are on Hugging Face, public and under the Apache 2.0 licence. No account is
+needed to download them.
+
+- [massivetexts/ocsai2-12B](https://huggingface.co/massivetexts/ocsai2-12B): the model this site
+  serves, trained on all the data. It runs on a 24 GB GPU.
+- [massivetexts/ocsai2-12B-paper](https://huggingface.co/massivetexts/ocsai2-12B-paper): the same
+  base trained on the paper's training split only, for checking the paper's held-out results.
+- [massivetexts/ocsai2-31B](https://huggingface.co/massivetexts/ocsai2-31B): the paper's main
+  model. It needs a 48 GB GPU, and this site does not serve it.
+- [massivetexts/ocsai2-qwen-9B-paper](https://huggingface.co/massivetexts/ocsai2-qwen-9B-paper):
+  the Qwen 3.5 9B model from the paper. It runs on a 24 GB GPU, and this site does not serve it.
+
+Each is the merged model in 8-bit, ready to serve. The LoRA adapter alone is in a second
+repository with `-lora` added to the name. Each model card gives the prompt format, how the score
+is read out, the results and code that runs as written.
+```
+
+In the same file, replace "about $0.80 an hour while it runs, nothing while idle" with
+"about $0.96 an hour while it runs, and about $0.05 a day while idle". The idle figure assumes
+pull request 5 is merged; on `main` today it is about $0.15 a day. Also remove the `TODO(Peter)`
+comment at the top of the file, which this text resolves.

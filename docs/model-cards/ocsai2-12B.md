@@ -59,6 +59,8 @@ print(out[["response", "originality", "confidence"]])   # weighted@5 and its con
 
 The server reads `serving_info.json` in this repository for the chat template setting. Over plain HTTP, `POST /score` with `{"rows": [{"system": ..., "user": ...}]}` returns `score_5`, `confidence_5`, `top` and the five candidates behind them.
 
+**Tested versions.** The reference scores for this repository were made with vLLM 0.35.0. On 2026-12-25 the code above was run as written from this repository with vLLM 0.36.0 (torch 2.14.0, transformers 5.27.1) on one L4 (24 GB): over 500 test rows its weighted@5 scores matched the saved vLLM 0.35.0 scores at r = .999999, RMSE = 0.001.
+
 ## Results
 
 This model was trained on all of the data, including the test set, so it has **no held-out result of its own**. The numbers below are from its paper-split twin, [`massivetexts/ocsai2-12B-paper`](https://huggingface.co/massivetexts/ocsai2-12B-paper): the same base model and method, trained on the training split only (at learning rate 5e-5, where this model used 3e-5). Read them as an estimate for this model, not a measurement of it.
