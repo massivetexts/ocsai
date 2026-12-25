@@ -19,7 +19,7 @@ Scores are on a 1 to 5 scale.
 | `data/validation.parquet` | 4,744 | Original-language responses only |
 | `data/test.parquet` | 14,486 | Original-language responses only. The paper's reported results use this set. |
 | `data/test_dual_targets.parquet` | 14,486 | Same test rows with both the cluster target and the original per-language target |
-| `data/all_responses.parquet` | 101,082 | Every unique response with cluster id, both targets, and translations into all 11 languages |
+| `data/all_responses.parquet` | 101,082 | Every unique response with cluster id, both targets, and translations into all 11 languages. 19 rows repeat a response already in the file (14 English responses appear two to four times), so there are 101,063 unique responses. |
 
 `finetune/` holds the chat-format JSONL files for OpenAI fine-tuning, for all four
 experimental conditions (`cluster_split`, `cluster_notrans_split`, `cluster_lang_fullmask_split`,
