@@ -1,4 +1,7 @@
-import redis
+try:
+    import redis
+except ImportError:  # optional: only Ocsai_Redis_Cache needs it, so scorers import without it
+    redis = None
 import pandas as pd
 import json
 import logging
@@ -24,6 +27,8 @@ class Ocsai_Redis_Cache(Ocsai_Cache):
             self.logger = logging.getLogger(__name__)
             self.logger.setLevel(logging.INFO)
 
+        if redis is None:
+            raise ImportError("Ocsai_Redis_Cache needs the redis package: pip install redis")
         self.redis = redis.Redis.from_url(redis_url, decode_responses=True)
         # Match base class base_cols (includes "method")
         self.base_cols = ["prompt", "response", "question", "type", "language", "model", "method"]

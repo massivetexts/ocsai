@@ -632,7 +632,7 @@ def control():
 
 
 @app.function(image=control_image, schedule=modal.Period(minutes=5), timeout=60, cpu=0.25, memory=512,
-              env=SETTINGS_ENV)
+              scaledown_window=2, env=SETTINGS_ENV)
 def reconcile():
     """Every 5 minutes: end a passed wake window; with no window open, make sure min_containers is 0."""
     print(f"reconcile: {_reconcile()}", flush=True)
